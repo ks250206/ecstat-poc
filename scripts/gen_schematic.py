@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Lay out the design.py netlist on schematic pages and emit the EasyEDA build script.
 
-    python3 easyeda/scripts/gen_schematic.py
-        -> easyeda/build/sch_plan.json            (placements, for review / diffs)
-        -> easyeda/build/03_build_schematic.gen.js (scripts/js/03_build_schematic.js + PLAN)
+    python3 scripts/gen_schematic.py
+        -> build/sch_plan.json            (placements, for review / diffs)
+        -> build/03_build_schematic.gen.js (scripts/js/03_build_schematic.js + PLAN)
 
 Then run it in a CLI session that has the ecstat-ep project open:
 
-    EasyEDA-Pro invoke --session <id> --timeout 1800000 --code-file easyeda/build/03_build_schematic.gen.js
+    EasyEDA-Pro invoke --session <id> --timeout 1800000 --code-file build/03_build_schematic.gen.js
 
 Drawing style (deliberately simple and regenerable):
   * one page per design.py sheet, A4 frame (A3 when the sheet does not fit);

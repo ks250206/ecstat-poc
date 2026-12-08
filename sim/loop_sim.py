@@ -5,10 +5,10 @@
 """ECStat rev0.2 control-loop stability study (ngspice + TI PSpice models).
 
 Run:
-    ECSTAT_TI_MODELS=/path/to/models uv run easyeda/sim/loop_sim.py [--macro] [--quick]
+    ECSTAT_TI_MODELS=/path/to/models uv run sim/loop_sim.py [--macro] [--quick]
 
 The TI models are NOT in this repository (TI licence).  Fetch them as described in
-easyeda/sim/README.md; the directory must contain OPAx192.LIB (SBOM862F) and
+sim/README.md; the directory must contain OPAx192.LIB (SBOM862F) and
 OPAx140.LIB (SBOM493D).  With --macro the script uses the self-made macromodels in
 this file instead (single pole + output resistance + rail clamp) so the topology
 can be checked without the vendor models and the two can be compared.
@@ -22,7 +22,7 @@ amplifier output (after its local integrator capacitor) and measured with Tian's
 method (two AC runs, voltage + current injection), which is exact for bilateral
 break points.  The sign convention was validated on a single-pole follower.
 
-Outputs (easyeda/sim/results/):
+Outputs (sim/results/):
     loop_summary.csv / loop_summary.md   phase margin, crossover, gain margin per case
     bode_*.svg                            representative Bode plots
     step_*.svg                            small-signal step responses
@@ -46,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 
 # ---------------------------------------------------------------- design values
-# keep in sync with easyeda/scripts/design.py (checked by design_calc.py)
+# keep in sync with scripts/design.py (checked by design_calc.py)
 R_IN = 49.9e3        # R_A, R_P, R_G (summing resistors)
 R_OFF = 93.1e3       # -2.5 V offset into SUM
 R_B = 806e3          # fine DAC
