@@ -20,6 +20,6 @@ Even zero failed pairs is not a DRC/continuity guarantee. Copper clearances, cou
 - All 24 footprint paths match their schematic component instance.
 - Copper connectivity by same-layer geometry with through-hole/via joins: 20/20 nets form a single connected pad group.
 - Conservative bounding-rectangle/capsule clearance screen: minimum 0.201 mm, 0 different-net geometry pairs below 0.20 mm. This is not a KiCad DRC; pad corners are approximated.
-- Draft courtyard bounding-box overlaps: 1: R8/R10
+- Draft courtyard bounding-box overlaps: 0.
 
 Review these results and run the real ERC/DRC in KiCad. The pad-connectivity screen may be optimistic at round pad corners. It does not test manufacturability, loop stability or actual hardware.
