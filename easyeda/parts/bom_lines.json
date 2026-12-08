@@ -1,0 +1,610 @@
+[
+ {
+  "ref": "C1,C4,C7,C10,C11,C21,C22,C23,C24,C25,C27,C29,C54,C56,C68,C77",
+  "lcsc": "C15849",
+  "mpn": "CL10A105KB8NNNC",
+  "value": "1uF",
+  "qty": 16,
+  "boards": 5
+ },
+ {
+  "ref": "C2,C13,C14,C26",
+  "lcsc": "C15850",
+  "mpn": "CL21A106KAYNNNE",
+  "value": "10uF",
+  "qty": 4,
+  "boards": 5
+ },
+ {
+  "ref": "C3,C5,C6,C8,C28,C30,C31,C32,C38,C39,C40,C41,C42,C43,C44,C45,C46,C47,C52,C53,C55,C57,C63,C66,C67,C69,C70,C71,C72,C73,C74,C75,C78,C81,C82,C83",
+  "lcsc": "C14663",
+  "mpn": "CC0603KRX7R9BB104",
+  "value": "100nF",
+  "qty": 36,
+  "boards": 5
+ },
+ {
+  "ref": "C9,C12,C76",
+  "lcsc": "C1779",
+  "mpn": "CL21A475KAQNNNE",
+  "value": "4.7uF",
+  "qty": 3,
+  "boards": 5
+ },
+ {
+  "ref": "C15,C18,C64,C65",
+  "lcsc": "C57112",
+  "mpn": "0603B103K500NT",
+  "value": "10nF",
+  "qty": 4,
+  "boards": 5
+ },
+ {
+  "ref": "C16,C17,C19,C20",
+  "lcsc": "C13585",
+  "mpn": "CL31A106KBHNNNE",
+  "value": "10uF",
+  "qty": 4,
+  "boards": 5
+ },
+ {
+  "ref": "C33",
+  "lcsc": "C1669",
+  "mpn": "0603CG4R7C500NT",
+  "value": "4.7pF",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "C34,C51",
+  "lcsc": "C14858",
+  "mpn": "CL10C101JB8NNNC",
+  "value": "100pF",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "C35,C50",
+  "lcsc": "C106246",
+  "mpn": "CC0603JRNPO9BN102",
+  "value": "1nF",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "C36,C49,C59,C60,C61,C62",
+  "lcsc": "C85973",
+  "mpn": "GRM1885C1H103JA01D",
+  "value": "10nF",
+  "qty": 6,
+  "boards": 5
+ },
+ {
+  "ref": "C37",
+  "lcsc": "C97946",
+  "mpn": "GRM31C5C1H104JA01L",
+  "value": "100nF",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "C48",
+  "lcsc": "C49678",
+  "mpn": "CC0805KRX7R9BB104",
+  "value": "100nF",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "C58",
+  "lcsc": "C21120",
+  "mpn": "CL10B224KA8NNNC",
+  "value": "220nF",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "C79,C80",
+  "lcsc": "C1647",
+  "mpn": "CL10C180JB8NNNC",
+  "value": "18pF",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "D1,D2,D3",
+  "lcsc": "C40919",
+  "mpn": "",
+  "value": "BAV199",
+  "qty": 3,
+  "boards": 5
+ },
+ {
+  "ref": "D4,D5",
+  "lcsc": "C81598",
+  "mpn": "",
+  "value": "flyback",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "FB1,FB2,FB3,FB4",
+  "lcsc": "C1002",
+  "mpn": "GZ1608D601TF",
+  "value": "600R@100MHz",
+  "qty": 4,
+  "boards": 5
+ },
+ {
+  "ref": "J1",
+  "lcsc": "C165948",
+  "mpn": "",
+  "value": "USB-C",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "J2",
+  "lcsc": "C441186",
+  "mpn": "",
+  "value": "CELL",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "J3",
+  "lcsc": "C441182",
+  "mpn": "",
+  "value": "NTC",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "K1,K2,K3",
+  "lcsc": "C64399",
+  "mpn": "",
+  "value": "HFD4/5-SR cell CE/RE",
+  "qty": 3,
+  "boards": 5
+ },
+ {
+  "ref": "LED1,LED4",
+  "lcsc": "C2289",
+  "mpn": "",
+  "value": "PWR green",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "LED2,LED3",
+  "lcsc": "C2286",
+  "mpn": "",
+  "value": "FAULT red",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "PS1",
+  "lcsc": "C7465204",
+  "mpn": "",
+  "value": "A0515S-2WR3",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "PS2",
+  "lcsc": "C5183119",
+  "mpn": "",
+  "value": "B0505S-1WR3",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "Q1,Q2",
+  "lcsc": "C20917",
+  "mpn": "",
+  "value": "AO3400A K1",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "R1,R2",
+  "lcsc": "C23186",
+  "mpn": "0603WAF5101T5E",
+  "value": "5.1k",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "R3",
+  "lcsc": "C23184",
+  "mpn": "0603WAF4992T5E",
+  "value": "49.9k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R4,R5,R7,R18,R19,R21,R22,R39,R50,R53,R61,R62,R64,R69",
+  "lcsc": "C25803",
+  "mpn": "0603WAF1003T5E",
+  "value": "100k",
+  "qty": 14,
+  "boards": 5
+ },
+ {
+  "ref": "R6,R8,R10,R59,R70,R72",
+  "lcsc": "C25804",
+  "mpn": "0603WAF1002T5E",
+  "value": "10k",
+  "qty": 6,
+  "boards": 5
+ },
+ {
+  "ref": "R9,R24,R25,R49,R60,R67,R71",
+  "lcsc": "C21190",
+  "mpn": "0603WAF1001T5E",
+  "value": "1k",
+  "qty": 7,
+  "boards": 5
+ },
+ {
+  "ref": "R11,R15,R16,R38",
+  "lcsc": "C469661",
+  "mpn": "RT0805BRD0749K9L",
+  "value": "49.9k",
+  "qty": 4,
+  "boards": 5
+ },
+ {
+  "ref": "R12",
+  "lcsc": "C2828713",
+  "mpn": "ARG05BTC8063",
+  "value": "806k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R13",
+  "lcsc": "C705799",
+  "mpn": "RT0603BRD0793K1L",
+  "value": "93.1k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R14",
+  "lcsc": "C4172",
+  "mpn": "0603WAF1504T5E",
+  "value": "1.5M",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R17",
+  "lcsc": "C2933194",
+  "mpn": "FRC0603F3013TS",
+  "value": "301k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R20",
+  "lcsc": "C17561",
+  "mpn": "0805W8F220JT5E",
+  "value": "22",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R23",
+  "lcsc": "C2930134",
+  "mpn": "FRC0603F9091TS",
+  "value": "9.09k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R26,R63,R68",
+  "lcsc": "C22775",
+  "mpn": "0603WAF1000T5E",
+  "value": "100",
+  "qty": 3,
+  "boards": 5
+ },
+ {
+  "ref": "R27,R29",
+  "lcsc": "C865586",
+  "mpn": "RT0805BRD0760K4L",
+  "value": "60.4k",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "R28,R30,R31,R32,R33,R34,R66",
+  "lcsc": "C110775",
+  "mpn": "RT0805BRD0710KL",
+  "value": "10k",
+  "qty": 7,
+  "boards": 5
+ },
+ {
+  "ref": "R35",
+  "lcsc": "C479104",
+  "mpn": "PTFR0805B49R9P9",
+  "value": "49.9",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R36",
+  "lcsc": "C479103",
+  "mpn": "PTFR0805B499RP9",
+  "value": "499",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R37",
+  "lcsc": "C5382599",
+  "mpn": "PTFR0805B4K99N9",
+  "value": "4.99k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R40,R41,R42,R43,R44,R45,R46,R47",
+  "lcsc": "C22843",
+  "mpn": "0603WAF1501T5E",
+  "value": "1.5k",
+  "qty": 8,
+  "boards": 5
+ },
+ {
+  "ref": "R48",
+  "lcsc": "C23140",
+  "mpn": "0603WAF330JT5E",
+  "value": "33",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R51,R54",
+  "lcsc": "C22812",
+  "mpn": "0603WAF1652T5E",
+  "value": "16.5k",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "R52,R55",
+  "lcsc": "C2933200",
+  "mpn": "FRC0603F3322TS",
+  "value": "33.2k",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "R56",
+  "lcsc": "C2933130",
+  "mpn": "FRC0603F1132TS",
+  "value": "11.3k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R57",
+  "lcsc": "C2933188",
+  "mpn": "FRC0603F2801TS",
+  "value": "2.8k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R58",
+  "lcsc": "C22821",
+  "mpn": "0603WAF1782T5E",
+  "value": "17.8k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R65",
+  "lcsc": "C328437",
+  "mpn": "PTFR0805B1K00N9",
+  "value": "1k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "SW1,SW2",
+  "lcsc": "C318884",
+  "mpn": "",
+  "value": "E-STOP",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "U1",
+  "lcsc": "C7519",
+  "mpn": "",
+  "value": "USBLC6-2SC6",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U2",
+  "lcsc": "C55266",
+  "mpn": "",
+  "value": "TPS2553 520mA",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U3",
+  "lcsc": "C284149",
+  "mpn": "",
+  "value": "ADuM3160",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U4",
+  "lcsc": "C16430",
+  "mpn": "",
+  "value": "TPS7A4901 +13V",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U5",
+  "lcsc": "C33835",
+  "mpn": "",
+  "value": "TPS7A3001 -13V",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U6",
+  "lcsc": "C485517",
+  "mpn": "",
+  "value": "TLV75733 3V3_D",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U7",
+  "lcsc": "C2862740",
+  "mpn": "",
+  "value": "TPS7A2033 3V3_A",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U8",
+  "lcsc": "C2156492",
+  "mpn": "",
+  "value": "REF5025A",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U9",
+  "lcsc": "C1554729",
+  "mpn": "",
+  "value": "DAC8563",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U10,U16",
+  "lcsc": "C2861286",
+  "mpn": "",
+  "value": "OPA192 CA",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "U11,U12,U18",
+  "lcsc": "C2673384",
+  "mpn": "",
+  "value": "TMUX6112 FB select",
+  "qty": 3,
+  "boards": 5
+ },
+ {
+  "ref": "U13",
+  "lcsc": "C2862901",
+  "mpn": "",
+  "value": "TMUX7219 CE switch",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U14",
+  "lcsc": "C335586",
+  "mpn": "",
+  "value": "OPA2140 electrometer",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U15",
+  "lcsc": "C2057908",
+  "mpn": "",
+  "value": "OPA4192 (A diff, B sense, C inv, D vref inv)",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U17",
+  "lcsc": "C5220038",
+  "mpn": "",
+  "value": "TMUX7212 range force",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U19",
+  "lcsc": "C2862562",
+  "mpn": "",
+  "value": "ADS131M04",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U20",
+  "lcsc": "C7948",
+  "mpn": "",
+  "value": "LM339 window comparators",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U21",
+  "lcsc": "C6971",
+  "mpn": "",
+  "value": "TL431 2.495V",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U22",
+  "lcsc": "C70285",
+  "mpn": "",
+  "value": "fault latch",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U23,U24",
+  "lcsc": "C7666",
+  "mpn": "",
+  "value": "CELL_ON = FLT_OK & CELL_EN",
+  "qty": 2,
+  "boards": 5
+ },
+ {
+  "ref": "U25",
+  "lcsc": "C529355",
+  "mpn": "",
+  "value": "STM32G431CBT6",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U26",
+  "lcsc": "C20032",
+  "mpn": "",
+  "value": "TPS3828-33 watchdog",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "Y1",
+  "lcsc": "C57131",
+  "mpn": "",
+  "value": "8MHz CL12pF",
+  "qty": 1,
+  "boards": 5
+ }
+]

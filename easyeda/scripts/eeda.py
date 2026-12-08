@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Drive the EasyEDA Pro CLI for the ecstat-ep project (regeneration pipeline).
+
+    export EASYEDA_SESSION=<session id with the ecstat-ep project open>
+    python3 easyeda/scripts/eeda.py sch        # generate + build schematic, ERC, export, netlist compare
+    python3 easyeda/scripts/eeda.py sch-check  # ERC / export / compare only (no rebuild)
+    python3 easyeda/scripts/eeda.py pcb        # PCB: probe/import, place (gen_pcb.py), board features,
+                                               #      autoroute, pours, DRC, save (js/05..09)
+    python3 easyeda/scripts/eeda.py pcb-finish # PCB: pours + DRC + save only
+    python3 easyeda/scripts/eeda.py pcb-repair # PCB: rip up DRC-flagged copper, re-route, pour, DRC
+    python3 easyeda/scripts/eeda.py outputs    # fabrication + documentation exports
+    python3 easyeda/scripts/eeda.py sync       # mirror project + exports into the repo
+
+Environment:
+  EASYEDA_CLI      CLI executable (default: macOS app bundle path)
+  EASYEDA_SESSION  session id (from `EasyEDA-Pro open --path <project> --headless true`)
+  EASYEDA_PROJECT  project folder (default ~/Documents/EasyEDA-Pro/projects/ecstat-ep)
+
+No ordering API is ever called by these scripts (no PCB_ManufactureData.place*Order,
+no SCH_ManufactureData.place*Order).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+BUILD = ROOT / "build"
+CLI = os.environ.get("EASYEDA_CLI", "/Applications/EasyEDA-Pro.app/Contents/MacOS/EasyEDA-Pro")
+PROJECT = Path(os.environ.get("EASYEDA_PROJECT", Path.home() / "Documents/EasyEDA-Pro/projects/ecstat-ep"))
+EXPORT = PROJECT / "export"
+TITLE = {"Company": "ecstat-poc", "Version": "rev0.2", "Drawn": "easyeda/scripts (generated)"}
+FORBIDDEN = ("placeComponentsOrder", "placeSmtComponentsOrder", "placePcbOrder", "placeSmtOrder", "Order(")
+
+
+def invoke(code_file: Path, args: dict | None = None, timeout_ms: int = 1_800_000, ext: bool = False) -> dict:
+    src = code_file.read_text()
+    bad = [f for f in FORBIDDEN if f in src]
+    if bad:
+        raise SystemExit(f"refusing to run {code_file.name}: contains ordering call {bad}")
+    session = os.environ.get("EASYEDA_SESSION")
+    if not session:
+        raise SystemExit("set EASYEDA_SESSION")
+    cmd = [CLI, "invoke", "--session", session, "--timeout", str(timeout_ms), "--code-file", str(code_file)]
+    if args is not None:
+        cmd += ["--args", json.dumps(args)]
+    if ext:
+        cmd += ["--ext-uuid", "eda"]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        env = json.loads(res.stdout)
+    except json.JSONDecodeError:
+        raise SystemExit(f"{code_file.name}: no JSON from CLI: {res.stdout[:500]} {res.stderr[:500]}")
+    if not env.get("ok"):
+        raise SystemExit(f"{code_file.name}: {env.get('error')}")
+    return env["value"]
+
+
+def run_py(script: str, *argv: str) -> int:
+    return subprocess.run([sys.executable, str(SCRIPTS / script), *argv]).returncode
+
+
+def sch(build: bool = True) -> int:
+    if build:
+        if run_py("gen_schematic.py"):
+            return 1
+        v = invoke(BUILD / "03_build_schematic.gen.js")
+        print("build:", v["stats"])
+        for line in v.get("log") or []:
+            print("  ", line)
+    pages = json.loads((BUILD / "sch_pages.json").read_text())
+    EXPORT.mkdir(parents=True, exist_ok=True)
+    check_args = {"outDir": str(EXPORT) + "/", "export": True, "titleBlock": TITLE, "pageSizes": pages["pageSizes"]}
+    v = invoke(SCRIPTS / "js" / "04_check_schematic.js", check_args, ext=True)
+    drc = v.get("drc") or []
+    if drc and all(e["rule"] == "INCONPARTATTR" for e in drc):
+        # first canvas load of a multi-part symbol placed through the Source API reports
+        # its parts as inconsistent although the stored attributes are identical; the
+        # check is clean once the pages have been opened, so run it once more
+        print("ERC first pass:", [(e['type'], e['rule']) for e in drc], "-> re-check")
+        v = invoke(SCRIPTS / "js" / "04_check_schematic.js", check_args, ext=True)
+        drc = v.get("drc") or []
+    (BUILD / "erc.json").write_text(json.dumps(v | {"drc": drc}, indent=1, ensure_ascii=False))
+    print("pages:", [(p["name"], p["size"]) for p in v["pages"]])
+    print("files:", v.get("files"))
+    print(f"ERC: {len(drc)} items", [(e['type'], e['rule']) for e in drc][:20])
+    rc = run_py("compare_netlist.py", str(EXPORT / "ecstat-ep_netlist.enet"), str(ROOT / "docs" / "netlist_check.md"))
+    return 1 if (rc or any(e["type"] in ("error", "fatalError") for e in drc)) else 0
+
+
+def route_pcb(cfg: dict, limit_s: int = 2400) -> int:
+    """Start the fast-engine autorouter and poll it to completion (geometry is committed only then)."""
+    v = invoke(SCRIPTS / "js" / "07_route_pcb.js", {"engineConfig": cfg}, timeout_ms=120_000)
+    job = v["job"]["jobId"]
+    t0 = time.time()
+    while True:
+        time.sleep(15)
+        s = invoke(SCRIPTS / "js" / "08_job_status.js", {"jobId": job, "logTail": 3}, timeout_ms=60_000)
+        st = s["status"] or {}
+        print(f"  route {int(time.time() - t0):4d}s {st.get('state')} {st.get('progress')}%", flush=True)
+        if st.get("state") in ("completed", "failed", "canceled") or time.time() - t0 > limit_s:
+            full = invoke(SCRIPTS / "js" / "08_job_status.js", {"jobId": job, "logTail": 5000}, timeout_ms=60_000)
+            (BUILD / "route_log.json").write_text(json.dumps(full, indent=1, ensure_ascii=False))
+            for line in full.get("log") or []:
+                try:
+                    msg = json.loads(line).get("message", "")
+                except (ValueError, AttributeError):
+                    msg = str(line)
+                if any(k in msg for k in ("open", "converged", "early stop", "segs ", "已写回", "sealed", "error")):
+                    print("  |", msg[:300])
+            if st.get("state") == "completed":
+                return 0
+            print("route:", st)
+            return 1
+
+
+def pcb(route: bool = True) -> int:
+    """Probe / import, place (gen_pcb.py), build board features, autoroute, pour, DRC, save."""
+    sys.path.insert(0, str(SCRIPTS))
+    import design  # noqa: PLC0415
+
+    v = invoke(SCRIPTS / "js" / "05_probe_pcb.js", {"expected": len(design.COMPS)}, timeout_ms=600_000)
+    BUILD.mkdir(exist_ok=True)
+    (BUILD / "pcb_geom.json").write_text(json.dumps(v))
+    print("probe:", v["pcb"], "imported" if v.get("imported") else "", len(v["comps"]), "components")
+    if run_py("gen_pcb.py"):
+        return 1
+    v = invoke(BUILD / "06_build_pcb.gen.js", timeout_ms=900_000)
+    print("build:", {k: v.get(k) for k in ("placement", "preroutes", "outline", "band", "pours", "holes", "testPads", "texts", "saved")})
+    plan = json.loads((BUILD / "pcb_plan.json").read_text())
+    if route and route_pcb(plan["route"]):
+        return 1
+    rc = pcb_finish(plan)
+    return repair_loop(plan) if (rc and route) else rc
+
+
+def repair_loop(plan: dict, rounds: int = 4) -> int:
+    """Rip up the tracks / vias the DRC flags and let the router redo only those (keep the rest)."""
+    for i in range(rounds):
+        r = invoke(SCRIPTS / "js" / "11_repair_pcb.js", timeout_ms=900_000)
+        print(f"repair {i + 1}: {r['violations']} violations -> removed {r['lines']} tracks, {r['vias']} vias "
+              f"on {len(r['nets'])} nets")
+        cfg = dict(plan["route"], keepExisting=True)
+        if route_pcb(cfg):
+            # the fast engine's local re-arrangement step can crash on kept copper: retry without it
+            if route_pcb(dict(cfg, clusterTries=0, cluster=[])):
+                return 1
+        if pcb_finish(plan) == 0:
+            return 0
+    return 1
+
+
+def pcb_finish(plan: dict | None = None) -> int:
+    plan = plan or json.loads((BUILD / "pcb_plan.json").read_text())
+    v = invoke(SCRIPTS / "js" / "09_finish_pcb.js", {"pours": plan["pours"]}, timeout_ms=900_000)
+    (BUILD / "drc.json").write_text(json.dumps(v, indent=1, ensure_ascii=False))
+    d = v["drc"]
+    print("copper:", v["copper"], "pours:", len(v["pours"]), "saved:", v["saved"])
+    print(f"DRC: {d['state']} total={d.get('totalCount')} failedRules={d.get('failedItems')}")
+    for k, n in sorted(d.get("byRule", {}).items(), key=lambda kv: -kv[1]):
+        print(f"  {n:5d}  {k}")
+    return 0 if d["state"] == "passed" else 1
+
+
+def outputs() -> int:
+    """Fabrication + documentation exports into the project export folder (getters only, no order API)."""
+    EXPORT.mkdir(parents=True, exist_ok=True)
+    v = invoke(SCRIPTS / "js" / "10_pcb_outputs.js", {"outDir": str(EXPORT) + "/", "name": "ecstat-ep"},
+               timeout_ms=900_000, ext=True)
+    for f in v["files"]:
+        print(f"  {f['what']:<11} {f['name']:<28} {f.get('bytes', 0):>10} bytes  saved={f.get('ok')}")
+    for line in v["log"]:
+        print("  note:", line)
+    c, z = 1968.5, 31.5   # board centre (mil) and top surface
+    views = [
+        {"tag": "top", "position": {"x": c, "y": c, "z": 9000}, "target": {"x": c, "y": c, "z": z},
+         "up": {"x": 0, "y": 1, "z": 0}, "isOrth": True},
+        {"tag": "front", "position": {"x": c, "y": -5944, "z": 7944}, "target": {"x": c, "y": c, "z": z},
+         "up": {"x": 0, "y": 0.7071, "z": 0.7071}, "isOrth": False},
+        {"tag": "corner", "position": {"x": -3200, "y": -3600, "z": 5200}, "target": {"x": c, "y": c, "z": z},
+         "up": {"x": 0, "y": 0, "z": 1}, "isOrth": False},
+    ]
+    w = invoke(SCRIPTS / "js" / "12_pcb_3d_images.js", {"outDir": str(EXPORT) + "/", "name": "ecstat-ep",
+                                                        "views": views}, timeout_ms=300_000, ext=True)
+    for f in w["files"]:
+        print(f"  {f['what']:<11} {f['name']:<28} {f.get('bytes', 0):>10} bytes  saved={f.get('ok')}")
+    for line in w["log"]:
+        print("  note:", line)
+    return 0 if len(v["files"]) >= 7 and len(w["files"]) == len(views) else 1
+
+
+def sync() -> int:
+    """Mirror the EasyEDA project folder and the exports into the repository."""
+    dst = ROOT / "project"
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(PROJECT, dst, ignore=shutil.ignore_patterns("export", ".DS_Store", "*.bak"))
+    out = ROOT / "output"
+    out.mkdir(exist_ok=True)
+    skipped = []
+    if EXPORT.exists():
+        for f in sorted(EXPORT.iterdir()):
+            if not f.is_file() or f.name.startswith("probe_"):
+                continue
+            if f.name.endswith("_ibom.html"):
+                skipped.append(f.name)      # ~140 MB: over GitHub's 100 MB file limit; regenerate with `outputs`
+            elif f.suffix == ".step":
+                with zipfile.ZipFile(out / (f.stem + "_step.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                    z.write(f, f.name)      # 95 MB STEP -> ~18 MB
+            else:
+                shutil.copy2(f, out / f.name)
+    print(f"synced {PROJECT} -> {dst}, exports -> {out}" + (f" (not copied: {', '.join(skipped)})" if skipped else ""))
+    return 0
+
+
+def main() -> int:
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "sch":
+        return sch(True)
+    if cmd == "sch-check":
+        return sch(False)
+    if cmd == "pcb":
+        return pcb(True)
+    if cmd == "pcb-noroute":
+        return pcb(False)
+    if cmd == "pcb-finish":
+        return pcb_finish()
+    if cmd == "pcb-repair":
+        return repair_loop(json.loads((BUILD / "pcb_plan.json").read_text()))
+    if cmd == "outputs":
+        return outputs()
+    if cmd == "sync":
+        return sync()
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
