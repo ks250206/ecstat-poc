@@ -1,0 +1,1 @@
+(sym_lib_table (version 7) (lib (name "ECStat") (type "KiCad") (uri "${KIPRJMOD}/ECStat.kicad_sym") (options "") (descr "ECStat local schematic symbols")))

@@ -1,0 +1,34 @@
+* ECStat 0.1 topology-only idealized simulation (not validated or TI macromodel)
+* Default CV; for CC change VFB FB 0 ... to BFB FB 0 V=V(I_NEG)
+VSET VSET 0 PWL(0 0 10m 0 11m 0.5 200m 0.5)
+R7 VSET SET_IN 1k
+R8 SET_IN 0 1Meg
+XU1A 0 WE I_TIA OP
+R1 WE I_TIA 1k
+C1 WE I_TIA 1n
+R2 RE RE_IN 1k
+XU1B RE_IN RE_BUF RE_BUF OP
+R3 I_TIA I_INV 10k
+R4 I_NEG I_INV 10k
+XU1C 0 I_INV I_NEG OP
+BFB FB 0 V=V(RE_BUF)
+R5 FB_SEL CTRL_NEG 10k
+* mode closed: ideal jumper to selected feedback
+RJM FB FB_SEL 0.01
+R6 CE_DRV FB_SEL 1Meg
+C2 CE_DRV CTRL_NEG 100n
+XU1D SET_IN CTRL_NEG CE_DRV OP
+R9 CE_DRV CE 1k
+RCE CE RE 100
+RWE RE WE 900
+CDL RE WE 1u
+* one dominant pole, ~10 MHz GBW; limited output voltage, no realistic
+* current, output impedance, noise, slew rate, common mode, or overload recovery.
+.subckt OP P N OUT
+GDIFF 0 A P N 1
+RDOM A 0 100k
+CDOM A 0 15.915n
+BOUT OUT 0 V=10*tanh(V(A)/10)
+.ends OP
+.tran 10u 200m
+.end
