@@ -1,0 +1,504 @@
+#!/usr/bin/env python3
+"""ECStat rev0.2 netlist: the single source of truth for the EasyEDA Pro design.
+
+Everything the EasyEDA generator scripts place and wire comes from here:
+components (LCSC part or passive spec), value, sheet and pin -> net mapping.
+
+    python3 easyeda/scripts/design.py            # summary + sanity checks
+    python3 easyeda/scripts/design.py --json out # dump netlist JSON for the JS generator
+
+Passives are given as specs (kind, value, package, tolerance ...).  The LCSC code
+for each spec is resolved by resolve_passives.py and cached in
+easyeda/parts/passives.json, so the netlist stays readable and the part
+choice stays reproducible.
+
+Pin numbers are the EasyEDA symbol pin numbers (== footprint pad numbers),
+which were cross-checked against the datasheets in docs/datasheet_check.md.
+"""
+from __future__ import annotations
+
+import collections
+import json
+import re
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@dataclass
+class Comp:
+    ref: str
+    value: str
+    sheet: str
+    pins: dict[str, str]                 # pin number -> net ("" = no connect)
+    lcsc: str | None = None              # explicit LCSC code (ICs, connectors, ...)
+    spec: dict | None = None             # passive spec, resolved to LCSC later
+    note: str = ""
+    dnp: bool = False
+
+
+COMPS: list[Comp] = []
+_counters: dict[str, int] = collections.defaultdict(int)
+
+
+def _ref(prefix: str) -> str:
+    _counters[prefix] += 1
+    return f"{prefix}{_counters[prefix]}"
+
+
+def part(prefix, lcsc, value, sheet, pins, note="", dnp=False):
+    c = Comp(_ref(prefix), value, sheet, {str(k): v for k, v in pins.items()}, lcsc=lcsc, note=note, dnp=dnp)
+    COMPS.append(c)
+    return c
+
+
+def R(value, a, b, sheet, pkg="0603", tol="1%", note=""):
+    spec = {"kind": "R", "value": value, "pkg": pkg, "tol": tol}
+    if tol == "0.1%":
+        spec["tc"] = "25ppm"
+    c = Comp(_ref("R"), value, sheet, {"1": a, "2": b}, spec=spec, note=note)
+    COMPS.append(c)
+    return c
+
+
+def C(value, a, b, sheet, pkg="0603", diel="X7R", volt="25V", note=""):
+    c = Comp(_ref("C"), value, sheet, {"1": a, "2": b},
+             spec={"kind": "C", "value": value, "pkg": pkg, "diel": diel, "volt": volt}, note=note)
+    COMPS.append(c)
+    return c
+
+
+def FB(a, b, sheet, note=""):
+    c = Comp(_ref("FB"), "600R@100MHz", sheet, {"1": a, "2": b},
+             spec={"kind": "FB", "value": "600R", "pkg": "0603"}, note=note)
+    COMPS.append(c)
+    return c
+
+
+def decouple(net, sheet, values=("100nF",), gnd="GND"):
+    for v in values:
+        if v in ("10uF",):
+            C(v, net, gnd, sheet, pkg="0805")
+        else:
+            C(v, net, gnd, sheet)
+
+
+# ------------------------------------------------------------------ LCSC parts
+P = dict(
+    OPA192="C2861286", OPA2140="C335586", OPA4192="C2057908", ADS131M04="C2862562",
+    DAC8563="C1554729", REF5025="C2156492", TMUX7212="C5220038", TMUX6112="C2673384",
+    TMUX7219="C2862901", STM32G431="C529355", ADUM3160="C284149", A0515S="C7465204",
+    B0505S="C5183119", TPS7A4901="C16430", TPS7A3001="C33835", TLV75733="C485517",
+    TPS7A2033="C2862740", HFD4_5="C64399", LM339="C7948", LVC1G74="C70285",
+    LVC1G08="C7666", TPS3828="C20032", TL431="C6971", AO3400A="C20917", BAV199="C40919",
+    USBLC6="C7519", USBC="C165948", TPS2553="C55266", KF6P="C441186", KF2P="C441182",
+    XTAL8M="C57131", TACT="C318884", HDR1X6="C37208", LED_R="C2286", LED_G="C2289", D1N4148W="C81598",
+)
+
+# ============================================================== USB + isolation
+S = "USB_ISO"
+part("J", P["USBC"], "USB-C", S, {
+    "A4B9": "VBUS_USB", "B4A9": "VBUS_USB", "A1B12": "GND_USB", "B1A12": "GND_USB",
+    "A5": "CC1", "B5": "CC2", "A6": "USB_DP_C", "B6": "USB_DP_C", "A7": "USB_DM_C", "B7": "USB_DM_C",
+    "A8": "", "B8": "", "1": "GND_USB", "2": "GND_USB", "3": "GND_USB", "4": "GND_USB"},
+    note="USB 2.0 FS device, 5.1k Rd on CC1/CC2")
+R("5.1k", "CC1", "GND_USB", S)
+R("5.1k", "CC2", "GND_USB", S)
+part("U", P["USBLC6"], "USBLC6-2SC6", S, {"1": "USB_DP_C", "6": "USB_DP_C", "3": "USB_DM_C", "4": "USB_DM_C",
+                                         "2": "GND_USB", "5": "VBUS_USB"})
+part("U", P["TPS2553"], "TPS2553 520mA", S, {"1": "VBUS_USB", "2": "GND_USB", "3": "VBUS_USB",
+                                             "4": "USB_FLT_N", "5": "ILIM", "6": "VBUS_P"},
+     note="RILIM 49.9k -> 475..565 mA")
+R("49.9k", "ILIM", "GND_USB", S)
+R("100k", "USB_FLT_N", "VBUS_P", S)
+C("1uF", "VBUS_USB", "GND_USB", S)
+C("10uF", "VBUS_P", "GND_USB", S, pkg="0805")
+part("U", P["ADUM3160"], "ADuM3160", S, {
+    "1": "VBUS_P", "2": "GND_USB", "3": "ADUM_VDD1", "4": "ADUM_VDD1", "5": "ADUM_VDD1",
+    "6": "USB_DM_C", "7": "USB_DP_C", "8": "GND_USB", "9": "GND", "10": "USB_DP", "11": "USB_DM",
+    "12": "ADUM_VDD2", "13": "ADUM_VDD2", "14": "ADUM_VDD2", "15": "GND", "16": "5V_ISO"},
+    note="side1 = host (upstream), side2 = MCU; full speed (SPU/SPD high), PIN high")
+C("100nF", "VBUS_P", "GND_USB", S)
+C("1uF", "ADUM_VDD1", "GND_USB", S)
+C("100nF", "ADUM_VDD1", "GND_USB", S)
+C("100nF", "5V_ISO", "GND", S)
+C("1uF", "ADUM_VDD2", "GND", S)
+C("100nF", "ADUM_VDD2", "GND", S)
+# isolated DC-DC modules
+part("PS", P["A0515S"], "A0515S-2WR3", S, {"1": "VBUS_P", "2": "GND_USB", "4": "N15V_RAW", "5": "GND",
+                                           "6": "P15V_RAW"}, note="2 W, +-15 V, 1.5 kV isolation")
+C("4.7uF", "VBUS_P", "GND_USB", S, pkg="0805")
+C("1uF", "P15V_RAW", "GND", S, volt="50V")
+C("1uF", "N15V_RAW", "GND", S, volt="50V")
+FB("P15V_RAW", "P15V_F", S)
+FB("N15V_RAW", "N15V_F", S)
+part("PS", P["B0505S"], "B0505S-1WR3", S, {"1": "GND_USB", "2": "VBUS_P", "3": "GND", "4": "5V_ISO_RAW"},
+     note="1 W, 5 V isolated logic + relays")
+C("4.7uF", "VBUS_P", "GND_USB", S, pkg="0805")
+C("10uF", "5V_ISO_RAW", "GND", S, pkg="0805")
+FB("5V_ISO_RAW", "5V_ISO", S)
+C("10uF", "5V_ISO", "GND", S, pkg="0805")
+
+# ============================================================== regulators
+S = "POWER"
+part("U", P["TPS7A4901"], "TPS7A4901 +13V", S, {"8": "P15V_F", "5": "P15V_F", "1": "P13V", "2": "FB_P13",
+                                                "6": "NR_P13", "4": "GND", "9": "GND", "3": "", "7": ""})
+R("100k", "P13V", "FB_P13", S, note="VOUT = 1.185*(1+100k/10k) = 13.04 V")
+R("10k", "FB_P13", "GND", S)
+C("10nF", "NR_P13", "GND", S)  # LDO caps 1206: >=2.2 uF effective at 13-15 V DC bias
+C("10uF", "P15V_F", "GND", S, pkg="1206", volt="25V")
+C("10uF", "P13V", "GND", S, pkg="1206", volt="25V")
+part("U", P["TPS7A3001"], "TPS7A3001 -13V", S, {"8": "N15V_F", "5": "N15V_F", "1": "N13V", "2": "FB_N13",
+                                                "6": "NR_N13", "4": "GND", "9": "GND", "3": "", "7": ""})
+R("100k", "N13V", "FB_N13", S, note="VOUT = -1.176*(1+100k/10k) = -12.94 V")
+R("10k", "FB_N13", "GND", S)
+C("10nF", "NR_N13", "GND", S)
+C("10uF", "N15V_F", "GND", S, pkg="1206", volt="25V")
+C("10uF", "N13V", "GND", S, pkg="1206", volt="25V")
+part("U", P["TLV75733"], "TLV75733 3V3_D", S, {"1": "5V_ISO", "3": "5V_ISO", "2": "GND", "5": "3V3_D", "4": ""})
+C("1uF", "5V_ISO", "GND", S)
+C("1uF", "3V3_D", "GND", S)
+part("U", P["TPS7A2033"], "TPS7A2033 3V3_A", S, {"1": "5V_ISO", "3": "5V_ISO", "2": "GND", "5": "3V3_A", "4": ""})
+C("1uF", "5V_ISO", "GND", S)
+C("1uF", "3V3_A", "GND", S)
+R("1k", "3V3_D", "LED_PWR", S)
+part("LED", P["LED_G"], "PWR green", S, {"1": "LED_PWR", "2": "GND"})
+
+# ============================================================== reference + DAC
+S = "REF_DAC"
+part("U", P["REF5025"], "REF5025A", S, {"2": "P13V", "4": "GND", "6": "VREF2V5", "5": "REF_NR",
+                                        "3": "", "1": "", "7": "", "8": ""})
+C("1uF", "P13V", "GND", S)
+C("10uF", "VREF2V5", "GND", S, pkg="0805", volt="16V")
+C("1uF", "REF_NR", "GND", S)
+part("U", P["DAC8563"], "DAC8563", S, {"1": "DAC_A", "2": "DAC_B", "3": "GND", "4": "GND", "5": "DAC_CLR",
+                                       "6": "DAC_SYNC", "7": "DAC_SCK", "8": "DAC_DIN", "9": "3V3_A",
+                                       "10": "VREF2V5"},
+     note="internal ref off at POR (default), gain 1, mid-scale at POR; LDAC low = synchronous update")
+R("10k", "DAC_CLR", "3V3_A", S)
+C("100nF", "3V3_A", "GND", S)
+C("1uF", "3V3_A", "GND", S)
+C("100nF", "VREF2V5", "GND", S)
+
+# ============================================================== control amplifier
+S = "CONTROL"
+part("U", P["OPA192"], "OPA192 CA", S, {"2": "SUM", "3": "GND", "6": "CA_OUT", "7": "P13V", "4": "N13V",
+                                        "1": "", "5": "", "8": ""}, note="control amplifier (integrator)")
+decouple("P13V", S)
+decouple("N13V", S)
+R("49.9k", "DAC_A", "SUM", S, pkg="0805", tol="0.1%", note="coarse setpoint")
+R("806k", "DAC_B", "SUM", S, pkg="0805", tol="0.1%", note="fine setpoint / EIS injection")
+R("93.1k", "VREFN2V5", "SUM", S, pkg="0603", tol="0.1%", note="offset: mid-scale -> 0 V / 0 A (0805 0.1% not stocked)")
+C("4.7pF", "CA_OUT", "SUM", S, diel="C0G", volt="50V", note="base compensation (S0)")
+R("1.5M", "CA_OUT", "PZ", S, note="PI zero resistor Rz = 5*R_P/k; shorted by SEL_RZ (integrator)")
+C("100pF", "PZ", "CC2N", S, diel="C0G", volt="50V", note="S1")
+C("1nF", "PZ", "CC3N", S, diel="C0G", volt="50V", note="S2")
+C("10nF", "PZ", "CC4N", S, diel="C0G", volt="50V", note="S3")
+C("100nF", "PZ", "CC5N", S, pkg="1206", diel="C0G", volt="50V", note="S4")
+R("49.9k", "E_RE", "FBP_N", S, pkg="0805", tol="0.1%", note="potentiostatic feedback")
+R("49.9k", "I_FB", "FBG_N", S, pkg="0805", tol="0.1%", note="galvanostatic feedback")
+R("301k", "CA_OUT", "FBL_N", S, note="LOCAL (OCV/standby) feedback")
+part("U", P["TMUX6112"], "TMUX6112 FB select", S, {
+    "1": "SEL_P", "2": "SUM", "3": "FBP_N", "16": "SEL_G", "15": "SUM", "14": "FBG_N",
+    "9": "SEL_LOC", "10": "SUM", "11": "FBL_N", "8": "SEL_CC2", "7": "SUM", "6": "CC2N",
+    "13": "P13V", "4": "N13V", "5": "GND", "12": ""}, note="ON at SEL=1")
+part("U", P["TMUX6112"], "TMUX6112 comp select", S, {
+    "1": "SEL_CC3", "2": "SUM", "3": "CC3N", "16": "SEL_CC4", "15": "SUM", "14": "CC4N",
+    "9": "SEL_CC5", "10": "SUM", "11": "CC5N", "8": "SEL_RZ", "7": "PZ", "6": "CA_OUT",
+    "13": "P13V", "4": "N13V", "5": "GND", "12": ""}, note="ch4 shorts Rz (pure integrator)")
+decouple("P13V", S)
+decouple("N13V", S)
+R("100k", "SEL_LOC", "3V3_D", S, note="LOCAL feedback ON by default (bumpless start)")
+R("100k", "SEL_RZ", "3V3_D", S, note="Rz shorted by default (integrator)")
+R("22", "CA_OUT", "CE_R", S, pkg="0805", note="CE isolation resistor")
+part("U", P["TMUX7219"], "TMUX7219 CE switch", S, {"1": "CE_INT", "2": "CE_R", "3": "GND", "4": "P13V",
+                                                   "5": "CE_SW", "6": "GND", "7": "N13V", "8": "GND"},
+     note="EN=CE_SW (internal pull-up to VDD overridden by 100k pull-down), SEL=0 -> S1")
+R("100k", "CE_SW", "GND", S)
+decouple("P13V", S)
+decouple("N13V", S)
+R("100k", "CA_OUT", "CE_MON", S, note="CE monitor 1/12")
+R("9.09k", "CE_MON", "GND", S)
+
+# ============================================================== electrometer
+S = "ELECTROMETER"
+part("U", P["OPA2140"], "OPA2140 electrometer", S, {"3": "RE_P", "2": "RE_BUF", "1": "RE_BUF",
+                                                    "5": "WES_P", "6": "WES_BUF", "7": "WES_BUF",
+                                                    "8": "P13V", "4": "N13V"})
+decouple("P13V", S)
+decouple("N13V", S)
+R("1k", "RE_INT", "RE_P", S, note="input protection")
+part("D", P["BAV199"], "BAV199", S, {"3": "RE_P", "1": "N13V", "2": "P13V"}, note="low-leakage clamp")
+R("1k", "WES_INT", "WES_P", S)
+part("D", P["BAV199"], "BAV199", S, {"3": "WES_P", "1": "N13V", "2": "P13V"})
+R("100", "RE_BUF", "GUARD_T", S, note="driven guard / shield")
+# difference amplifier (OPA4192 section A): E_RE = (10k/60.4k)(RE - WES)
+R("60.4k", "RE_BUF", "DA_P", S, pkg="0805", tol="0.1%")
+R("10k", "DA_P", "GND", S, pkg="0805", tol="0.1%")
+R("60.4k", "WES_BUF", "DA_N", S, pkg="0805", tol="0.1%")
+R("10k", "E_RE", "DA_N", S, pkg="0805", tol="0.1%")
+part("U", P["OPA4192"], "OPA4192 (A diff, B sense, C inv, D vref inv)", S, {
+    "3": "DA_P", "2": "DA_N", "1": "E_RE",
+    "5": "I_SENSE", "6": "IV_RAW", "7": "IV_RAW",
+    "10": "GND", "9": "INV_N", "8": "I_FB",
+    "12": "GND", "13": "VRI_N", "14": "VREFN2V5",
+    "4": "P13V", "11": "N13V"})
+decouple("P13V", S)
+decouple("N13V", S)
+# section C: I_FB = -IV_RAW ; section D: VREFN2V5 = -VREF2V5
+R("10k", "IV_RAW", "INV_N", S, pkg="0805", tol="0.1%")
+R("10k", "INV_N", "I_FB", S, pkg="0805", tol="0.1%")
+R("10k", "VREF2V5", "VRI_N", S, pkg="0805", tol="0.1%")
+R("10k", "VRI_N", "VREFN2V5", S, pkg="0805", tol="0.1%")
+
+# ============================================================== TIA + ranges
+S = "TIA"
+part("U", P["OPA192"], "OPA192 TIA", S, {"2": "WE_SUM", "3": "GND", "6": "TIA_OUT", "7": "P13V", "4": "N13V",
+                                         "1": "", "5": "", "8": ""})
+decouple("P13V", S)
+decouple("N13V", S)
+part("D", P["BAV199"], "BAV199", S, {"3": "WE_SUM", "1": "GND", "2": "GND"}, note="+-0.6 V clamp of WE summing node")
+RANGE_DEF = [("49.9", "100nF", "X7R"), ("499", "10nF", "C0G"), ("4.99k", "1nF", "C0G"), ("49.9k", "100pF", "C0G")]
+for i, (rf, cf, diel) in enumerate(RANGE_DEF):
+    R(rf, "WE_SUM", f"RF{i}", S, pkg="0805", tol="0.1%", note=f"range {i}")
+    C(cf, "WE_SUM", f"RF{i}", S, pkg="0805" if cf == "100nF" else "0603", diel=diel, volt="50V")
+part("U", P["TMUX7212"], "TMUX7212 range force", S, {
+    "1": "RNG0", "2": "RF0", "3": "TIA_OUT", "16": "RNG1", "15": "RF1", "14": "TIA_OUT",
+    "9": "RNG2", "10": "RF2", "11": "TIA_OUT", "8": "RNG3", "7": "RF3", "6": "TIA_OUT",
+    "13": "P13V", "4": "N13V", "5": "GND", "12": ""}, note="force path, ON at SEL=1")
+part("U", P["TMUX6112"], "TMUX6112 range sense", S, {
+    "1": "RNG0", "2": "I_SENSE", "3": "RF0", "16": "RNG1", "15": "I_SENSE", "14": "RF1",
+    "9": "RNG2", "10": "I_SENSE", "11": "RF2", "8": "RNG3", "7": "I_SENSE", "6": "RF3",
+    "13": "P13V", "4": "N13V", "5": "GND", "12": ""}, note="Kelvin sense path")
+decouple("P13V", S)
+decouple("N13V", S)
+R("100k", "RNG0", "3V3_D", S, note="20 mA range ON by default")
+
+# ============================================================== ADC
+S = "ADC"
+part("U", P["ADS131M04"], "ADS131M04", S, {
+    "1": "3V3_A", "2": "GND", "3": "ADC0P", "4": "ADC0N", "5": "ADC1N", "6": "ADC1P", "7": "ADC2P",
+    "8": "ADC2N", "9": "ADC3N", "10": "ADC3P", "11": "NRST", "12": "ADC_CS", "13": "ADC_DRDY",
+    "14": "SPI1_SCK", "15": "SPI1_MISO", "16": "SPI1_MOSI", "17": "ADC_CLK", "18": "ADC_CAP",
+    "19": "GND", "20": "3V3_D"}, note="CH0 E_RE, CH1 IV_RAW, CH2 CE_MON, CH3 IV_RAW (high PGA); SYNC/RESET tied to NRST")
+C("1uF", "3V3_A", "GND", S)
+C("100nF", "3V3_A", "GND", S)
+C("1uF", "3V3_D", "GND", S)
+C("100nF", "3V3_D", "GND", S)
+C("220nF", "ADC_CAP", "GND", S)
+for ch, sig in enumerate(["E_RE", "IV_RAW", "CE_MON", "IV_RAW"]):
+    R("1.5k", sig, f"ADC{ch}P", S, note="antialias + input current limit (<10 mA)")
+    R("1.5k", "GND", f"ADC{ch}N", S)
+    C("10nF", f"ADC{ch}P", f"ADC{ch}N", S, diel="C0G", volt="50V")
+R("33", "MCO", "ADC_CLK", S, note="8 MHz from MCU MCO (HSE)")
+
+# ============================================================== protection + safety logic
+S = "PROTECT"
+part("U", P["LM339"], "LM339 window comparators", S, {
+    "3": "5V_ISO", "12": "GND",
+    "1": "FAULT_N", "6": "XI", "7": "TH_HI",          # I high: XI > TH_HI
+    "2": "FAULT_N", "4": "TH_LO", "5": "XI",          # I low : XI < TH_LO
+    "14": "FAULT_N", "8": "XE", "9": "TH_HI",         # E high
+    "13": "FAULT_N", "10": "TH_LO", "11": "XE"})      # E low
+decouple("5V_ISO", S)
+part("U", P["TL431"], "TL431 2.495V", S, {"1": "VT431", "2": "VT431", "3": "GND"})
+R("1k", "5V_ISO", "VT431", S)
+# level shift X = 0.0993*S + 1.5013 (S in +-13 V -> X in 0.21..2.79 V, inside LM339 VICR at 5 V)
+for sig, x in (("IV_RAW", "XI"), ("E_RE", "XE")):
+    R("100k", sig, x, S)
+    R("16.5k", "VT431", x, S)
+    R("33.2k", x, "GND", S)
+    C("10nF", x, "GND", S, note="~100 us filter")
+# threshold ladder (values from design_calc.py)
+R("11.3k", "VT431", "TH_HI", S)
+R("2.8k", "TH_HI", "TH_LO", S)
+R("17.8k", "TH_LO", "GND", S)
+C("100nF", "TH_HI", "GND", S)
+C("100nF", "TH_LO", "GND", S)
+R("10k", "FAULT_N", "3V3_D", S)
+C("1uF", "FAULT_N", "GND", S, note="power-on: holds FAULT_N low ~10 ms -> latch set at power-up")
+part("SW", P["TACT"], "E-STOP", S, {"1": "FAULT_N", "2": "FAULT_N", "3": "GND", "4": "GND"})
+part("U", P["LVC1G74"], "fault latch", S, {"1": "FLT_CLR", "2": "GND", "3": "FLT_OK", "4": "GND", "5": "FLT_Q",
+                                           "6": "3V3_D", "7": "FAULT_N", "8": "3V3_D"},
+     note="PRE#=FAULT_N sets Q (fault); rising FLT_CLR clocks D=0 to clear")
+decouple("3V3_D", S)
+R("1k", "FLT_Q", "LED_FLT", S)
+part("LED", P["LED_R"], "FAULT red", S, {"1": "LED_FLT", "2": "GND"})
+part("U", P["LVC1G08"], "CELL_ON = FLT_OK & CELL_EN", S, {"1": "FLT_OK", "2": "CELL_EN", "4": "CELL_ON",
+                                                          "5": "3V3_D", "3": "GND"})
+decouple("3V3_D", S)
+part("U", P["LVC1G08"], "CE_SW = FLT_OK & CE_EN", S, {"1": "FLT_OK", "2": "CE_EN", "4": "CE_SW",
+                                                      "5": "3V3_D", "3": "GND"})
+decouple("3V3_D", S)
+R("100k", "CELL_EN", "GND", S)
+R("100k", "CE_EN", "GND", S)
+
+# ============================================================== relays, dummy cell, connector
+S = "RELAY_CELL"
+part("Q", P["AO3400A"], "AO3400A K1", S, {"1": "K1_G", "2": "GND", "3": "K1_DRV"})
+R("100", "CELL_ON", "K1_G", S)
+R("100k", "K1_G", "GND", S)
+part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"})
+# K1A: CE + RE ; K1B: WE + WE_S.  COM = internal, NO = terminal, NC = dummy cell
+part("K", P["HFD4_5"], "HFD4/5-SR cell CE/RE", S, {"1": "5V_ISO", "8": "K1_DRV",
+                                                   "3": "CE_INT", "4": "CE_T", "2": "DUM_CE",
+                                                   "6": "RE_INT", "5": "RE_T", "7": "DUM_RE"})
+part("K", P["HFD4_5"], "HFD4/5-SR cell WE/WE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
+                                                     "3": "WE_SUM", "4": "WE_T", "2": "DUM_WE",
+                                                     "6": "WES_INT", "5": "WES_T", "7": "DUM_WE"})
+R("1k", "DUM_CE", "DUM_RE", S, pkg="0805", tol="0.1%", note="dummy cell (calibration)")
+R("10k", "DUM_RE", "DUM_WE", S, pkg="0805", tol="0.1%", note="dummy cell 10.00 kOhm")
+R("1k", "CELL_ON", "LED_CELL", S)
+part("LED", P["LED_R"], "CELL ON red", S, {"1": "LED_CELL", "2": "GND"})
+# K2: 2-electrode mode (RE->CE, WE_S->WE on the internal side)
+part("Q", P["AO3400A"], "AO3400A K2", S, {"1": "K2_G", "2": "GND", "3": "K2_DRV"})
+R("100", "K2_EN", "K2_G", S)
+R("100k", "K2_G", "GND", S)
+part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K2_DRV"})
+part("K", P["HFD4_5"], "HFD4/5-SR 2-electrode", S, {"1": "5V_ISO", "8": "K2_DRV",
+                                                    "3": "RE_INT", "4": "CE_INT", "2": "",
+                                                    "6": "WES_INT", "5": "WE_SUM", "7": ""})
+part("J", P["KF6P"], "CELL", S, {"1": "CE_T", "2": "RE_T", "3": "WES_T", "4": "WE_T", "5": "GUARD_T", "6": "GND"},
+     note="1 CE, 2 RE, 3 WE sense, 4 WE, 5 guard, 6 GND")
+part("J", P["KF2P"], "NTC", S, {"1": "NTC", "2": "GND"}, note="10k NTC (B3435) at the cell")
+
+# ============================================================== MCU
+S = "MCU"
+part("U", P["STM32G431"], "STM32G431CBT6", S, {
+    "1": "3V3_D", "2": "CE_EN", "3": "K2_EN", "4": "FLT_CLR", "5": "OSC_IN", "6": "OSC_OUT", "7": "NRST",
+    "8": "NTC", "9": "LED_STAT", "10": "WDI", "11": "FLT_OK", "12": "ADC_CS", "13": "SPI1_SCK",
+    "14": "SPI1_MISO", "15": "SPI1_MOSI", "16": "ADC_DRDY", "17": "SEL_RZ", "18": "RNG0",
+    "19": "GND", "20": "VDDA", "21": "VDDA", "22": "RNG1", "23": "GND", "24": "3V3_D",
+    "25": "RNG2", "26": "RNG3", "27": "DAC_SCK", "28": "DAC_SYNC", "29": "DAC_DIN", "30": "MCO",
+    "31": "UART_TX", "32": "SEL_CC5", "33": "USB_DM", "34": "USB_DP", "35": "GND", "36": "3V3_D",
+    "37": "SWDIO", "38": "SWCLK", "39": "SEL_P", "40": "SEL_G", "41": "SEL_CC3", "42": "SEL_LOC",
+    "43": "SEL_CC4", "44": "SEL_CC2", "45": "BOOT0", "46": "CELL_EN", "47": "GND", "48": "3V3_D"},
+    note="PB4/PB6 (UCPD dead-battery CC) only carry non-safety compensation selects")
+for _ in range(4):
+    C("100nF", "3V3_D", "GND", S)
+C("4.7uF", "3V3_D", "GND", S, pkg="0805")
+FB("3V3_D", "VDDA", S)
+C("1uF", "VDDA", "GND", S)
+C("100nF", "VDDA", "GND", S)
+part("Y", P["XTAL8M"], "8MHz CL12pF", S, {"1": "OSC_IN", "3": "OSC_OUT", "2": "GND", "4": "GND"})
+C("18pF", "OSC_IN", "GND", S, diel="C0G", volt="50V")
+C("18pF", "OSC_OUT", "GND", S, diel="C0G", volt="50V")
+part("U", P["TPS3828"], "TPS3828-33 watchdog", S, {"1": "NRST", "2": "GND", "3": "", "4": "WDI", "5": "3V3_D"},
+     note="open-drain RESET#, WDI ~1.6 s timeout; WDI floating at boot")
+C("100nF", "NRST", "GND", S)
+decouple("3V3_D", S)
+R("10k", "BOOT0", "GND", S)
+part("SW", P["TACT"], "BOOT (DFU)", S, {"1": "BOOT0", "2": "BOOT0", "3": "3V3_D", "4": "3V3_D"})
+R("1k", "LED_STAT", "LED_STAT_A", S)
+part("LED", P["LED_G"], "STATUS green", S, {"1": "LED_STAT_A", "2": "GND"})
+R("10k", "VDDA", "NTC", S, note="NTC divider, ratiometric to VDDA")
+C("100nF", "NTC", "GND", S)
+# debug header: SWD + UART (2.54 mm, not assembled: footprint only, excluded from the BOM)
+part("J", P["HDR1X6"], "DEBUG SWD/UART", S, {"1": "3V3_D", "2": "SWDIO", "3": "SWCLK", "4": "NRST", "5": "GND",
+                                             "6": "UART_TX"}, note="DNP; pogo / hand-solder header", dnp=True)
+# nets that get bare test pads on the PCB (no schematic symbol, not in the BOM)
+TEST_PADS = ["E_RE", "IV_RAW", "CE_MON", "VREF2V5", "VREFN2V5", "P13V", "N13V", "5V_ISO", "3V3_A", "FAULT_N", "GND"]
+
+
+# ------------------------------------------------------------------ checks
+POWER_NETS = {"GND", "GND_USB", "VBUS_USB", "VBUS_P", "P15V_RAW", "N15V_RAW", "P15V_F", "N15V_F",
+              "5V_ISO_RAW", "5V_ISO", "P13V", "N13V", "3V3_D", "3V3_A", "VDDA", "ADUM_VDD1", "ADUM_VDD2",
+              "VREF2V5", "VREFN2V5", "VT431"}
+GROUND_NETS = {"GND", "GND_USB"}
+
+
+def nets() -> dict[str, list[tuple[str, str]]]:
+    out: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
+    for c in COMPS:
+        for pin, net in c.pins.items():
+            if net:
+                out[net].append((c.ref, pin))
+    return out
+
+
+def check() -> list[str]:
+    errs = []
+    refs = [c.ref for c in COMPS]
+    if len(refs) != len(set(refs)):
+        errs.append("duplicate reference designators")
+    for net, members in nets().items():
+        if len(members) < 2 and net not in TEST_PADS:
+            errs.append(f"net {net} has a single connection {members}")
+    # both isolation domains must not touch
+    usb_side = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "CC1", "CC2", "ILIM", "USB_FLT_N",
+                "ADUM_VDD1"}
+    for c in COMPS:
+        nets_c = set(n for n in c.pins.values() if n)
+        if nets_c & usb_side and nets_c - usb_side and c.lcsc not in (P["ADUM3160"], P["A0515S"], P["B0505S"]):
+            errs.append(f"{c.ref} bridges the isolation barrier: {sorted(nets_c)}")
+    return errs
+
+
+PASSIVES = ROOT / "parts" / "passives.json"
+
+
+def spec_key(spec: dict) -> str:
+    return "|".join(f"{k}={spec[k]}" for k in sorted(spec))
+
+
+def apply_passives() -> list[str]:
+    """Fill Comp.lcsc of spec parts from parts/passives.json; return unresolved refs."""
+    cache = json.loads(PASSIVES.read_text())["parts"] if PASSIVES.exists() else {}
+    missing = []
+    for c in COMPS:
+        if c.spec and not c.lcsc:
+            choice = (cache.get(spec_key(c.spec)) or {}).get("choice")
+            if choice:
+                c.lcsc = choice["lcsc"]
+            else:
+                missing.append(c.ref)
+    return missing
+
+
+def bom() -> list[dict]:
+    """One line per LCSC code (JLC BOM grouping), refs sorted naturally."""
+    cache = json.loads(PASSIVES.read_text())["parts"] if PASSIVES.exists() else {}
+    mpn = {r["choice"]["lcsc"]: r["choice"]["mpn"] for r in cache.values() if r.get("choice")}
+    groups: dict[str, list[Comp]] = collections.defaultdict(list)
+    for c in COMPS:
+        if not c.dnp:
+            groups[c.lcsc or "?"].append(c)
+    key = lambda r: (re.sub(r"\d", "", r), int(re.sub(r"\D", "", r) or 0))
+    out = []
+    for code, cs in groups.items():
+        refs = sorted((c.ref for c in cs), key=key)
+        out.append({"ref": ",".join(refs), "lcsc": code, "mpn": mpn.get(code, ""), "value": cs[0].value,
+                    "qty": len(cs), "boards": 5})
+    return sorted(out, key=lambda b: key(b["ref"].split(",")[0]))
+
+
+def to_json() -> dict:
+    return {
+        "design": "ECStat rev0.2",
+        "components": [asdict(c) for c in COMPS],
+        "power_nets": sorted(POWER_NETS),
+        "ground_nets": sorted(GROUND_NETS),
+        "test_pads": TEST_PADS,
+    }
+
+
+if __name__ == "__main__":
+    unresolved = apply_passives()
+    errs = check()
+    if unresolved:
+        print(f"note: {len(unresolved)} passives without LCSC code (run resolve_passives.py): {unresolved[:8]}")
+    n = nets()
+    by_sheet = collections.Counter(c.sheet for c in COMPS)
+    print(f"{len(COMPS)} components, {len(n)} nets; per sheet: {dict(by_sheet)}")
+    for e in errs:
+        print("CHECK:", e)
+    if len(sys.argv) > 2 and sys.argv[1] == "--json":
+        Path(sys.argv[2]).write_text(json.dumps(to_json(), indent=1, ensure_ascii=False))
+        print("wrote", sys.argv[2])
+    if len(sys.argv) > 2 and sys.argv[1] == "--bom":
+        b = bom()
+        Path(sys.argv[2]).write_text(json.dumps(b, indent=1, ensure_ascii=False))
+        print(f"wrote {sys.argv[2]}: {len(b)} lines, {sum(x['qty'] for x in b)} placements")
+    sys.exit(1 if errs else 0)

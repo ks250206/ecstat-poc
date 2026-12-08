@@ -1,0 +1,5749 @@
+{
+ "C2861286": {
+  "name": "OPA192IDR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "60e382e45be545ef9c71caee49fb5c03",
+  "footprintUuid": "1645372dca8547f19e87c6a19f78de2a",
+  "model3D": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+  "mpn": "OPA192IDR",
+  "footprintName": "SOIC-8",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/opa4192.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -25,
+     "minY": -25,
+     "maxX": 25,
+     "maxY": 25
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "NC",
+      "x": -35,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "-IN",
+      "x": -35,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "+IN",
+      "x": -35,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "V-",
+      "x": -35,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "NC",
+      "x": 35,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "OUT",
+      "x": 35,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "7",
+      "name": "V+",
+      "x": 35,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "8",
+      "name": "NC",
+      "x": 35,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C335586": {
+  "name": "OPA2140AIDR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "b28d3a283e6d4727a4623ad07c5d543a",
+  "footprintUuid": "1645372dca8547f19e87c6a19f78de2a",
+  "model3D": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+  "mpn": "OPA2140AIDR",
+  "footprintName": "SOIC-8",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/opa2140.pdf",
+  "parts": [
+   {
+    "subPartName": "OPA2140AIDR.1",
+    "bodyBBox": {
+     "minX": -20.5,
+     "minY": -20.5,
+     "maxX": 20.5,
+     "maxY": 20.5
+    },
+    "pins": [
+     {
+      "n": "8",
+      "name": "V+",
+      "x": 0,
+      "y": 40,
+      "side": "top",
+      "len": 20,
+      "dir": "Power"
+     },
+     {
+      "n": "1",
+      "name": "OUTA",
+      "x": 40,
+      "y": 0,
+      "side": "right",
+      "len": 20,
+      "dir": "OUT"
+     },
+     {
+      "n": "4",
+      "name": "V-",
+      "x": 0,
+      "y": -40,
+      "side": "bottom",
+      "len": 20,
+      "dir": "Power"
+     },
+     {
+      "n": "3",
+      "name": "+INA",
+      "x": -40,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "-INA",
+      "x": -40,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     }
+    ]
+   },
+   {
+    "subPartName": "OPA2140AIDR.2",
+    "bodyBBox": {
+     "minX": -20.5,
+     "minY": -20.5,
+     "maxX": 20.5,
+     "maxY": 20.5
+    },
+    "pins": [
+     {
+      "n": "7",
+      "name": "OUTB",
+      "x": 40,
+      "y": 0,
+      "side": "right",
+      "len": 20,
+      "dir": "OUT"
+     },
+     {
+      "n": "5",
+      "name": "+INB",
+      "x": -40,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "-INB",
+      "x": -40,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2057908": {
+  "name": "OPA4192IDR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "4bdb0366b1264b99a40e1f04d94c1108",
+  "footprintUuid": "ffc76db8ffa142c1a7872c93f2ae0661",
+  "model3D": "SOIC-14_L8.6-W3.9-H1.8-LS6.0-P1.27",
+  "mpn": "OPA4192IDR",
+  "footprintName": "SOIC-14",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/opa4192.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -35,
+     "minY": -40,
+     "maxX": 35,
+     "maxY": 40
+    },
+    "pins": [
+     {
+      "n": "14",
+      "name": "OUTD",
+      "x": 45,
+      "y": 30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "-IND",
+      "x": 45,
+      "y": 20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "+IND",
+      "x": 45,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "V-",
+      "x": 45,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "+INC",
+      "x": 45,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "-INC",
+      "x": 45,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "OUTC",
+      "x": 45,
+      "y": -30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "OUTB",
+      "x": -45,
+      "y": -30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "-INB",
+      "x": -45,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "+INB",
+      "x": -45,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "V+",
+      "x": -45,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "+INA",
+      "x": -45,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "-INA",
+      "x": -45,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "OUTA",
+      "x": -45,
+      "y": 30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2862562": {
+  "name": "ADS131M04IPWR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "307a4414db954c2cb3bd304a3016e730",
+  "footprintUuid": "91fc5991e0a74a82ab525cc9f2487f9f",
+  "model3D": "TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65",
+  "mpn": "ADS131M04IPWR",
+  "footprintName": "TSSOP-20",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/ads131m04.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -65,
+     "minY": -55,
+     "maxX": 65,
+     "maxY": 55
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "AVDD",
+      "x": -75,
+      "y": 45,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "AGND",
+      "x": -75,
+      "y": 35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "AIN0P",
+      "x": -75,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "AIN0N",
+      "x": -75,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "AIN1N",
+      "x": -75,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "AIN1P",
+      "x": -75,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "AIN2P",
+      "x": -75,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "AIN2N",
+      "x": -75,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "AIN3N",
+      "x": -75,
+      "y": -35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "AIN3P",
+      "x": -75,
+      "y": -45,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "SYNC#/RESET#",
+      "x": 75,
+      "y": -45,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "CS#",
+      "x": 75,
+      "y": -35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "DRDY#",
+      "x": 75,
+      "y": -25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "SCLK",
+      "x": 75,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "DOUT",
+      "x": 75,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "16",
+      "name": "DIN",
+      "x": 75,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "17",
+      "name": "CLKIN",
+      "x": 75,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "18",
+      "name": "CAP",
+      "x": 75,
+      "y": 25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "19",
+      "name": "DGND",
+      "x": 75,
+      "y": 35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "20",
+      "name": "DVDD",
+      "x": 75,
+      "y": 45,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C1554729": {
+  "name": "DAC8563SDGSR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "6008846f925d4296a9409d81490d44b9",
+  "footprintUuid": "b7a4dec7fad6447e9a166a8f5483c35d",
+  "model3D": "VSSOP-10_L3.0-W3.0-H1.1-LS4.9-P0.50",
+  "mpn": "DAC8563SDGSR",
+  "footprintName": "VSSOP-10-0.5mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/dac8563.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -70,
+     "minY": -30,
+     "maxX": 70,
+     "maxY": 30
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "VOUTA",
+      "x": -80,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "VOUTB",
+      "x": -80,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "GND",
+      "x": -80,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "LDAC#",
+      "x": -80,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "CLR#",
+      "x": -80,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "SYNC#",
+      "x": 80,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "SCLK",
+      "x": 80,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "DIN",
+      "x": 80,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "AVDD",
+      "x": 80,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "VREFIN/VREFOUT",
+      "x": 80,
+      "y": 20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2156492": {
+  "name": "REF5025AIDGKR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "f394c899444b432595c8880773d5d5f1",
+  "footprintUuid": "8906170ccf184deba9fa8ae1f7f78c98",
+  "model3D": "VSSOP-8_L3.0-W3.0-H1.1-LS4.9-P0.65",
+  "mpn": "REF5025AIDGKR",
+  "footprintName": "VSSOP-8-0.65mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ref50.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -45,
+     "minY": -25,
+     "maxX": 45,
+     "maxY": 25
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "DNC",
+      "x": -55,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "VIN",
+      "x": -55,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "TEMP",
+      "x": -55,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "GND",
+      "x": -55,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "TRIM/NR",
+      "x": 55,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "VOUT",
+      "x": 55,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "NC",
+      "x": 55,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "DNC",
+      "x": 55,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C3657378": {
+  "name": "TMUX7211PWR_C3657378",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "41aa17ab207a4afabfc94fd5a48806be",
+  "footprintUuid": "a11950ceac50438289ff689a35fd9574",
+  "model3D": "TSSOP-16_L5.0-W4.4-H1.0-LS6.4-P0.65",
+  "mpn": "TMUX7211PWR",
+  "footprintName": "TSSOP-16",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tmux7211.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -40,
+     "minY": -50,
+     "maxX": 30,
+     "maxY": 40
+    },
+    "pins": [
+     {
+      "n": "16",
+      "name": "SEL2",
+      "x": 40,
+      "y": 40,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "D2",
+      "x": 40,
+      "y": 30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "S2",
+      "x": 40,
+      "y": 20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "VDD",
+      "x": 40,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "NC",
+      "x": 40,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "S3",
+      "x": 40,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "D3",
+      "x": 40,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "SEL3",
+      "x": 40,
+      "y": -30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "SEL4",
+      "x": -50,
+      "y": -30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "D4",
+      "x": -50,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "S4",
+      "x": -50,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "GND",
+      "x": -50,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "VSS",
+      "x": -50,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "S1",
+      "x": -50,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "D1",
+      "x": -50,
+      "y": 30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "SEL1",
+      "x": -50,
+      "y": 40,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2673386": {
+  "name": "TMUX6111PWR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "b3fc3aa61e274147b2886a1e7c1a897c",
+  "footprintUuid": "a11950ceac50438289ff689a35fd9574",
+  "model3D": "TSSOP-16_L5.0-W4.4-H1.0-LS6.4-P0.65",
+  "mpn": "TMUX6111PWR",
+  "footprintName": "TSSOP-16",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tmux6112.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -35,
+     "minY": -45,
+     "maxX": 35,
+     "maxY": 45
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "SEL1",
+      "x": -45,
+      "y": 35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "D1",
+      "x": -45,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "S1",
+      "x": -45,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "VSS",
+      "x": -45,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "GND",
+      "x": -45,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "S4",
+      "x": -45,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "D4",
+      "x": -45,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "SEL4",
+      "x": -45,
+      "y": -35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "SEL3",
+      "x": 45,
+      "y": -35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "D3",
+      "x": 45,
+      "y": -25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "S3",
+      "x": 45,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "NC",
+      "x": 45,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "VDD",
+      "x": 45,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "S2",
+      "x": 45,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "D2",
+      "x": 45,
+      "y": 25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "16",
+      "name": "SEL2",
+      "x": 45,
+      "y": 35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2862901": {
+  "name": "TMUX7219DGKR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "e809415926b946588b280099065971e2",
+  "footprintUuid": "8906170ccf184deba9fa8ae1f7f78c98",
+  "model3D": "VSSOP-8_L3.0-W3.0-H1.1-LS4.9-P0.65",
+  "mpn": "TMUX7219DGKR",
+  "footprintName": "VSSOP-8-0.65mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tmux7219.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -25,
+     "minY": -25,
+     "maxX": 25,
+     "maxY": 25
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "D",
+      "x": -35,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "S1",
+      "x": -35,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "GND",
+      "x": -35,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "VDD",
+      "x": -35,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "EN",
+      "x": 35,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "SEL",
+      "x": 35,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "7",
+      "name": "VSS",
+      "x": 35,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "8",
+      "name": "S2",
+      "x": 35,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C529355": {
+  "name": "STM32G431CBT6",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "76ed8fef33b94c9faf0c93becfbc7ce8",
+  "footprintUuid": "94e55486232b41198125948d47b100ce",
+  "model3D": "LQFP-48_L7.0-W7.0-H1.4-LS9.0-P0.50",
+  "mpn": "STM32G431CBT6",
+  "footprintName": "LQFP-48(7x7)",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/STM32G431CBT6/549633.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -85,
+     "minY": -195,
+     "maxX": 85,
+     "maxY": 195
+    },
+    "pins": [
+     {
+      "n": "7",
+      "name": "PG10-NRST",
+      "x": -95,
+      "y": 155,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "PF0-OSC_IN",
+      "x": -95,
+      "y": 125,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "PF1-OSC_OUT",
+      "x": -95,
+      "y": 115,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "VBAT",
+      "x": -95,
+      "y": 85,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "20",
+      "name": "VREF+",
+      "x": -95,
+      "y": 75,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "PC13",
+      "x": -95,
+      "y": 45,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "PC14-OSC32_IN",
+      "x": -95,
+      "y": 35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "PC15-OSC32_OUT",
+      "x": -95,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "PA0",
+      "x": -95,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "PA1",
+      "x": -95,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "PA2",
+      "x": -95,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "PA3",
+      "x": -95,
+      "y": -35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "PA4",
+      "x": -95,
+      "y": -45,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "PA5",
+      "x": -95,
+      "y": -55,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "PA6",
+      "x": -95,
+      "y": -65,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "PA7",
+      "x": -95,
+      "y": -75,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "30",
+      "name": "PA8",
+      "x": -95,
+      "y": -85,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "31",
+      "name": "PA9",
+      "x": -95,
+      "y": -95,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "32",
+      "name": "PA10",
+      "x": -95,
+      "y": -105,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "33",
+      "name": "PA11",
+      "x": -95,
+      "y": -115,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "34",
+      "name": "PA12",
+      "x": -95,
+      "y": -125,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "37",
+      "name": "PA13",
+      "x": -95,
+      "y": -135,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "38",
+      "name": "PA14",
+      "x": -95,
+      "y": -145,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "39",
+      "name": "PA15",
+      "x": -95,
+      "y": -155,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "29",
+      "name": "PB15",
+      "x": 95,
+      "y": -75,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "28",
+      "name": "PB14",
+      "x": 95,
+      "y": -65,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "27",
+      "name": "PB13",
+      "x": 95,
+      "y": -55,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "26",
+      "name": "PB12",
+      "x": 95,
+      "y": -45,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "25",
+      "name": "PB11",
+      "x": 95,
+      "y": -35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "22",
+      "name": "PB10",
+      "x": 95,
+      "y": -25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "46",
+      "name": "PB9",
+      "x": 95,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "45",
+      "name": "PB8-BOOT0",
+      "x": 95,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "44",
+      "name": "PB7",
+      "x": 95,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "43",
+      "name": "PB6",
+      "x": 95,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "42",
+      "name": "PB5",
+      "x": 95,
+      "y": 25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "41",
+      "name": "PB4",
+      "x": 95,
+      "y": 35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "40",
+      "name": "PB3",
+      "x": 95,
+      "y": 45,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "18",
+      "name": "PB2",
+      "x": 95,
+      "y": 55,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "17",
+      "name": "PB1",
+      "x": 95,
+      "y": 65,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "16",
+      "name": "PB0",
+      "x": 95,
+      "y": 75,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "23",
+      "name": "VSS",
+      "x": -15,
+      "y": -205,
+      "side": "bottom",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "35",
+      "name": "VSS",
+      "x": -5,
+      "y": -205,
+      "side": "bottom",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "47",
+      "name": "VSS",
+      "x": 5,
+      "y": -205,
+      "side": "bottom",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "19",
+      "name": "VSSA",
+      "x": 15,
+      "y": -205,
+      "side": "bottom",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "21",
+      "name": "VDDA",
+      "x": 15,
+      "y": 205,
+      "side": "top",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "48",
+      "name": "VDD",
+      "x": 5,
+      "y": 205,
+      "side": "top",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "36",
+      "name": "VDD",
+      "x": -5,
+      "y": 205,
+      "side": "top",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "24",
+      "name": "VDD",
+      "x": -15,
+      "y": 205,
+      "side": "top",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C284149": {
+  "name": "ADUM3160BRWZ-RL",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "6957cb866f4b4eff8765dd8e5a23be94",
+  "footprintUuid": "a41f1966f94243aa8f26a77e5d7fd955",
+  "model3D": "SOIC-16_L10.3-W7.5-H2.7-LS10.3-P1.27",
+  "mpn": "ADUM3160BRWZ-RL",
+  "footprintName": "SOIC-16-300mil",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/ADUM3160BRWZ-RL/270193.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -50,
+     "minY": -40,
+     "maxX": 50,
+     "maxY": 50
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "VBUS1",
+      "x": -60,
+      "y": 30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "GND1",
+      "x": -60,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "VDD1",
+      "x": -60,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "PDEN",
+      "x": -60,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "SPU",
+      "x": -60,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "UD–",
+      "x": -60,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "UD+",
+      "x": -60,
+      "y": -30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "GND1",
+      "x": -60,
+      "y": -40,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "GND2",
+      "x": 60,
+      "y": -40,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "DD+",
+      "x": 60,
+      "y": -30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "DD-",
+      "x": 60,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "PIN",
+      "x": 60,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "SPD",
+      "x": 60,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "VDD2",
+      "x": 60,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "GND2",
+      "x": 60,
+      "y": 20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "16",
+      "name": "VBUS2",
+      "x": 60,
+      "y": 30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C7465204": {
+  "name": "A0515S-2WR3_C7465204",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "68298784c1114f5e85a547f56e171377",
+  "footprintUuid": "1b9a88df7a4f44ec8c71058dfeec03df",
+  "model3D": "PWRM-TH_AXXXXS-2WR3",
+  "mpn": "A0515S-2WR3",
+  "footprintName": "SIP,19.7x7mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/A0515S-2WR3/8505871.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -40,
+     "maxX": 20,
+     "maxY": 30
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "VIN",
+      "x": -20,
+      "y": 30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "GND",
+      "x": -20,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "-VO",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "0V",
+      "x": -20,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "+VO",
+      "x": -20,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C5183119": {
+  "name": "B0505S-1WR3_C5183119",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "a9363604e0ac4c93a230cd2b1204fa58",
+  "footprintUuid": "1ffab1720a96411ca6d8bd53e70af7e9",
+  "model3D": "PWRM-TH_HI-LINK_BXXXXS-1WR3",
+  "mpn": "B0505S-1WR3",
+  "footprintName": "SIP,11.5x6mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/B0505S-1WR3/5845350.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -20,
+     "minY": -25,
+     "maxX": 20,
+     "maxY": 25
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "GND",
+      "x": -30,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "+Vin",
+      "x": -30,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "-VO",
+      "x": -30,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "+VO",
+      "x": -30,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C16430": {
+  "name": "TPS7A4901DGNR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "e5194757ccd14e10832874d5369eec43",
+  "footprintUuid": "5e39b06527ff47149bc3662e820bdb08",
+  "mpn": "TPS7A4901DGNR",
+  "footprintName": "HVSSOP-8",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps7a49.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -35,
+     "minY": -30,
+     "maxX": 35,
+     "maxY": 30
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "OUT",
+      "x": -45,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "FB",
+      "x": -45,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "NC",
+      "x": -45,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "GND",
+      "x": -45,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "EN",
+      "x": 45,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "NR/SS",
+      "x": 45,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "DNC",
+      "x": 45,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "IN",
+      "x": 45,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "PwPd",
+      "x": 45,
+      "y": 20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C33835": {
+  "name": "TPS7A3001DGNR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "292a99797c12483b83a8a1fac10d060d",
+  "footprintUuid": "5e39b06527ff47149bc3662e820bdb08",
+  "mpn": "TPS7A3001DGNR",
+  "footprintName": "HVSSOP-8",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps7a30.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -40,
+     "minY": -50,
+     "maxX": 40,
+     "maxY": 30
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "OUT",
+      "x": 60,
+      "y": 40,
+      "side": "right",
+      "len": 20,
+      "dir": "Power"
+     },
+     {
+      "n": "2",
+      "name": "FB",
+      "x": 60,
+      "y": 20,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "NC",
+      "x": -60,
+      "y": 0,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "GND",
+      "x": 10,
+      "y": -50,
+      "side": "bottom",
+      "len": 20,
+      "dir": "Power"
+     },
+     {
+      "n": "5",
+      "name": "EN",
+      "x": -60,
+      "y": 20,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "NRSS",
+      "x": 60,
+      "y": -10,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "DNC",
+      "x": -60,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "IN",
+      "x": -60,
+      "y": 40,
+      "side": "left",
+      "len": 20,
+      "dir": "Power"
+     },
+     {
+      "n": "9",
+      "name": "EP",
+      "x": -10,
+      "y": -50,
+      "side": "bottom",
+      "len": 20,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C485517": {
+  "name": "TLV75733PDBVR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "bc1d0d2a0d694b43a7e04eccd30e8336",
+  "footprintUuid": "ce19cf3a9e0f444ab83ae99d7368c50c",
+  "model3D": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL",
+  "mpn": "TLV75733PDBVR",
+  "footprintName": "SOT-23-5",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tlv757p.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -25,
+     "minY": -20,
+     "maxX": 25,
+     "maxY": 20
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "IN",
+      "x": -35,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "GND",
+      "x": -35,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "EN",
+      "x": -35,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "NC",
+      "x": 35,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "OUT",
+      "x": 35,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2862740": {
+  "name": "TPS7A2033PDBVR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "e77b81c863984478991d7b710ad9ec7b",
+  "footprintUuid": "dfda43b1e189428da33d965afe664484",
+  "model3D": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+  "mpn": "TPS7A2033PDBVR",
+  "footprintName": "SOT-23-5",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps7a20.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -25,
+     "minY": -20,
+     "maxX": 25,
+     "maxY": 20
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "IN",
+      "x": -35,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "GND",
+      "x": -35,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "EN",
+      "x": -35,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "NC",
+      "x": 35,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "OUT",
+      "x": 35,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C64399": {
+  "name": "HFD4/5-SR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3adc6a42fd8448b1bcee2990e1ed8717",
+  "footprintUuid": "8f4578d0ed1f46c5b26c87c14afd93a4",
+  "model3D": "RELAY-SMD_L10.0-W6.5-H5.7-LS7.5-P2.2",
+  "mpn": "HFD4/5-SR",
+  "footprintName": "SMD,10x6.5mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/HFD4%252F5-SR/65466.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -40,
+     "minY": -30,
+     "maxX": 40,
+     "maxY": 30
+    },
+    "pins": [
+     {
+      "n": "5",
+      "name": "5",
+      "x": 30,
+      "y": 50,
+      "side": "top",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "8",
+      "name": "8",
+      "x": -30,
+      "y": 50,
+      "side": "top",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "7",
+      "name": "7",
+      "x": -10,
+      "y": 50,
+      "side": "top",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "6",
+      "x": 10,
+      "y": 50,
+      "side": "top",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "3",
+      "x": 10,
+      "y": -50,
+      "side": "bottom",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -10,
+      "y": -50,
+      "side": "bottom",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "4",
+      "x": 30,
+      "y": -50,
+      "side": "bottom",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -30,
+      "y": -50,
+      "side": "bottom",
+      "len": 20,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C7948": {
+  "name": "LM339DR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "ba42279594074988b1207c642bdcf741",
+  "footprintUuid": "ffc76db8ffa142c1a7872c93f2ae0661",
+  "model3D": "SOIC-14_L8.6-W3.9-H1.8-LS6.0-P1.27",
+  "mpn": "LM339DR",
+  "footprintName": "SOIC-14",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/lm339.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -40,
+     "minY": -42,
+     "maxX": 40,
+     "maxY": 42
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "OUT1",
+      "x": -50,
+      "y": 30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "OUT2",
+      "x": -50,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "VCC+",
+      "x": -50,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "IN2-",
+      "x": -50,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "IN2+",
+      "x": -50,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "IN1-",
+      "x": -50,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "IN1+",
+      "x": -50,
+      "y": -30,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "IN3-",
+      "x": 50,
+      "y": -30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "IN3+",
+      "x": 50,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "IN4-",
+      "x": 50,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "IN4+",
+      "x": 50,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "VCC-",
+      "x": 50,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "OUT4",
+      "x": 50,
+      "y": 20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "OUT3",
+      "x": 50,
+      "y": 30,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C70285": {
+  "name": "SN74LVC1G74DCUR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "b00e8b96bc7b4f3c818c58b848d4805f",
+  "footprintUuid": "b0da570e43cf41c5b4a52a4cea5822eb",
+  "model3D": "SSOP-8_L2.0-W2.3-P0.50-LS3.1-BR",
+  "mpn": "SN74LVC1G74DCUR",
+  "footprintName": "VSSOP-8",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/sn74lvc1g74.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -30,
+     "minY": -27,
+     "maxX": 30,
+     "maxY": 27
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "CLK",
+      "x": -40,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "D",
+      "x": -40,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "Q#",
+      "x": -40,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "GND",
+      "x": -40,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "Q",
+      "x": 40,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "CLR#",
+      "x": 40,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "7",
+      "name": "PRE#",
+      "x": 40,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "8",
+      "name": "VCC",
+      "x": 40,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C7666": {
+  "name": "SN74LVC1G08DBVR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "c4a67a7f443b4bd2ba2ba7c3438530d1",
+  "footprintUuid": "3962fa5424e54dde8cfd30751ab1c7e4",
+  "model3D": "SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95",
+  "mpn": "SN74LVC1G08DBVR",
+  "footprintName": "SOT-23-5",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/sn74lvc1g08.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -20,
+     "minY": -20,
+     "maxX": 20,
+     "maxY": 20
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "A",
+      "x": -40,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "B",
+      "x": -40,
+      "y": 0,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "GND",
+      "x": -40,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "Y",
+      "x": 40,
+      "y": -10,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "VCC",
+      "x": 40,
+      "y": 10,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C7719": {
+  "name": "TPS3823-33DBVR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "fd866f4a4cda4d38b9f14ecf0acfe067",
+  "footprintUuid": "f2785a7a800f4327acd4dfdd25d8d5e3",
+  "model3D": "SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95",
+  "mpn": "TPS3823-33DBVR",
+  "footprintName": "SOT-23-5",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps3823.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -35,
+     "minY": -20,
+     "maxX": 35,
+     "maxY": 20
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "RESET#",
+      "x": -45,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "GND",
+      "x": -45,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "MR#",
+      "x": -45,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "WDI",
+      "x": 45,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "VDD",
+      "x": 45,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C6971": {
+  "name": "TL431BCDBZR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "0d80e97624b2431eb11265a68407cebd",
+  "footprintUuid": "18f92042a8ba46109ed61a02a6753de7",
+  "model3D": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+  "mpn": "TL431BCDBZR",
+  "footprintName": "SOT-23-3",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tl431.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -30,
+     "minY": -30,
+     "maxX": 30,
+     "maxY": 30
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "CATHODE",
+      "x": -40,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "REF",
+      "x": -40,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "ANODE",
+      "x": 40,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C20917": {
+  "name": "AO3400A_C20917",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "e96036e5de0642239b7b7711a094281e",
+  "footprintUuid": "18f92042a8ba46109ed61a02a6753de7",
+  "model3D": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+  "mpn": "AO3400A",
+  "footprintName": "SOT-23",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/AO3400A/21629.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -10.5,
+     "maxX": 24.5,
+     "maxY": 10.5
+    },
+    "pins": [
+     {
+      "n": "3",
+      "name": "D",
+      "x": 10,
+      "y": 20,
+      "side": "top",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "G",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "S",
+      "x": 10,
+      "y": -20,
+      "side": "bottom",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C40919": {
+  "name": "BAV199,215",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "d50885c896c44e8f96250adb10d52b2b",
+  "footprintUuid": "f070a958e950402fa629dce10a0a0ead",
+  "model3D": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+  "mpn": "BAV199,215",
+  "footprintName": "SOT-23",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/BAV199%252C215/41903.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -30.5,
+     "minY": -20.5,
+     "maxX": 30.5,
+     "maxY": 5.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": 50,
+      "y": 10,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -50,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "3",
+      "x": 0,
+      "y": -25,
+      "side": "bottom",
+      "len": 20,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C7519": {
+  "name": "USBLC6-2SC6_C7519",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "a1ce4cdfd8c34673b2774988c19b159e",
+  "footprintUuid": "136db59d42184a44ac8441e35d752b13",
+  "model3D": "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95",
+  "mpn": "USBLC6-2SC6",
+  "footprintName": "SOT-23-6L",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/USBLC6-2SC6/7996.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -45.5,
+     "minY": -50,
+     "maxX": 45.5,
+     "maxY": 50
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -65,
+      "y": 30,
+      "side": "left",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -65,
+      "y": 0,
+      "side": "left",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "3",
+      "x": -65,
+      "y": -30,
+      "side": "left",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "4",
+      "x": 65,
+      "y": -30,
+      "side": "right",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "5",
+      "x": 65,
+      "y": 0,
+      "side": "right",
+      "len": 20,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "6",
+      "x": 65,
+      "y": 30,
+      "side": "right",
+      "len": 20,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C165948": {
+  "name": "TYPE-C-31-M-12",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "e30d694d838e433dbe5423a6e817759e",
+  "footprintUuid": "45d257a27a304edd865bdb43b1945b61",
+  "model3D": "USB-C_SMD-TYPE-C-31-M-12_1",
+  "mpn": "TYPE-C-31-M-12",
+  "footprintName": "SMD",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/TYPE-C-31-M-12/177331.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -25,
+     "minY": -65,
+     "maxX": 25,
+     "maxY": 65
+    },
+    "pins": [
+     {
+      "n": "A1B12",
+      "name": "GND",
+      "x": -35,
+      "y": 55,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "A4B9",
+      "name": "VBUS",
+      "x": -35,
+      "y": 45,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "B8",
+      "name": "SBU2",
+      "x": -35,
+      "y": 35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "A5",
+      "name": "CC1",
+      "x": -35,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "B7",
+      "name": "DN2",
+      "x": -35,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "A6",
+      "name": "DP1",
+      "x": -35,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "A7",
+      "name": "DN1",
+      "x": -35,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "B6",
+      "name": "DP2",
+      "x": -35,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "A8",
+      "name": "SBU1",
+      "x": -35,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "B5",
+      "name": "CC2",
+      "x": -35,
+      "y": -35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "B4A9",
+      "name": "VBUS",
+      "x": -35,
+      "y": -45,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "B1A12",
+      "name": "GND",
+      "x": -35,
+      "y": -55,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "EH",
+      "x": 35,
+      "y": -25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "EH",
+      "x": 35,
+      "y": -35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "EH",
+      "x": 35,
+      "y": -45,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "EH",
+      "x": 35,
+      "y": -55,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C55266": {
+  "name": "TPS2553DBVR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "ff69f02760cc4b97a0d83aec348a8678",
+  "footprintUuid": "ebc5370dc87d4461ad5320a48450ab14",
+  "model3D": "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95",
+  "mpn": "TPS2553DBVR",
+  "footprintName": "SOT-23-6",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps2553.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -30,
+     "minY": -20,
+     "maxX": 30,
+     "maxY": 20
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "IN",
+      "x": -50,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "GND",
+      "x": -50,
+      "y": 0,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "EN",
+      "x": -50,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "/FAULT",
+      "x": 50,
+      "y": -10,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "ILIM",
+      "x": 50,
+      "y": 0,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "OUT",
+      "x": 50,
+      "y": 10,
+      "side": "right",
+      "len": 20,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C441186": {
+  "name": "KF2EDGR-3.81-6P",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3f84e7ff9e7e4e728631d759091839c0",
+  "footprintUuid": "daa905df816a4491a0d10f08bda2b427",
+  "model3D": "CONN-TH_6P-P3.81_KF2EDGR-3.81-6P",
+  "mpn": "KF2EDGR-3.81-6P",
+  "footprintName": "弯插,P=3.81mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/KF2EDGR-3.81-6P/441159.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -35,
+     "maxX": 10,
+     "maxY": 35
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -20,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "3",
+      "x": -20,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "4",
+      "x": -20,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "5",
+      "x": -20,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "6",
+      "x": -20,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C441182": {
+  "name": "KF2EDGR-3.81-2P",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3e3fbd78b5a649f69d24ea43b2f12d43",
+  "footprintUuid": "a710008db0b849a6bfe4d62fc6bbe7a9",
+  "model3D": "CONN-TH_2P-P3.81_KF2EDGR-3.81-2P",
+  "mpn": "KF2EDGR-3.81-2P",
+  "footprintName": "弯插,P=3.81mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/KF2EDGR-3.81-2P/441155.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -15,
+     "maxX": 10,
+     "maxY": 15
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -20,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C57131": {
+  "name": "1C208000BC0R",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "bffc84ec922848199b86c7c2e9d751f0",
+  "footprintUuid": "f9d18329c8154201b0b1e656a472905c",
+  "model3D": "CRYSTAL-SMD_4P-L3.2-W2.5-BL-1",
+  "mpn": "1C208000BC0R",
+  "footprintName": "SMD3225-4P",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20181127/C57131_200E70A230C2972B694309CA4254A92B.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -20.5,
+     "minY": -15,
+     "maxX": 20.5,
+     "maxY": 15
+    },
+    "pins": [
+     {
+      "n": "3",
+      "name": "OSC2",
+      "x": 30,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "NC",
+      "x": 30,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "NC",
+      "x": -30,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "OSC1",
+      "x": -30,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C318884": {
+  "name": "TS-1187A-B-A-B",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "49fadfc6e4e3470797c0ab1a98d3bec7",
+  "footprintUuid": "5ec794aa49f14c93bb742d529d134e8a",
+  "model3D": "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5",
+  "mpn": "TS-1187A-B-A-B",
+  "footprintName": "SMD-4P,5.1x5.1mm",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/TS-1187A-B-A-B/299976.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -10.5,
+     "maxX": 10.5,
+     "maxY": 20.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "B",
+      "x": 20,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "A",
+      "x": -20,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "D",
+      "x": 20,
+      "y": -20,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "C",
+      "x": -20,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2286": {
+  "name": "KT-0603R",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "53db9af104004ceca21ea184ecf6d7d3",
+  "footprintUuid": "4b5fc4cc8c7140d08659a1cd4c2507a7",
+  "model3D": "LED0603_L1.6-W0.8-H0.6",
+  "mpn": "KT-0603R",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/KT-0603R/2659.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -15.5,
+     "minY": -17.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "K",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 15,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "A",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 15,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C81598": {
+  "name": "1N4148W_C81598",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3861a833159347518b9253018065656d",
+  "footprintUuid": "e3055cf80d774f3b8288a9dde3737289",
+  "model3D": "SOD-123F_L2.7-W1.6-LS3.8-RD",
+  "mpn": "1N4148W",
+  "footprintName": "SOD-123",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/1N4148W/82750.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -6.5,
+     "maxX": 5.5,
+     "maxY": 6.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "A",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 15,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "K",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 15,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C15849": {
+  "name": "CL10A105KB8NNNC",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "bfdb236b8d61499daa32ccf1fa621fdd",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "CL10A105KB8NNNC",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL10A105KB8NNNC/16531.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -8.5,
+     "maxX": 10.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C15850": {
+  "name": "CL21A106KAYNNNE_C15850",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "45d3d3d96e3c4566bb21b71583d75fe6",
+  "footprintUuid": "9376364c15854e01b3fabcf032810a22",
+  "model3D": "C0805_L2.0-W1.3-H1.3",
+  "mpn": "CL21A106KAYNNNE",
+  "footprintName": "0805",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL21A106KAYNNNE/16532.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -8.5,
+     "maxX": 10.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C14663": {
+  "name": "CC0603KRX7R9BB104",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "d126a50cbb9a4a72858002e3c67525f9",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "CC0603KRX7R9BB104",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -8.5,
+     "maxX": 10.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C1779": {
+  "name": "CL21A475KAQNNNE",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "f34bbe0ca11e4fb88f7c3f2ca0450dcb",
+  "footprintUuid": "9376364c15854e01b3fabcf032810a22",
+  "model3D": "C0805_L2.0-W1.3-H1.3",
+  "mpn": "CL21A475KAQNNNE",
+  "footprintName": "0805",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL21A475KAQNNNE/2131.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C57112": {
+  "name": "0603B103K500NT",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "4898046e29a34f42958fca9bf3f52e5a",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "0603B103K500NT",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603B103K500NT/58143.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -8.5,
+     "maxX": 10.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C13585": {
+  "name": "CL31A106KBHNNNE",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "d602b279c8864047b471f55b8af234ea",
+  "footprintUuid": "662a139c6673408a9f29eec4494c53e9",
+  "model3D": "C1206_L3.2-W1.6-H1.3",
+  "mpn": "CL31A106KBHNNNE",
+  "footprintName": "1206",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL31A106KBHNNNE/14236.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C1669": {
+  "name": "0603CG4R7C500NT",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "dec5676ff9b44e64a3be2cfb5a4e6390",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "0603CG4R7C500NT",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603CG4R7C500NT/2021.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C14858": {
+  "name": "CL10C101JB8NNNC",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "08146fa146204c88aab76cb18cf69b43",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "CL10C101JB8NNNC",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL10C101JB8NNNC/15530.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C106246": {
+  "name": "CC0603JRNPO9BN102",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "5719aaab3e7e42feafee66d4fce242a4",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "CC0603JRNPO9BN102",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CC0603JRNPO9BN102/107461.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C85973": {
+  "name": "GRM1885C1H103JA01D",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "656d1bef9de743f8877bd8e4ada09dd1",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "GRM1885C1H103JA01D",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200305/C490387_23319AE8C154DEB24C505E6C82A8106A.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -8.5,
+     "maxX": 10.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C97946": {
+  "name": "GRM31C5C1H104JA01L",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "5285ff2127694913924b1d782e150a7e",
+  "footprintUuid": "662a139c6673408a9f29eec4494c53e9",
+  "model3D": "C1206_L3.2-W1.6-H1.3",
+  "mpn": "GRM31C5C1H104JA01L",
+  "footprintName": "1206",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20180228/C97946_15198056954501377706.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C49678": {
+  "name": "CC0805KRX7R9BB104",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "8a0b353904254bef8e7eeef92cd06282",
+  "footprintUuid": "9376364c15854e01b3fabcf032810a22",
+  "model3D": "C0805_L2.0-W1.3-H1.3",
+  "mpn": "CC0805KRX7R9BB104",
+  "footprintName": "0805",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CC0805KRX7R9BB104/50686.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10.5,
+     "minY": -8.5,
+     "maxX": 10.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C21120": {
+  "name": "CL10B224KA8NNNC",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "adc2542dc79544d18a32dc703b164d5d",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "CL10B224KA8NNNC",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL10B224KA8NNNC/21832.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C1647": {
+  "name": "CL10C180JB8NNNC",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "503deb084e384d44b010196e397be0fb",
+  "footprintUuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "model3D": "C0603_L1.6-W0.8-H0.8",
+  "mpn": "CL10C180JB8NNNC",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/CL10C180JB8NNNC/1999.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -5.5,
+     "minY": -8.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -15,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 15,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C1002": {
+  "name": "GZ1608D601TF",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "c1e9ea4bf8844be2a05190693e1ad201",
+  "footprintUuid": "09e51c3d45fa4661847bc360b71be6be",
+  "model3D": "L0603_L1.6-W0.8-H0.5_BEAD",
+  "mpn": "GZ1608D601TF",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/GZ1608D601TF/1354.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -17.399485289988565,
+     "minY": -4.859512194931049,
+     "maxX": 17.185445319907032,
+     "maxY": 0.45000740899298464
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 3,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 3,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2289": {
+  "name": "KT-0603YG",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "6717c27aae284873bddfbc0f949d49bc",
+  "footprintUuid": "ab8fcad6728e4197a69081eb9195186e",
+  "model3D": "LED0603-RD",
+  "mpn": "KT-0603YG",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/KT-0603YG/2662.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -15.5,
+     "minY": -17.5,
+     "maxX": 5.5,
+     "maxY": 8.5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "K",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 15,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "A",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 15,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C23186": {
+  "name": "0603WAF5101T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "b4fa75aca573465ea40a9fa52694d51f",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF5101T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C23184": {
+  "name": "0603WAF4992T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "664257c3234b48258ae6fe53e40138b9",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF4992T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF4992T5E/23911.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C25803": {
+  "name": "0603WAF1003T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "400e1481e6ba4cd7adb37ee3a9f82641",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1003T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1003T5E/26546.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C25804": {
+  "name": "0603WAF1002T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "1eab50de005c4ea7b3f97449e24958e7",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1002T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C21190": {
+  "name": "0603WAF1001T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "9a91e91e9eed4d1398253ad92400dfec",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1001T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1001T5E/21904.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C2828713": {
+  "name": "ARG05BTC8063",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "929b1c916b8b43639d94b7b0360d62b1",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "ARG05BTC8063",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/ARG05BTC8063/2977182.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C705799": {
+  "name": "RT0603BRD0793K1L",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "6952f397ba7142c3a7bf9f44f986a5e2",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "RT0603BRD0793K1L",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200720/C705799_3C41700209313FA1DE2A32146FE5C91F.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C4172": {
+  "name": "0603WAF1504T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "1676308920e445bc802165ccc2e47522",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1504T5E",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1504T5E/4579.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C2933194": {
+  "name": "FRC0603F3013TS",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "856c78b4f5914aaa91db99d0ba26e8a2",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "FRC0603F3013TS",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F3013TS/3279296.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C17561": {
+  "name": "0805W8F220JT5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "317f002670b64f1d842bae5b7d7d0a8a",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "0805W8F220JT5E",
+  "footprintName": "0805",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0805W8F220JT5E/18249.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C2930134": {
+  "name": "FRC0603F9091TS",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "140eb19e69a948d480a1d39c5772f081",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "FRC0603F9091TS",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C22775": {
+  "name": "0603WAF1000T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "a2b70fa1a7924d7d92ea2b746bb67ecc",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1000T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C422600_1E6D84923E4A46A82E41ADD87F860B5C.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C865586": {
+  "name": "RT0805BRD0760K4L",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3671d608ea9341c5b4ba5bb4bc6723b9",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "RT0805BRD0760K4L",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200610/C326738_5639A9F1B6EB6E4AE2197577D3456E7F.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C110775": {
+  "name": "RT0805BRD0710KL",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "588b1918a41f4e68a92a8b8865e2e011",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "RT0805BRD0710KL",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/RT0805BRD0710KL/112000.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C479104": {
+  "name": "PTFR0805B49R9P9",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "6b6cdddd81f2473abb1105eac5d16820",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "PTFR0805B49R9P9",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PTFR0805B49R9P9/486473.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C479103": {
+  "name": "PTFR0805B499RP9",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "a1c07d97b6594f5db004e10d392f90fb",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "PTFR0805B499RP9",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PTFR0805B499RP9/486472.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C22843": {
+  "name": "0603WAF1501T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "808215d7afe3479894a4624719065025",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1501T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1501T5E/23570.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C23140": {
+  "name": "0603WAF330JT5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "9a1c59ca36184efeba8774bd7739e2f0",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF330JT5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF330JT5E/23867.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C22812": {
+  "name": "0603WAF1652T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "eb6847af558c482f9fc69d16176611ff",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1652T5E",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1652T5E/23539.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C2933200": {
+  "name": "FRC0603F3322TS",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "7fc9f4d39a2047bd887fec420568616b",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "FRC0603F3322TS",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F3322TS/3279302.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2933130": {
+  "name": "FRC0603F1132TS",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3694bc4406504d5ca0ce285ca9c69993",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "FRC0603F1132TS",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F1132TS/3279232.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2933188": {
+  "name": "FRC0603F2801TS",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "50093f855f4949fca60f9ec0d42b9944",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "FRC0603F2801TS",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F2801TS/3279290.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C22821": {
+  "name": "0603WAF1782T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "871ad628c7f949b9ada6afdda81e2785",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1782T5E",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1782T5E/23548.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C328437": {
+  "name": "PTFR0805B1K00N9",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "b4f4430159de486a85fc5aa401887eb4",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "PTFR0805B1K00N9",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PTFR0805B1K00N9/308339.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C2673384": {
+  "name": "TMUX6112PWR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "aa1f1dddcd654cbd90115508ee9e0a30",
+  "footprintUuid": "a11950ceac50438289ff689a35fd9574",
+  "model3D": "TSSOP-16_L5.0-W4.4-H1.0-LS6.4-P0.65",
+  "mpn": "TMUX6112PWR",
+  "footprintName": "TSSOP-16",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tmux6112.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -35,
+     "minY": -45,
+     "maxX": 35,
+     "maxY": 45
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "SEL1",
+      "x": -45,
+      "y": 35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "D1",
+      "x": -45,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "S1",
+      "x": -45,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "VSS",
+      "x": -45,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "GND",
+      "x": -45,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "S4",
+      "x": -45,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "D4",
+      "x": -45,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "SEL4",
+      "x": -45,
+      "y": -35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "SEL3",
+      "x": 45,
+      "y": -35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "D3",
+      "x": 45,
+      "y": -25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "S3",
+      "x": 45,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "NC",
+      "x": 45,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "VDD",
+      "x": 45,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "S2",
+      "x": 45,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "D2",
+      "x": 45,
+      "y": 25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "16",
+      "name": "SEL2",
+      "x": 45,
+      "y": 35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C5220038": {
+  "name": "TMUX7212PWR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "24cdbda143bc420e918e1c60d689e731",
+  "footprintUuid": "4422b205b0db4e73a1efa7e4245b1489",
+  "model3D": "TSSOP-16_L5.0-W4.3-P0.65-LS6.4-BL",
+  "mpn": "TMUX7212PWR",
+  "footprintName": "TSSOP-16",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tmux7211.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -35,
+     "minY": -45,
+     "maxX": 35,
+     "maxY": 45
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "SEL1",
+      "x": -45,
+      "y": 35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "D1",
+      "x": -45,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "S1",
+      "x": -45,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "VSS",
+      "x": -45,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "GND",
+      "x": -45,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "S4",
+      "x": -45,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "D4",
+      "x": -45,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "SEL4",
+      "x": -45,
+      "y": -35,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "9",
+      "name": "SEL3",
+      "x": 45,
+      "y": -35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "10",
+      "name": "D3",
+      "x": 45,
+      "y": -25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "11",
+      "name": "S3",
+      "x": 45,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "12",
+      "name": "N.C",
+      "x": 45,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "13",
+      "name": "VDD",
+      "x": 45,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "14",
+      "name": "S2",
+      "x": 45,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "15",
+      "name": "D2",
+      "x": 45,
+      "y": 25,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "16",
+      "name": "SEL2",
+      "x": 45,
+      "y": 35,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C20032": {
+  "name": "TPS3828-33DBVR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "85e8c407a89742a6bd7d2703e628411d",
+  "footprintUuid": "3962fa5424e54dde8cfd30751ab1c7e4",
+  "model3D": "SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95",
+  "mpn": "TPS3828-33DBVR",
+  "footprintName": "SOT-23-5",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps3828.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -40,
+     "minY": -22,
+     "maxX": 40,
+     "maxY": 22
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "RESET#",
+      "x": -50,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "GND",
+      "x": -50,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "MR#",
+      "x": -50,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "WDI",
+      "x": 50,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "VDD",
+      "x": 50,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C469661": {
+  "name": "RT0805BRD0749K9L",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "6ece90cad5334361b3e5a0463e7f44a0",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "RT0805BRD0749K9L",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20200610/C326738_5639A9F1B6EB6E4AE2197577D3456E7F.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C5382599": {
+  "name": "PTFR0805B4K99N9",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "8fccfea9d5254435ba556f9634bddfb5",
+  "footprintUuid": "ccc4e0b0d3734ba393745f2774fd8d65",
+  "model3D": "R0805_L2.0-W1.3-H0.6",
+  "mpn": "PTFR0805B4K99N9",
+  "footprintName": "0805",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PTFR0805B4K99N9/6255134.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C37208": {
+  "name": "2.54-1x6P直针",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "5e1fadc68bfd4f5882a756e3cde53fad",
+  "footprintUuid": "7b4321deaf3d4eb7909a417460785bdd",
+  "model3D": "HDR2.54-M-LI-1X6P",
+  "mpn": "2.54-1x6P直针",
+  "footprintName": "插件,P=2.54mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/2.54-1x6P%25E7%259B%25B4%25E9%2592%2588/38187.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -35,
+     "maxX": 10,
+     "maxY": 35
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 25,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -20,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "3",
+      "x": -20,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "4",
+      "x": -20,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "5",
+      "x": -20,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "6",
+      "x": -20,
+      "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ }
+}

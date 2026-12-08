@@ -1,10 +1,19 @@
-# ECStat POC — revision 0.1
+# ECStat POC
+
+> **最新版は rev0.2（EasyEDA Pro 版）です → [easyeda/README.md](easyeda/README.md)**
+> USB 接続・マイコン・24 bit ADC・独立した保護回路・セル切り離しリレーまで含めた 4 層基板
+> （100 × 100 mm、JLCPCB 実装対応）。回路図・基板・製造ファイル・3D と、それらを作り直す
+> スクリプトがあります。未製造・未評価です。
+>
+> 以下は旧版 rev0.1（KiCad、アナログ部のみ）の説明です。
+
+## revision 0.1 (KiCad)
 
 全固体電池などの電気化学研究向け、1チャンネルのポテンショガルバノスタット・アナログフロントエンドの試作。
 
 **設計ドラフト。製造発注不可・実セル接続不可。** KiCad CLI が実行環境にないため、KiCadによる読み込み、ERC、DRC、実機評価は未実施。Gerberはまだ発行しない。
 
-## Open in KiCad
+### Open in KiCad
 Open [hardware/ecstat.kicad_pro](hardware/ecstat.kicad_pro) in KiCad 8 or newer. The [schematic](hardware/ecstat.kicad_sch) and [PCB](hardware/ecstat.kicad_pcb) are native editable text files. A project-local symbol library and standard-library-compatible footprint names are included. PCB footprints are embedded draft geometry; compare them to the installed library and manufacturer land pattern before release.
 
 | Feature | Rev 0.1 target (unverified) |
@@ -20,7 +29,7 @@ Open [hardware/ecstat.kicad_pro](hardware/ecstat.kicad_pro) in KiCad 8 or newer.
 | Routing | generated draft, 46 pair connections, 0 failed pair connections; not KiCad-DRC verified |
 | ADC/DAC / MCU / USB / EIS | external / future revision |
 
-## Files
+### Files
 - [Design notes and validation gates](docs/design.md)
 - [BOM](hardware/bom.csv)
 - [Pin/net audit](hardware/pin-net-map.csv)
