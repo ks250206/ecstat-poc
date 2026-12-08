@@ -1,5 +1,19 @@
+# KiCad (rev0.1-kicad/)
 *.kicad_prl
 *-backups/
 *.lck
 *.rpt
 *.raw
+
+# intermediate files of the regeneration pipeline (scripts/eeda.py writes them again)
+build/
+__pycache__/
+
+# too large for git: regenerate with `python3 scripts/eeda.py outputs`
+output/*_ibom.html
+output/*.step
+
+# vendor SPICE models are licensed by TI: never commit them (see sim/README.md)
+sim/models/
+*.LIB
+*.lib

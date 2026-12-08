@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Regenerate the images used by easyeda/README.md (docs/img/).
+"""Regenerate the images used by README.md (docs/img/).
 
-    uv run --with pymupdf python3 easyeda/scripts/doc_images.py
+    uv run --with pymupdf python3 scripts/doc_images.py
 
 - block_diagram.svg   drawn here (plain SVG attributes, no CSS, so every viewer renders it)
 - sch_XX_*.png        schematic PDF pages, cropped to the drawn area
@@ -10,7 +10,7 @@
 - pcb_*.png           top assembly drawing / top layer from the PCB PDF export
 - pcb_3d_*.jpg        3D views exported by `eeda.py outputs` (js/12_pcb_3d_images.js)
 
-Inputs are read from easyeda/output/ (the synced exports), falling back to the EasyEDA project
+Inputs are read from output/ (the synced exports), falling back to the EasyEDA project
 export folder.  Needs PyMuPDF (`--with pymupdf`).
 """
 from __future__ import annotations

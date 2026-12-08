@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Design calculations for ECStat rev0.2, checked against the values in design.py.
 
-    python3 easyeda/scripts/design_calc.py        # prints + writes easyeda/docs/design_calc.md
+    python3 scripts/design_calc.py        # prints + writes docs/design_calc.md
 
 Every number used in the schematic that follows from a formula is recomputed
 here from the component values in design.py, and the script fails (exit 1) when

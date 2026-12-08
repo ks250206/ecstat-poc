@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Resolve the passive specs of design.py to JLCPCB/LCSC part codes.
 
-    python3 easyeda/scripts/resolve_passives.py            # resolve new/unresolved specs, update parts/passives.json
-    python3 easyeda/scripts/resolve_passives.py --refresh  # re-query every spec (stock changes over time)
-    python3 easyeda/scripts/resolve_passives.py --cached   # only report what the cache holds
+    python3 scripts/resolve_passives.py            # resolve new/unresolved specs, update parts/passives.json
+    python3 scripts/resolve_passives.py --refresh  # re-query every spec (stock changes over time)
+    python3 scripts/resolve_passives.py --cached   # only report what the cache holds
 
 design.py describes passives by spec (kind, value, package, tolerance,
 dielectric, voltage).  This script searches JLCPCB's public parts list for

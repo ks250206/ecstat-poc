@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ECStat rev0.2 PCB plan: floorplan + automatic placement (EasyEDA Pro, 4 layers, single-sided).
 
-    python3 easyeda/scripts/gen_pcb.py            # needs build/pcb_geom.json (05_probe_pcb.js)
+    python3 scripts/gen_pcb.py            # needs build/pcb_geom.json (05_probe_pcb.js)
 
 Reads  design.py (netlist) and build/pcb_geom.json (footprint geometry probed from the PCB)
 Writes build/pcb_plan.json       placements, outline, isolation band, pours, test pads, holes

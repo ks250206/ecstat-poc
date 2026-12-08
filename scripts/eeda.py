@@ -2,14 +2,14 @@
 """Drive the EasyEDA Pro CLI for the ecstat-ep project (regeneration pipeline).
 
     export EASYEDA_SESSION=<session id with the ecstat-ep project open>
-    python3 easyeda/scripts/eeda.py sch        # generate + build schematic, ERC, export, netlist compare
-    python3 easyeda/scripts/eeda.py sch-check  # ERC / export / compare only (no rebuild)
-    python3 easyeda/scripts/eeda.py pcb        # PCB: probe/import, place (gen_pcb.py), board features,
+    python3 scripts/eeda.py sch        # generate + build schematic, ERC, export, netlist compare
+    python3 scripts/eeda.py sch-check  # ERC / export / compare only (no rebuild)
+    python3 scripts/eeda.py pcb        # PCB: probe/import, place (gen_pcb.py), board features,
                                                #      autoroute, pours, DRC, save (js/05..09)
-    python3 easyeda/scripts/eeda.py pcb-finish # PCB: pours + DRC + save only
-    python3 easyeda/scripts/eeda.py pcb-repair # PCB: rip up DRC-flagged copper, re-route, pour, DRC
-    python3 easyeda/scripts/eeda.py outputs    # fabrication + documentation exports
-    python3 easyeda/scripts/eeda.py sync       # mirror project + exports into the repo
+    python3 scripts/eeda.py pcb-finish # PCB: pours + DRC + save only
+    python3 scripts/eeda.py pcb-repair # PCB: rip up DRC-flagged copper, re-route, pour, DRC
+    python3 scripts/eeda.py outputs    # fabrication + documentation exports
+    python3 scripts/eeda.py sync       # mirror project + exports into the repo
 
 Environment:
   EASYEDA_CLI      CLI executable (default: macOS app bundle path)

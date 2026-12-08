@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare an EasyEDA Pro netlist export (.enet, JSON) with the design.py netlist.
 
-    python3 easyeda/scripts/compare_netlist.py <netlist.enet> [<report.md>]
+    python3 scripts/compare_netlist.py <netlist.enet> [<report.md>]
 
 This is the independent connectivity check of the generated schematic: the
 EasyEDA netlist is what the editor itself derives from the drawn wires, labels,

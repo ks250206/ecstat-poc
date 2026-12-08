@@ -57,9 +57,9 @@ unzip -o sbom862f && unzip -o sbom493d
 # 展開後のフォルダから OPAx192.LIB と OPAx140.LIB を ~/ti-models 直下に置く
 
 # 3. 実行（リポジトリのルートで）
-ECSTAT_TI_MODELS=~/ti-models uv run easyeda/sim/loop_sim.py          # 全ケース
-ECSTAT_TI_MODELS=~/ti-models uv run easyeda/sim/loop_sim.py --quick  # 定電位・2 セルだけ
-uv run easyeda/sim/loop_sim.py --macro                                # TI モデルなし（簡易モデル）
+ECSTAT_TI_MODELS=~/ti-models uv run sim/loop_sim.py          # 全ケース
+ECSTAT_TI_MODELS=~/ti-models uv run sim/loop_sim.py --quick  # 定電位・2 セルだけ
+uv run sim/loop_sim.py --macro                                # TI モデルなし（簡易モデル）
 ```
 
 - `curl` で取れない場合は、TI の製品ページ（OPA192 / OPA140 の「設計ツールとシミュレーション」

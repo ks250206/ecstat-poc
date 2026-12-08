@@ -4,12 +4,12 @@
 Everything the EasyEDA generator scripts place and wire comes from here:
 components (LCSC part or passive spec), value, sheet and pin -> net mapping.
 
-    python3 easyeda/scripts/design.py            # summary + sanity checks
-    python3 easyeda/scripts/design.py --json out # dump netlist JSON for the JS generator
+    python3 scripts/design.py            # summary + sanity checks
+    python3 scripts/design.py --json out # dump netlist JSON for the JS generator
 
 Passives are given as specs (kind, value, package, tolerance ...).  The LCSC code
 for each spec is resolved by resolve_passives.py and cached in
-easyeda/parts/passives.json, so the netlist stays readable and the part
+parts/passives.json, so the netlist stays readable and the part
 choice stays reproducible.
 
 Pin numbers are the EasyEDA symbol pin numbers (== footprint pad numbers),
