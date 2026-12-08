@@ -537,10 +537,10 @@
 <rect x="412.99" y="197.39999999999998" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
 <rect x="433.31" y="197.39999999999998" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
 <text x="428.4" y="194.15000000000003" fill="#e4f3e9" font-family="monospace" font-size="9" text-anchor="middle">C6</text>
-<rect x="657.1600000000001" y="490.25" width="20" height="12.5" fill="#243039" fill-opacity=".9" stroke="#9da9a9" stroke-width=".7"/>
-<rect x="651.75" y="489.5" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
-<rect x="672.07" y="489.5" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
-<text x="667.1600000000001" y="486.25" fill="#e4f3e9" font-family="monospace" font-size="9" text-anchor="middle">R10</text>
+<rect x="657.1600000000001" y="492.79" width="20" height="12.5" fill="#243039" fill-opacity=".9" stroke="#9da9a9" stroke-width=".7"/>
+<rect x="651.75" y="492.04" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
+<rect x="672.07" y="492.04" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
+<text x="667.1600000000001" y="488.79" fill="#e4f3e9" font-family="monospace" font-size="9" text-anchor="middle">R10</text>
 <rect x="657.1600000000001" y="515.65" width="20" height="12.5" fill="#243039" fill-opacity=".9" stroke="#9da9a9" stroke-width=".7"/>
 <rect x="651.75" y="514.8999999999999" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
 <rect x="672.07" y="514.8999999999999" width="10.5" height="14" rx="1.5" fill="#dbb56c" stroke="#f4d998" stroke-width=".5"/>
