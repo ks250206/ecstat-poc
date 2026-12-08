@@ -25,7 +25,8 @@ Open [hardware/ecstat.kicad_pro](hardware/ecstat.kicad_pro) in KiCad 8 or newer.
 - [BOM](hardware/bom.csv)
 - [Pin/net audit](hardware/pin-net-map.csv)
 - [Idealized SPICE circuit](simulation/ecstat.cir)
-- [Routing report](hardware/routing-report.md)
+- [Routing report and independent static audit](hardware/routing-report.md)
+- [PCB layout preview (SVG, generated from PCB)](hardware/pcb-preview.svg)
 
 A separate external bipolar source and high-impedance bipolar ADC/DMM are required; this is not a standalone instrument. Do not order the board as-is. No independent hardware cutoff, relay or digital watchdog is present.
 

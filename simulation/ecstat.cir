@@ -1,5 +1,5 @@
 * ECStat 0.1 topology-only idealized simulation (not validated or TI macromodel)
-* Default CV; for CC change VFB FB 0 ... to BFB FB 0 V=V(I_NEG)
+* Default CV; for CC replace BFB FB 0 V=V(RE_BUF) with BFB FB 0 V=V(I_NEG)
 VSET VSET 0 PWL(0 0 10m 0 11m 0.5 200m 0.5)
 R7 VSET SET_IN 1k
 R8 SET_IN 0 1Meg
