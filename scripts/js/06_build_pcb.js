@@ -132,6 +132,14 @@ out.keepouts = 0;
 for (const k of PLAN.keepouts || []) {
   if (await eda.pcb_PrimitiveRegion.create(k.layer, poly(k.poly), k.rules, k.name, 4, true)) out.keepouts++;
 }
+// solder mask openings over the guard rings: a stroke on the TOP solder mask layer removes the mask.
+// pcb_PrimitiveLine.create() fails on non-copper layers in 4.1.126 ("reading 'primitiveId'"),
+// a polyline works.
+out.maskOpenings = 0;
+for (const m of PLAN.maskOpenings || []) {
+  const src = [m.pts[0][0], m.pts[0][1], 'L', ...m.pts.slice(1).flat()];
+  if (await eda.pcb_PrimitivePolyline.create('', m.layer, poly(src), m.w, true)) out.maskOpenings++;
+}
 out.pours = [];
 for (const [i, p] of PLAN.pours.entries()) {
   const r = await eda.pcb_PrimitivePour.create(p.net, L.INNER1, poly(p.poly), 'solid', false, p.name + '_IN1', i, 10, false);

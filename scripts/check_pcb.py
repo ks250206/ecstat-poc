@@ -19,6 +19,10 @@ copper  Rebuilds the netlist from the Gerber copper layers and the plated drills
           - no MCU signal (digital) copper on TOP comes within 1 mm of a sensitive net's copper
             (on the inner and bottom layers the Inner1 ground plane lies between them), and how much
             MCU signal copper runs inside the analog core is listed
+          - the relay coil drive (K1_DRV, K1_HLD and the driver's gate nodes) keeps 1 mm from the
+            sensitive nets on TOP (the coil feed itself runs on Inner2, under the ground plane)
+          - no solder-mask opening exposes copper of two nets (a solder bridge), and the guard rings
+            (gen_pcb.guard_island) are open over their whole length
           - silkscreen over exposed copper (solder-mask openings), e.g. a footprint outline on a
             neighbouring pad
 Writes build/check_pcb.json; exit status 1 on any error.
@@ -40,6 +44,7 @@ GERBER_ZIPS = [Path.home() / "Documents/EasyEDA-Pro/projects/ecstat-ep/export/ec
 COPPER = [("TOP", "Gerber_TopLayer.GTL"), ("IN1", "Gerber_InnerLayer1.G1"), ("IN2", "Gerber_InnerLayer2.G2"),
           ("BOT", "Gerber_BottomLayer.GBL")]
 DIGITAL_GAP = 1.0     # mm, MCU signal copper to sensitive copper on TOP
+RELAY_GAP = 1.0       # mm, relay coil drive copper to sensitive copper on TOP
 
 
 def overlap(a, b, gap=0.0) -> bool:
@@ -55,7 +60,9 @@ def check_silk(geo: dict) -> dict:
     texts += [("label", t["text"], t["box"]) for t in silk.get("texts", [])]
     boxes = []
     errors, worst = [], 0.0
-    plan = {t["key"]: t["rect"] for t in geo["silkPlan"]}
+    plan = {}    # designator / label text -> planned rects (several labels share a text, e.g. "GND")
+    for t in geo["silkPlan"]:
+        plan.setdefault(t["key"] if t["kind"] == "des" else t.get("text", t["key"]), []).append(t["rect"])
     for kind, key, b in texts:
         if not b:
             errors.append(f"{key}: no text box returned")
@@ -64,9 +71,8 @@ def check_silk(geo: dict) -> dict:
         boxes.append((kind, key, r))
         if r[0] < 0.2 or r[1] < 0.2 or r[2] > W - 0.2 or r[3] > H - 0.2:
             errors.append(f"{key}: text off the board edge {fmt(r)}")
-        pr = plan.get(key)
-        if pr:
-            grow = max(pr[0] - r[0], pr[1] - r[1], r[2] - pr[2], r[3] - pr[3])
+        if plan.get(key):
+            grow = min(max(pr[0] - r[0], pr[1] - r[1], r[2] - pr[2], r[3] - pr[3]) for pr in plan[key])
             worst = max(worst, grow)
     for p in geo["pads"]:
         for kind, key, r in boxes:
@@ -194,7 +200,7 @@ def drill_holes(data: str, name: str):
 
 def check_copper(geo: dict) -> dict:
     from shapely import affinity
-    from shapely.geometry import Point, Polygon, box
+    from shapely.geometry import LineString, Point, Polygon, box
     from shapely.strtree import STRtree
     from shapely.ops import unary_union
 
@@ -347,6 +353,36 @@ def check_copper(geo: dict) -> dict:
                 near.append(f"{net} {d:.2f} mm")
     for n in near:
         errors.append(f"MCU signal on TOP close to a sensitive net: {n}")
+    relay = {}
+    for net in geo.get("relayDrive", []):
+        for x in net_geom.get(net, {}).get("TOP", []):
+            d = min((x.distance(s) for s in sens_top), default=99.0)
+            relay[net] = round(min(relay.get(net, 99.0), d), 2)
+        if relay.get(net, 99.0) < RELAY_GAP:
+            errors.append(f"relay drive {net} on TOP {relay[net]} mm from a sensitive net (>= {RELAY_GAP} wanted)")
+
+    # solder mask: an opening may expose one net only, and the guard rings are open end to end
+    mask_shared, guard_open = [], []
+    if "Gerber_TopSolderMaskLayer.GTS" in names:
+        mask_g = shift(gerber_geometry(read("Gerber_TopSolderMaskLayer.GTS"), "GTS"))
+        for op in getattr(mask_g, "geoms", [mask_g]):
+            if op.is_empty:
+                continue
+            seen = set()
+            for i in trees["TOP"].query(op):
+                g = layers["TOP"][int(i)]
+                if g.intersects(op) and g.intersection(op).area > 1e-3:
+                    seen.add(root_net.get(find(index[("TOP", int(i))]), f"unnamed piece {int(i)}"))
+            if len(seen) > 1:
+                mask_shared.append(f"{fmt(op.bounds)}: {', '.join(sorted(seen))}")
+        for g in geo.get("guardRings", []):
+            line = LineString(g["pts"])
+            frac = line.intersection(mask_g.buffer(0.01)).length / line.length
+            guard_open.append(round(frac, 3))
+            if frac < 0.98:
+                errors.append(f"guard ring at {fmt(line.bounds)}: mask open over {frac:.0%} of it only")
+    for m in mask_shared:
+        errors.append(f"solder-mask opening exposes copper of two nets: {m}")
 
     # silkscreen over exposed copper (mask openings), per pad
     silk_on_pads = []
@@ -363,7 +399,8 @@ def check_copper(geo: dict) -> dict:
             silk_on_pads.append(f"{pad['ref']}.{pad['n']} ({c.x:.2f}, {c.y:.2f}) {part.area:.3f} mm2")
     return {"gerber": str(zpath), "pieces": {t: len(v) for t, v in layers.items()}, "platedHoles": len(holes),
             "pads": len(pad_node), "nets": len(by_net), "shorts": len(shorts), "opens": len(opens),
-            "sensitive": sens, "bandPads": band_pads, "mcuSignalInAnalogCore_mm2": in_core, "silkOnExposedCopper": silk_on_pads,
+            "sensitive": sens, "relayDriveGap_mm": relay, "guardMaskOpen": guard_open, "maskShared": mask_shared,
+            "bandPads": band_pads, "mcuSignalInAnalogCore_mm2": in_core, "silkOnExposedCopper": silk_on_pads,
             "errors": errors}
 
 
@@ -386,6 +423,10 @@ def main() -> int:
               f"{r['pieces']}: {r['shorts']} shorts, {r['opens']} opens")
         for net, s in r["sensitive"].items():
             print(f"  {net:<8} layers {','.join(s['layers'])}  plated holes {s['platedHoles']}  copper {s['area_mm2']} mm2")
+        if r["relayDriveGap_mm"]:
+            print("  relay drive on TOP, closest gap to a sensitive net (mm):", r["relayDriveGap_mm"])
+        if r["guardMaskOpen"]:
+            print("  guard rings with open solder mask (fraction of length):", r["guardMaskOpen"])
         if r["mcuSignalInAnalogCore_mm2"]:
             print("  MCU signal copper inside the analog core (mm2):", r["mcuSignalInAnalogCore_mm2"])
         if r["bandPads"]:

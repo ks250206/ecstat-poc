@@ -65,16 +65,22 @@ W_SENS = 0.25             # cell lines and high-impedance inputs
 W_GUARD = 0.2             # guard rings
 W_TERM = 0.3              # relay -> J2 (carries the CE current)
 W_SPINE = 0.3             # WE_SUM spine
+W_COIL = 0.3              # relay coil feed (84 mA pull-in for the three coils)
+W_ADC = 0.2               # ADC inputs after the RC filter
+VIA_D, VIA_H = 24 / MM, 12 / MM   # hand-placed vias: the router's size (0.61 / 0.30 mm)
+L_TOP, L_IN2 = 1, 16      # copper layers used by the hand routing (Inner1 is the ground plane)
 
 # cell side geometry (mm).  Relays: pins 4 / 5 (NO) face J2, COM pins 3 / 6 at x + 1.6, NC pins 2 / 7
 # at x - 0.6, coil pins 1 / 8 at x - 3.8; rows at y -/+ 3.25.  12.5 mm pitch leaves 3.9 mm channels.
 RELAY_X = 82.5
 RELAY_Y = {"K1": 36.0, "K2": 48.5, "K3": 61.0}
 TERM_X = 89.3             # vertical leg of the relay -> J2 lines (between the relays and J2's pads)
-CH_CES = 41.0             # channel B (K1 / K2): CES_INT here, RE_INT at the RE island's level
+CH_CES = 41.3             # channel B (K1 / K2): CES_INT here (1 mm from the K1 coil pin), RE_INT at
+                          # the RE island's level
 SPINE_X = 84.6            # WE_SUM spine; K3 pin 6 (84.1) reaches it with its pad
 # feedback pairs above K3, one row each side of the spine: (left, right), pin 1 (WE_SUM) inwards
 FB_ROWS = (("R35", "R37"), ("C48", "C50"), ("R36", "R38"), ("C49", "C51"))
+WES_LIFT = 0.5            # channel C: WES_INT rises this much before it passes the K2 coil pin
 GAP_HAND = 0.1            # gap between the outlines of hand-placed parts
 
 # (x, y, rotation) in mm / degrees (CCW).  Rotation conventions are checked by 06_build_pcb.js.
@@ -101,15 +107,16 @@ FIXED = {
     # U16 (TIA) and D3 go on top of the feedback block: frontend()
     "U17": (73.2, 75.6, 90),           # range force switch, next to the TIA output (pin 6)
     "U18": (72.9, 66.6, 90),           # range sense switch, next to the feedback block
-    "U15": (58.5, 52.0, 0),            # difference / current sense / inverter amplifiers
+    "U15": (58.5, 49.5, 0),            # difference / current sense / inverter amplifiers
     # control loop (below the relays)
     "U13": (83.13, 28.0, 180),         # CE switch: pin 1 (CE_INT) right under K1 pin 3
     "U10": (74.5, 21.0, 0),            # control amplifier
     "U11": (65.0, 23.0, 0),            # feedback select
     "U12": (65.0, 12.5, 0),            # compensation select
     # converters (between the analog side and the MCU)
-    "U19": (42.0, 56.0, 90),           # ADS131M04: analog pins face right, SPI faces the MCU
-    "U32": (50.0, 56.0, 0),            # ADC input buffers
+    "U19": (38.0, 56.0, 90),           # ADS131M04: analog pins face right, SPI faces the MCU;
+                                       # its input filters sit in a row to the right: adc_area()
+    "U32": (60.0, 59.0, 0),            # ADC input buffers, beyond the filter row
     "U9": (37.0, 40.0, 0),             # DAC8563: SPI from the MCU arrives without passing the reference
     "U8": (45.0, 40.0, 0),             # REF5025
     # power
@@ -586,14 +593,20 @@ class Placer:
 
 # ------------------------------------------------------------------ hand-laid analog front end
 class Pre:
-    """Hand-routed copper on TOP (mm): locked tracks the router keeps, and no-pour areas."""
+    """Hand-routed copper (mm): locked tracks and vias the router keeps, and no-pour areas."""
 
     def __init__(self):
         self.lines: list[dict] = []
+        self.vias: list[tuple[str, float, float]] = []
         self.nopour: list[list[tuple[float, float]]] = []
-        self.complete: set[str] = set()     # nets routed completely by hand (checked)
+        self.complete: set[str] = set()     # cell lines: routed completely by hand, TOP only (checked)
+        self.done: set[str] = set()         # other nets routed completely by hand (checked)
+        self.guards: list[list[tuple[float, float]]] = []   # guard ring tracks: solder mask opened
 
-    def add(self, net, w, pts):
+    def via(self, net, x, y):
+        self.vias.append((net, round(x, 4), round(y, 4)))
+
+    def add(self, net, w, pts, layer=L_TOP):
         out = []
         for x, y in pts:      # EasyEDA refuses zero-length segments: drop repeated points
             q = (round(x, 4), round(y, 4))
@@ -601,12 +614,12 @@ class Pre:
                 out.append(q)
         if len(out) < 2:
             raise SystemExit(f"{net}: hand-routed track of zero length at {pts[0]}")
-        self.lines.append({"net": net, "w": w, "pts": out})
+        self.lines.append({"net": net, "w": w, "pts": out, "layer": layer})
 
     def segments(self):
         for ln in self.lines:
             for a, b in zip(ln["pts"], ln["pts"][1:]):
-                yield ln["net"], ln["w"], a, b
+                yield ln["net"], ln["w"], a, b, ln["layer"]
 
 
 def guard_island(p: Placer, pre: Pre, ic: str, pin_in: str, out: int, h: float, diode: str, res: str):
@@ -650,6 +663,7 @@ def guard_island(p: Placer, pre: Pre, ic: str, pin_in: str, out: int, h: float, 
             B(0.635, 1.7), B(0.635, -1.2), B(-2.54, -1.2), B(-2.54, -0.5)]
     pre.add(buf, W_GUARD, ring)
     pre.add(buf, W_GUARD, [B(-1.27, -1.2), B(-1.27, -0.5)])
+    pre.guards += [ring, [B(-1.27, -1.2), B(-1.27, -0.5)]]
     pre.nopour.append([B(-1.62, 1.7), B(-1.62, h + 0.8), B(1.76, h + 0.8), B(1.76, 1.7), B(0.635, 1.7),
                        B(0.635, -1.2), B(-1.27, -1.2), B(-1.27, 1.7)])
     pre.complete.add(n_in)
@@ -682,7 +696,9 @@ def frontend(p: Placer, pre: Pre):
     net, end = guard_island(p, pre, "U14", "5", +1, 2.9, "D2", "R25")
     k = p.pin("K2", "6")
     check("K2", "6", net)
-    pre.add(net, W_SENS, [end, (k[0], end[1]), k])
+    # up by WES_LIFT before the relay, so the line passes the K2 coil pin (K1_DRV) 1 mm away
+    xj = RELAY_X - 3.8 - 1.6
+    pre.add(net, W_SENS, [end, (xj, end[1]), (xj + WES_LIFT, end[1] + WES_LIFT), (k[0], end[1] + WES_LIFT), k])
     pre.complete.add(net)
 
     # CE_S buffer U27: from channel B down to the island under it; the 10 M fallback to CE_INT
@@ -744,41 +760,241 @@ def frontend(p: Placer, pre: Pre):
     pre.add("WE_SUM", W_SPINE, [(u2[0], d3y), d3])
     pre.complete.add("WE_SUM")
 
-    # keep the auto-placed parts off the hand-routed copper
-    for i, (net, w, a, b) in enumerate(pre.segments()):
+
+def block_preroutes(p: Placer, pre: Pre):
+    """Keep the auto-placed parts off the hand-routed copper on TOP and off the vias."""
+    for i, (net, w, a, b, layer) in enumerate(pre.segments()):
+        if layer != L_TOP:
+            continue
         m = w / 2 + 0.3
         p.add_obstacle(f"PRE{i}", (min(a[0], b[0]) - m, min(a[1], b[1]) - m, max(a[0], b[0]) + m, max(a[1], b[1]) + m))
+    for i, (net, x, y) in enumerate(pre.vias):
+        m = VIA_D / 2 + 0.3
+        p.add_obstacle(f"VIA{i}", (x - m, y - m, x + m, y + m))
+
+
+def rot_for(p: Placer, ref, x, y, net, side, rots):
+    """The rotation (from rots) that puts the pad of `net` on `side` (W / E / S / N) of the part."""
+    for r in rots:
+        pads = list(p.pads_at(ref, x, y, r))
+        key = {"W": lambda t: t[1], "E": lambda t: -t[1], "S": lambda t: t[2], "N": lambda t: -t[2]}[side]
+        if min(pads, key=key)[3] == net:
+            return r
+    raise SystemExit(f"{ref}: no rotation in {rots} puts {net} on the {side} side")
+
+
+def relay_drive(p: Placer, pre: Pre):
+    """Coil driver of K1-K3 in the corner below the relays, coil feed on Inner2.
+
+    The coils are fed from their outer pins (x = RELAY_X - 3.8), which face the front end, and the
+    cell lines cross that column between the relays on TOP.  So the coil current never runs on TOP
+    there: each coil pin drops through a via under its relay, two parallel tracks on Inner2 (under
+    the Inner1 ground plane) carry 5V_ISO and K1_DRV down to the driver, and K1_DRV is complete
+    by hand.  The driver: D4 flyback, R104 33 R hold resistor between Q1 (hold) and Q2 (pull-in),
+    with their gate networks next to them."""
+    place = {
+        "D4": (88.05, 23.85, 90), "R104": (91.45, 26.35, 90), "Q2": (95.10, 26.15, 0),
+        "R103": (98.10, 25.90, 90), "D6": (95.45, 21.70, 270), "Q1": (91.45, 22.00, 270),
+        "R63": (90.50, 18.60, 90), "R64": (92.20, 18.60, 270),
+        "C98": (98.00, 20.60, 90), "R102": (98.00, 17.20, 90),
+    }
+    for ref, (x, y, r) in place.items():
+        p.place_hand(ref, x, y, r)
+    expect = {("Q1", "3"): "K1_HLD", ("R104", "1"): "K1_HLD", ("R104", "2"): "K1_DRV", ("D4", "2"): "K1_DRV",
+              ("D4", "1"): "5V_ISO", ("Q2", "3"): "K1_DRV", ("Q1", "1"): "K1_G", ("R63", "2"): "K1_G",
+              ("R64", "1"): "K1_G", ("C98", "2"): "K1P_G", ("C98", "1"): "K1P_C", ("R102", "2"): "K1P_C"}
+    for (ref, n), net in expect.items():
+        if p.net_of(ref, n) != net:
+            raise SystemExit(f"{ref}.{n} is {p.net_of(ref, n)!r}, expected {net}")
+    q1, r1, r2 = p.pin("Q1", "3"), p.pin("R104", "1"), p.pin("R104", "2")
+    d1, d2, q2 = p.pin("D4", "1"), p.pin("D4", "2"), p.pin("Q2", "3")
+    pre.add("K1_HLD", W_COIL, [q1, r1])
+    pre.done.add("K1_HLD")
+    # K1_DRV on TOP: D4 and Q2 into R104 pin 2, then down to Inner2 just above R104
+    pre.add("K1_DRV", W_COIL, [d2, (d2[0], r2[1] - 0.93), (d2[0] + 0.93, r2[1]), r2])
+    pre.add("K1_DRV", W_COIL, [q2, (q2[0] - 0.8, q2[1]), (q2[0] - 0.8, r2[1]), r2])
+    v_drv = (r2[0], r2[1] + 1.87)
+    pre.add("K1_DRV", W_COIL, [r2, v_drv])
+    pre.via("K1_DRV", *v_drv)
+    # 5V_ISO: D4 pin 1 down to Inner2 below D4
+    v_5v = (d1[0], d1[1] - 1.82)
+    pre.add("5V_ISO", W_COIL, [d1, v_5v])
+    pre.via("5V_ISO", *v_5v)
+    # coil pins: via under each relay body, 2 mm in from the pin (K1_DRV 0.5 mm right of the pin
+    # column, 5V_ISO 0.5 mm left of it: the two Inner2 tracks run 1 mm apart)
+    xd, xv = RELAY_X - 3.8 + 0.5, RELAY_X - 3.8 - 0.5
+    top_drv = top_5v = None
+    for k in ("K1", "K2", "K3"):
+        for n, net, dx, dy in (("8", "K1_DRV", 0.5, -2.05), ("1", "5V_ISO", -0.5, 2.05)):
+            if p.net_of(k, n) != net:
+                raise SystemExit(f"{k}.{n} is {p.net_of(k, n)!r}, expected {net}")
+            a = p.pin(k, n)
+            v = (a[0] + dx, a[1] + dy)
+            pre.add(net, W_COIL, [a, v])
+            pre.via(net, *v)
+        top_drv = (xd, p.pin(k, "8")[1] - 2.05)
+        top_5v = (xv, p.pin(k, "1")[1] + 2.05)
+    y_drv = v_drv[1]                         # K1_DRV runs west under the CE switch at this height
+    pre.add("K1_DRV", W_COIL, [top_drv, (xd, y_drv + 0.8), (xd + 0.8, y_drv), v_drv], L_IN2)
+    y_5v = y_drv - 1.1                       # 5V_ISO turns 1.1 mm below it, then down to D4
+    pre.add("5V_ISO", W_COIL, [top_5v, (xv, y_5v), (xv + (y_5v - v_5v[1]), v_5v[1]), v_5v], L_IN2)
+    pre.done.add("K1_DRV")
+
+
+def adc_area(p: Placer, pre: Pre):
+    """ADS131M04 inputs: the RC filters in line with their tracks, in a row beside the analog pins.
+
+    The eight inputs (pins 3-10, 0.65 mm pitch) fan out upwards at 45 degrees, all bending at the
+    same x, into pairs 1.4 mm apart (the pad pitch of the 0603 capacitor), 0.9 mm between pairs.
+    Each differential capacitor stands across its pair, channels 0 / 2 in the first column and 1 / 3
+    in the second, so the lines of the other channels pass between them.  Then each line ends on its
+    1.5 k resistor: every other line in a third column, the rest in a fourth, so the resistors of
+    neighbouring lines do not collide.  Nothing of the filter row goes below pin 3, so AVDD / AGND
+    (pins 1-2) reach their capacitor directly.  On the other side, ADC_CAP (pin 18) has its
+    capacitor at the pin and the clock and SPI pins face the MCU."""
+    pins = ["3", "4", "5", "6", "7", "8", "9", "10"]
+    nets = [p.net_of("U19", n) for n in pins]
+    ys = [p.pin("U19", n)[1] for n in pins]
+    east = max(r[2] for n, net, r in p.pad_rects("U19") if n in pins)
+    X = east + 0.46
+    L = [ys[0] + o for o in (0, 1.4, 2.3, 3.7, 4.6, 6.0, 6.9, 8.3)]
+    xa = X + max(l_ - y for l_, y in zip(L, ys)) + 0.55
+    xb = xa + 2.1
+    xc = xb + 0.84 + 1.46 + 0.15
+    xd = xc + 2.92 + 0.15
+    caps = (("C59", 0, 1, xa), ("C60", 2, 3, xb), ("C61", 4, 5, xa), ("C62", 6, 7, xb))
+    for ref, i, j, x in caps:
+        y = (L[i] + L[j]) / 2
+        p.place_hand(ref, x, y, rot_for(p, ref, x, y, nets[i], "S", (90, 270)))
+        if {p.net_of(ref, "1"), p.net_of(ref, "2")} != {nets[i], nets[j]}:
+            raise SystemExit(f"{ref} is not across {nets[i]} / {nets[j]}")
+    ends = []
+    for k, net in enumerate(nets):
+        ref = next(c.ref for c in D.COMPS if c.ref.startswith("R") and net in c.pins.values())
+        x = xc if k % 2 == 0 else xd
+        p.place_hand(ref, x, L[k], rot_for(p, ref, x, L[k], net, "W", (0, 180)))
+        end = min((q for q in p.pads_at(ref, *p.pos[ref]) if q[3] == net), key=lambda q: q[1])
+        ends.append((end[1], end[2]))
+    for k, net in enumerate(nets):
+        pre.add(net, W_ADC, [(p.pin("U19", pins[k])), (X, ys[k]), (X + L[k] - ys[k], L[k]), ends[k]])
+        pre.done.add(net)
+    # AVDD / AGND (pins 1, 2): 100 nF straight beside them, below the filter row
+    y1, y2 = p.pin("U19", "1")[1], p.pin("U19", "2")[1]
+    cx = east + 1.16
+    p.place_hand("C55", cx, y2 - 0.05 - 0.7, rot_for(p, "C55", cx, y2 - 0.75, "3V3_A", "S", (90, 270)))
+    a1, g1 = p.pin("C55", "1"), p.pin("C55", "2")
+    if p.net_of("C55", "1") != "3V3_A" or p.net_of("C55", "2") != "GND":
+        raise SystemExit("C55 is expected on 3V3_A / GND")
+    pre.add("GND", W_ADC, [p.pin("U19", "2"), (g1[0], y2)])
+    pre.add("3V3_A", W_ADC, [p.pin("U19", "1"), (east + 0.26, y1), (a1[0] - 0.15, a1[1] + 0.05)])
+    # ADC_CAP (pin 18) and its 220 nF; ground from pin 19
+    c18, c19 = p.pin("U19", "18"), p.pin("U19", "19")
+    w18 = min(r[0] for n, net, r in p.pad_rects("U19") if n == "18")
+    cx = w18 - 0.51 - 0.45
+    p.place_hand("C58", cx, c18[1] - 0.775, rot_for(p, "C58", cx, c18[1] - 0.775, "ADC_CAP", "N", (90, 270)))
+    k1, k2 = p.pin("C58", "1"), p.pin("C58", "2")
+    pre.add("ADC_CAP", W_ADC, [c18, (k1[0], c18[1])])
+    pre.done.add("ADC_CAP")
+    pre.add("GND", W_ADC, [c19, (w18 - 0.16, c19[1]), (k2[0] + 0.2, k2[1] + 0.225)])
+
+
+def reference_caps(p: Placer, pre: Pre):
+    """REF5025 output (10 uF) and noise-reduction (1 uF) capacitors at their pins, and the DAC8563
+    reference bypass (100 nF) beside its VREF pin, outside the SPI pins."""
+    v6, n5, d10 = p.pin("U8", "6"), p.pin("U8", "5"), p.pin("U9", "10")
+    for ref, n, net in (("U8", "6", "VREF2V5"), ("U8", "5", "REF_NR"), ("U9", "10", "VREF2V5")):
+        if p.net_of(ref, n) != net:
+            raise SystemExit(f"{ref}.{n} is {p.net_of(ref, n)!r}, expected {net}")
+    top8 = p.box_at("U8", *p.pos["U8"])[3]
+    p.place_hand("C26", v6[0], top8 + 0.14 + 2.04, rot_for(p, "C26", v6[0], top8 + 2.18, "VREF2V5", "S", (90, 270)))
+    pre.add("VREF2V5", W_SENS, [v6, p.pin("C26", "1")])
+    right8 = p.box_at("U8", *p.pos["U8"])[2]
+    x27 = right8 + 0.26 + 0.84
+    p.place_hand("C27", x27, n5[1] + 0.7, rot_for(p, "C27", x27, n5[1] + 0.7, "REF_NR", "S", (90, 270)))
+    pre.add("REF_NR", W_SENS, [n5, p.pin("C27", "1")])
+    pre.done.add("REF_NR")
+    left9 = p.box_at("U9", *p.pos["U9"])[0]
+    x30 = left9 - 0.06 - 1.52
+    p.place_hand("C30", x30, d10[1], rot_for(p, "C30", x30, d10[1], "VREF2V5", "E", (0, 180)))
+    pre.add("VREF2V5", W_SENS, [d10, p.pin("C30", "1")])
+
+
+def ref_inverter(p: Placer, pre: Pre):
+    """-2.5 V reference inverter (U15 section D): the input resistor R33 (from VREF2V5) and the
+    feedback resistor R34 stand right beside the inverting input, VRI_N pads to the north, so the
+    summing node is a few mm of hand-routed copper instead of a trace across the reference area.
+    VREF2V5 itself has 10 uF at the REF5025 and is left to the router."""
+    for ref, n, net in (("U15", "13", "VRI_N"), ("U15", "14", "VREFN2V5"),
+                        ("R33", "2", "VRI_N"), ("R34", "1", "VRI_N")):
+        if p.net_of(ref, n) != net:
+            raise SystemExit(f"{ref}.{n} is {p.net_of(ref, n)!r}, expected {net}")
+    n13, n14 = p.pin("U15", "13"), p.pin("U15", "14")
+    left, _, _, top = p.box_at("U15", *p.pos["U15"])        # top = end of the north pin row
+    hw = p.box_at("R34", 0, 0, 90)[2]                         # half width of a standing 0805
+    y = top - 1.44                                            # VRI_N pad 0.44 mm below the pin ends
+    x34 = left - GAP_HAND - hw
+    x33 = x34 - 2 * hw - GAP_HAND
+    p.place_hand("R34", x34, y, rot_for(p, "R34", x34, y, "VRI_N", "N", (90, 270)))
+    p.place_hand("R33", x33, y, rot_for(p, "R33", x33, y, "VRI_N", "N", (90, 270)))
+    a34, a33 = p.pin("R34", "1"), p.pin("R33", "2")
+    yr = top + 0.31                                           # over the pin row: 0.185 mm to pin 14
+    pre.add("VRI_N", W_SENS, [n13, (n13[0], yr), (a34[0], yr), a34])
+    pre.add("VRI_N", W_SENS, [a34, a33])
+    pre.done.add("VRI_N")
+    b34 = p.pin("R34", "2")
+    yb = n14[1] - 0.52
+    pre.add("VREFN2V5", W_SENS, [n14, (n14[0], yb), (b34[0] + (yb - b34[1]), yb), b34])
 
 
 def check_preroutes(p: Placer, pre: Pre) -> list[str]:
     """Hand-routed copper vs every pad and vs each other: clearance >= MIN_CLR to anything of
-    another net (pads without a net count as their own net), and each net in pre.complete must
+    another net (pads without a net count as their own net) on the same layer (SMD pads are on TOP,
+    through-hole pads and vias on every layer), and each net in pre.complete / pre.done must
     connect all of its pads into one piece.  Returns the problems found."""
     bad = []
     pads = []
     for ref in p.pos:
+        tht = p.geo[ref].tht if ref in p.geo else set()
         for n, net, r in p.pad_rects(ref):
-            pads.append((net or f"NC:{ref}.{n}", f"{ref}.{n}", r))
+            pads.append((net or f"NC:{ref}.{n}", f"{ref}.{n}", r, n in tht))
     segs = list(pre.segments())
-    for net, w, a, b in segs:
+    rv = VIA_D / 2
+    for net, w, a, b, layer in segs:
         box = (min(a[0], b[0]) - 2, min(a[1], b[1]) - 2, max(a[0], b[0]) + 2, max(a[1], b[1]) + 2)
-        for pnet, name, r in pads:
-            if pnet == net or not overlap(box, r):
+        for pnet, name, r, tht in pads:
+            if pnet == net or not overlap(box, r) or (layer != L_TOP and not tht):
                 continue
             d = seg_rect(a, b, r) - w / 2
             if d < MIN_CLR - 1e-6:
-                bad.append(f"{net} track {a}-{b} is {d:.3f} mm from {name} ({pnet})")
-    for i, (n1, w1, a1, b1) in enumerate(segs):
-        for n2, w2, a2, b2 in segs[i + 1:]:
-            if n1 == n2:
+                bad.append(f"{net} track {a}-{b} (layer {layer}) is {d:.3f} mm from {name} ({pnet})")
+    for vnet, x, y in pre.vias:
+        for pnet, name, r, tht in pads:
+            if pnet == vnet or not overlap((x - 2, y - 2, x + 2, y + 2), r):
+                continue
+            d = seg_rect((x, y), (x, y), r) - rv
+            if d < MIN_CLR - 1e-6:
+                bad.append(f"{vnet} via ({x}, {y}) is {d:.3f} mm from {name} ({pnet})")
+        for net, w, a, b, layer in segs:
+            if net != vnet:
+                d = pt_seg(x, y, *a, *b) - rv - w / 2
+                if d < MIN_CLR - 1e-6:
+                    bad.append(f"{vnet} via ({x}, {y}) is {d:.3f} mm from {net} {a}-{b}")
+    for i, (n1, x1, y1) in enumerate(pre.vias):
+        for n2, x2, y2 in pre.vias[i + 1:]:
+            if math.hypot(x1 - x2, y1 - y2) - 2 * rv < (MIN_CLR if n1 != n2 else 0.2) - 1e-6:
+                bad.append(f"vias {n1} ({x1}, {y1}) and {n2} ({x2}, {y2}) too close")
+    for i, (n1, w1, a1, b1, l1) in enumerate(segs):
+        for n2, w2, a2, b2, l2 in segs[i + 1:]:
+            if n1 == n2 or l1 != l2:
                 continue
             d = seg_seg(a1, b1, a2, b2) - w1 / 2 - w2 / 2
             if d < MIN_CLR - 1e-6:
-                bad.append(f"{n1} {a1}-{b1} is {d:.3f} mm from {n2} {a2}-{b2}")
-    # completeness: union-find over the pads and segments of each hand-routed net
-    for net in sorted(pre.complete):
-        items = [("pad", name, r) for pnet, name, r in pads if pnet == net]
-        items += [("seg", (a, b, w), None) for n, w, a, b in segs if n == net]
+                bad.append(f"{n1} {a1}-{b1} is {d:.3f} mm from {n2} {a2}-{b2} (layer {l1})")
+    # completeness: union-find over the pads, segments and vias of each hand-routed net
+    for net in sorted(pre.complete | pre.done):
+        items = [("pad", name, (r, tht)) for pnet, name, r, tht in pads if pnet == net]
+        items += [("seg", (a, b, w), l) for n, w, a, b, l in segs if n == net]
+        items += [("via", (x, y), None) for n, x, y in pre.vias if n == net]
         parent = list(range(len(items)))
 
         def find(i):
@@ -788,24 +1004,36 @@ def check_preroutes(p: Placer, pre: Pre) -> list[str]:
             return i
 
         def touch(x, y):
-            if x[0] == "pad" and y[0] == "pad":
+            kinds = {x[0], y[0]}
+            if kinds == {"pad"}:
                 return False
-            if x[0] == "seg" and y[0] == "seg":
+            if kinds == {"seg"}:
                 (a, b, w), (c, d, v) = x[1], y[1]
-                return seg_seg(a, b, c, d) <= (w + v) / 2
-            s, q = (x, y) if x[0] == "seg" else (y, x)
-            a, b, w = s[1]
-            return seg_rect(a, b, q[2]) <= w / 2
+                return x[2] == y[2] and seg_seg(a, b, c, d) <= (w + v) / 2
+            if kinds == {"via"}:
+                return math.hypot(x[1][0] - y[1][0], x[1][1] - y[1][1]) <= 2 * rv
+            if kinds == {"seg", "pad"}:
+                s_, q = (x, y) if x[0] == "seg" else (y, x)
+                (a, b, w), (r, tht) = s_[1], q[2]
+                return (s_[2] == L_TOP or tht) and seg_rect(a, b, r) <= w / 2
+            if kinds == {"seg", "via"}:
+                s_, v = (x, y) if x[0] == "seg" else (y, x)
+                a, b, w = s_[1]
+                return pt_seg(*v[1], *a, *b) <= w / 2 + rv
+            v, q = (x, y) if x[0] == "via" else (y, x)            # via and pad
+            return seg_rect(v[1], v[1], q[2][0]) <= rv
+
         for i in range(len(items)):
             for j in range(i + 1, len(items)):
                 if touch(items[i], items[j]):
                     parent[find(i)] = find(j)
         groups = {}
         for i, it in enumerate(items):
-            groups.setdefault(find(i), []).append(it[1] if it[0] == "pad" else "track")
+            groups.setdefault(find(i), []).append(it[1] if it[0] == "pad" else it[0])
         if len(groups) != 1:
             bad.append(f"{net}: hand routing is in {len(groups)} pieces: "
-                       + " | ".join(",".join(str(x) for x in g if x != "track") or "track" for g in groups.values()))
+                       + " | ".join(",".join(str(x) for x in g if x not in ("seg", "via")) or "track"
+                                    for g in groups.values()))
     return bad
 
 
@@ -846,7 +1074,31 @@ class Grid:
                     yield self.items[k]
 
 
-def place_silk(p: Placer, tps: list[dict]):
+# Fixed labels: J2 terminal names beside its pads (pin 1 at the bottom), the stop button.
+J2_NAMES = ("CE", "CE_S", "RE", "WE_S", "WE", "GUARD", "GND")
+LABEL_J2 = 0.8                # text height of the J2 names (the gap to the relays is 2.8 mm)
+
+
+def board_labels(p: Placer) -> list[tuple]:
+    """(text, x, y, size, search) for the fixed labels; search = list of (dx, dy) to try."""
+    out = [("ECStat rev0.2", 40.0, 93.5, 1.6, None), ("USB side", 6.0, 42.0, 1.0, None),
+           ("ISOLATION", XB + 5.0, 41.2, 0.9, None)]
+    left = p.box_at("J2", *p.pos["J2"])[0]
+    for n, name in enumerate(J2_NAMES, 1):
+        net = p.net_of("J2", str(n))
+        if not net.startswith(name.replace("_S", "S") if name in ("CE_S", "WE_S") else name):
+            raise SystemExit(f"J2.{n} is {net}, labelled {name}")
+        w, _ = text_wh(name, LABEL_J2, 0)
+        y = p.pin("J2", str(n))[1]
+        out.append((name, left - 0.12 - w / 2, y, LABEL_J2, [(-0.1 * i, 0) for i in range(8)]))
+    sw = p.box_at("SW1", *p.pos["SW1"])
+    w, h = text_wh("E-STOP", 1.0, 0)
+    out.append(("E-STOP", (sw[0] + sw[2]) / 2, sw[1] - 0.15 - h / 2, 1.0,
+                [(dx, -dy) for dy in (0, 0.3, 0.6) for dx in (0, -1, 1, -2, 2)]))
+    return out
+
+
+def place_silk(p: Placer, tps: list[dict], vias=()):
     """Designators and labels on TOP silk where they cover no pad, no part body and no other text.
 
     Each text tries positions on the four sides of its part (gap 0.1-1.2 mm, sliding along the
@@ -863,6 +1115,9 @@ def place_silk(p: Placer, tps: list[dict]):
     for hx, hy in HOLES:
         k = HOLE_D / 2 + 0.4
         pads.add((hx - k, hy - k, hx + k, hy + k), "HOLE")
+    for _, vx, vy in vias:
+        k = VIA_D / 2 + SILK_PAD_GAP
+        pads.add((vx - k, vy - k, vx + k, vy + k), "VIA")
     texts = Grid()
 
     def free(r, own):
@@ -915,17 +1170,13 @@ def place_silk(p: Placer, tps: list[dict]):
     nfree = {it[1]: sum(1 for c in cands[it[1]][:600] if free(c[5], (it[3], it[1]))) for it in items}
     # board labels first (fixed wish positions), then the most constrained texts
     placed, hidden = [], []
-    for text, x, y, s in (("ECStat rev0.2", 40.0, 93.5, 1.6), ("USB side", 6.0, 42.0, 1.0),
-                          ("ISOLATION", XB + 5.0, 41.2, 0.9)):
+    for text, x, y, s, search in board_labels(p):
         w, h = text_wh(text, s, 0)
         best = None
-        for dx in (0, -2, 2, -4, 4, -8, 8):
-            for dy in (0, -1.5, 1.5, -3, 3):
-                r = (x + dx - w / 2, y + dy - h / 2, x + dx + w / 2, y + dy + h / 2)
-                if free(r, None):
-                    best = (x + dx, y + dy, r)
-                    break
-            if best:
+        for dx, dy in search or [(dx, dy) for dx in (0, -2, 2, -4, 4, -8, 8) for dy in (0, -1.5, 1.5, -3, 3)]:
+            r = (x + dx - w / 2, y + dy - h / 2, x + dx + w / 2, y + dy + h / 2)
+            if free(r, None):
+                best = (x + dx, y + dy, r)
                 break
         if best:
             texts.add(best[2], text)
@@ -964,12 +1215,20 @@ def svg_poly(pts):
 BAND_PADS = {("PS2", "2"): "B0505S input pin", ("PS2", "3"): "B0505S output pin"}
 
 
-def regions():
+# The keep-out sent to EasyEDA is wider than the band by BAND_ROUTE on each side: the autorouter
+# keeps a via's centre out of the region but rounds its ring, and once put two 0.61 mm vias
+# 0.005 mm into the band.  check_pcb checks the true band.
+BAND_ROUTE = 0.05
+
+
+def regions(m=0.0):
+    """GND_USB pour, GND pour and the isolation band; m widens the band (and shrinks the pours)."""
     e = 0.3  # pour inset from the board edge
-    usb = [(e, e), (XB - BAND, e), (XB - BAND, YB - BAND), (e, YB - BAND)]
-    iso = [(XB + BAND, e), (W - e, e), (W - e, H - e), (e, H - e), (e, YB + BAND), (XB + BAND, YB + BAND)]
-    band = [(XB - BAND, -0.5), (XB + BAND, -0.5), (XB + BAND, YB + BAND), (-0.5, YB + BAND),
-            (-0.5, YB - BAND), (XB - BAND, YB - BAND)]
+    b = BAND + m
+    usb = [(e, e), (XB - b, e), (XB - b, YB - b), (e, YB - b)]
+    iso = [(XB + b, e), (W - e, e), (W - e, H - e), (e, H - e), (e, YB + b), (XB + b, YB + b)]
+    band = [(XB - b, -0.5), (XB + b, -0.5), (XB + b, YB + b), (-0.5, YB + b),
+            (-0.5, YB - b), (XB - b, YB - b)]
     return usb, iso, band
 
 
@@ -1100,11 +1359,14 @@ def write_svg(p: Placer, tps, pre: Pre, silk: list[dict], path: Path):
     for poly in pre.nopour:
         out.append('<polygon points="' + " ".join(f"{x * s},{Y(y)}" for x, y in poly)
                    + '" fill="#4df" fill-opacity="0.12" stroke="none"/>')
-    guard_nets = {ln["net"] for ln in pre.lines if ln["w"] == W_GUARD}
+    guard_pts = {tuple(g) for g in pre.guards}
     for ln in pre.lines:
-        col = "#4df" if ln["net"] in guard_nets else "#ffb000"
+        col = "#4df" if tuple(ln["pts"]) in guard_pts else ("#ffb000" if ln["layer"] == L_TOP else "#d0f")
+        dash = "" if ln["layer"] == L_TOP else ' stroke-dasharray="4 3"'
         out.append('<polyline points="' + " ".join(f"{x * s},{Y(y)}" for x, y in ln["pts"])
-                   + f'" fill="none" stroke="{col}" stroke-width="{max(ln["w"] * s, 1.2)}" stroke-linecap="round"/>')
+                   + f'" fill="none" stroke="{col}" stroke-width="{max(ln["w"] * s, 1.2)}" stroke-linecap="round"{dash}/>')
+    for _, x, y in pre.vias:
+        out.append(f'<circle cx="{x * s}" cy="{Y(y)}" r="{VIA_D / 2 * s}" fill="#d0f" stroke="#000" stroke-width="0.5"/>')
     for t in tps:
         out.append(f'<circle cx="{t["x"] * s}" cy="{Y(t["y"])}" r="{TP_D / 2 * s}" fill="#fc3"/>')
     for t in silk:
@@ -1129,6 +1391,11 @@ def main() -> int:
     pre = Pre()
     p.place_fixed()
     frontend(p, pre)
+    relay_drive(p, pre)
+    adc_area(p, pre)
+    reference_caps(p, pre)
+    ref_inverter(p, pre)
+    block_preroutes(p, pre)
     for ref in p.hand:          # keep room for the designators of the hand-placed parts too
         lab = p.label_room(ref, p.box_at(ref, *p.pos[ref]))
         if lab:
@@ -1140,8 +1407,12 @@ def main() -> int:
         for b in bad:
             print("PREROUTE:", b)
         raise SystemExit(f"{len(bad)} problems in the hand-routed copper")
-    silk, hidden = place_silk(p, tps)
-    usb, iso, band = regions()
+    silk, hidden = place_silk(p, tps, pre.vias)
+    lost = [t for t in hidden if t in J2_NAMES or t == "E-STOP"]
+    if lost:
+        raise SystemExit(f"no room for the labels {lost}")
+    usb, iso, band = regions(BAND_ROUTE)
+    band_true = regions()[2]
     mil = lambda v: round(v * MM, 3)  # noqa: E731
     plan = {
         "units": "mil",
@@ -1167,13 +1438,18 @@ def main() -> int:
         "model3D": MODEL3D,
     }
     stubs, keep = usb_guard(p)
-    lines = [{"net": ln["net"], "w": mil(ln["w"]), "layer": 1, "pts": [[mil(x), mil(y)] for x, y in ln["pts"]]}
+    lines = [{"net": ln["net"], "w": mil(ln["w"]), "layer": ln["layer"], "pts": [[mil(x), mil(y)] for x, y in ln["pts"]]}
              for ln in pre.lines]
-    plan["preroutes"] = {"lines": stubs + lines, "vias": []}   # locked, kept by the router
+    vias = [{"net": n, "x": mil(x), "y": mil(y), "d": mil(VIA_D), "h": mil(VIA_H)} for n, x, y in pre.vias]
+    plan["preroutes"] = {"lines": stubs + lines, "vias": vias}   # locked, kept by the router
     # no pour on TOP inside the guard rings (a ground island there would undo the guard)
     keep += [{"layer": 1, "rules": [7], "name": f"GUARD_NOPOUR_{i + 1}", "poly": svg_poly(poly)}
              for i, poly in enumerate(pre.nopour)]
     plan["keepouts"] = keep
+    # solder mask opened over the guard rings (same width as the ring): the guard then also takes
+    # the leakage across the board surface, which would otherwise flow over the mask to the input
+    plan["maskOpenings"] = [{"layer": 5, "w": mil(W_GUARD), "pts": [[mil(x), mil(y)] for x, y in g]}
+                            for g in pre.guards]
     plan["sensitive"] = sorted(pre.complete)
     plan["route"] = dict(route_config(sorted(pre.complete)), keepExisting=True)
     BUILD.mkdir(exist_ok=True)
@@ -1184,20 +1460,23 @@ def main() -> int:
     # geometry for check_pcb.py (mm, board coordinates)
     r3 = lambda b: [round(v, 4) for v in b]  # noqa: E731
     (BUILD / "pcb_pads.json").write_text(json.dumps({
-        "board": [W, H], "core": list(ANALOG_CORE), "band": band, "holes": HOLES, "holeD": HOLE_D,
+        "board": [W, H], "core": list(ANALOG_CORE), "band": band_true, "holes": HOLES, "holeD": HOLE_D,
         "bandPads": [{"ref": r, "n": n, "why": why} for (r, n), why in BAND_PADS.items()],
         "pads": [{"ref": ref, "n": n, "net": net, "rect": r3(r), "tht": n in p.geo[ref].tht}
                  for ref in p.pos for n, net, r in p.pad_rects(ref)],
         "bodies": {ref: r3(p.box_at(ref, *p.pos[ref])) for ref in p.pos if not ref.startswith("TP")},
-        "silkPlan": [{"key": t["key"], "kind": t["kind"], "rect": r3(t["rect"])} for t in silk],
+        "silkPlan": [{"key": t["key"], "text": t["text"], "kind": t["kind"], "rect": r3(t["rect"])} for t in silk],
         "sensitive": sorted(pre.complete),
+        "guardRings": [{"w": W_GUARD, "pts": [list(q) for q in g]} for g in pre.guards],
+        "relayDrive": ["K1_DRV", "K1_HLD", "K1_G", "K1P_G", "K1P_C"],
         "digital": sorted({n for n in p.comps["U25"].pins.values() if n and n not in RAILS and n not in GROUNDS}),
     }, indent=0))
     for line in p.log:
         print(line)
     nd = len(plan["designators"])
     print(f"placed {len(p.pos) - len(tps)} parts ({len(p.hand)} by hand) + {len(tps)} test pads; "
-          f"{len(pre.lines)} hand-routed tracks on {len(pre.complete)} complete nets, clearance check OK; "
+          f"{len(pre.lines)} hand-routed tracks and {len(pre.vias)} vias, complete on {len(pre.complete)} cell "
+          f"nets + {len(pre.done)} others, clearance check OK; {len(pre.guards)} guard tracks with open mask; "
           f"designators {nd} placed, {len(plan['hiddenDesignators'])} hidden {plan['hiddenDesignators'][:12]}; "
           f"wrote build/pcb_plan.json, build/pcb_place.svg")
     return 0
