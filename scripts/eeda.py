@@ -10,6 +10,7 @@
     python3 scripts/eeda.py pcb-finish # PCB: pours + DRC + save only
     python3 scripts/eeda.py pcb-repair # PCB: rip up DRC-flagged copper, re-route, pour, DRC
     python3 scripts/eeda.py outputs    # fabrication + documentation exports
+    python3 scripts/eeda.py 3d         # only the three 3D PNG views (part of outputs)
     python3 scripts/eeda.py sync       # mirror project + exports into the repo
 
 Environment:
@@ -214,22 +215,32 @@ def outputs() -> int:
         print(f"  {f['what']:<11} {f['name']:<28} {f.get('bytes', 0):>10} bytes  saved={f.get('ok')}")
     for line in v["log"]:
         print("  note:", line)
+    return 0 if len(v["files"]) >= 7 and pcb_3d() == 0 else 1
+
+
+def pcb_3d() -> int:
+    """Top / front / corner PNG views from the 3D preview into the export folder."""
     c, z = 1968.5, 31.5   # board centre (mil) and top surface
+    # The zoom must be given: without "scale" the views inherit whatever zoom the preview opened
+    # with (0.162 in a fresh 4.1.126 session), which cut the board edges off.  0.12 shows the whole
+    # 100 x 100 mm board with a margin in all three views.
+    scale = 0.12
     views = [
         {"tag": "top", "position": {"x": c, "y": c, "z": 9000}, "target": {"x": c, "y": c, "z": z},
-         "up": {"x": 0, "y": 1, "z": 0}, "isOrth": True},
+         "up": {"x": 0, "y": 1, "z": 0}, "isOrth": True, "scale": scale},
         {"tag": "front", "position": {"x": c, "y": -5944, "z": 7944}, "target": {"x": c, "y": c, "z": z},
-         "up": {"x": 0, "y": 0.7071, "z": 0.7071}, "isOrth": False},
+         "up": {"x": 0, "y": 0.7071, "z": 0.7071}, "isOrth": False, "scale": scale},
         {"tag": "corner", "position": {"x": -3200, "y": -3600, "z": 5200}, "target": {"x": c, "y": c, "z": z},
-         "up": {"x": 0, "y": 0, "z": 1}, "isOrth": False},
+         "up": {"x": 0, "y": 0, "z": 1}, "isOrth": False, "scale": scale},
     ]
+    EXPORT.mkdir(parents=True, exist_ok=True)
     w = invoke(SCRIPTS / "js" / "12_pcb_3d_images.js", {"outDir": str(EXPORT) + "/", "name": "ecstat-ep",
                                                         "views": views}, timeout_ms=300_000, ext=True)
     for f in w["files"]:
         print(f"  {f['what']:<11} {f['name']:<28} {f.get('bytes', 0):>10} bytes  saved={f.get('ok')}")
     for line in w["log"]:
         print("  note:", line)
-    return 0 if len(v["files"]) >= 7 and len(w["files"]) == len(views) else 1
+    return 0 if len(w["files"]) == len(views) else 1
 
 
 def sync() -> int:
@@ -272,6 +283,8 @@ def main() -> int:
         return pcb_finish()
     if cmd == "pcb-repair":
         return repair_loop(json.loads((BUILD / "pcb_plan.json").read_text()))
+    if cmd == "3d":
+        return pcb_3d()
     if cmd == "outputs":
         return outputs()
     if cmd == "sync":
