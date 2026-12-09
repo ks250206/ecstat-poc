@@ -135,8 +135,8 @@ def block_diagram() -> str:
     g.box(760, 465, 940, 555, "24 bit ADC U19", ["ADS131M04 + 保護バッファ U32", "E・Ece・I・CE を同時測定"])
     g.box(990, 465, 1150, 555, "電流計 (TIA) U16", ["4 レンジ切替 U17/U18", "±20 mA 〜 ±20 µA"], BLUE)
     g.rect(1190, 125, 1270, 555, GRAY)
-    for i, (s, w) in enumerate([("リレー", 700), ("", 0), ("K1: CE/RE", 400), ("K2: WE/WE_S", 400),
-                                ("K3: CE_S", 400), ("", 0), ("セル切断", 400)]):
+    for i, (s, w) in enumerate([("リレー", 700), ("", 0), ("K1: CE/CE_S", 400), ("K2: RE/WE_S", 400),
+                                ("K3: WE", 400), ("", 0), ("セル切断", 400)]):
         if s:
             g.text(1230, 160 + 22 * i, s, 14 if w == 700 else 11, w, anchor="middle")
     g.rect(1300, 215, 1440, 455, CELL)
@@ -175,20 +175,29 @@ def svg_png(fitz, src: Path, dst: Path, dpi: int = 130) -> None:
 
 # pages of the EasyEDA "paged" PCB PDF (4.1.126): 1 top assembly, 2 bottom assembly (empty: single-sided),
 # 3-7 BOM table, 8 top copper + silkscreen, 9 bottom copper (mirrored), 10 drill map
-PCB_PAGES = {1: "pcb_assembly_top.png", 8: "pcb_top_layer.png"}
-
-
 def pcb_pages(fitz) -> int:
+    """The top assembly drawing and the top layer (copper + silk) from the PCB PDF export.
+
+    The export is: board-shaped pages (the board is square) for the assembly drawings, then the BOM
+    table on A4 pages, then board-shaped pages for the layers, top first.  The pages are found by
+    that order and not by number: the BOM takes more pages as it grows (with 99 lines the top layer
+    moved from page 8 to page 9, and page 8 was a BOM page)."""
     pdf = find("ecstat-ep_pcb.pdf")
     if not pdf:
         print("PCB PDF not found (run eeda.py outputs / sync)")
         return 0
     doc = fitz.open(pdf)
-    for n, name in PCB_PAGES.items():
-        page = doc[n - 1]
+    board = [abs(p.rect.width - p.rect.height) < 1 for p in doc]
+    table = [i for i, b in enumerate(board) if not b]
+    if not board[0] or not table or not any(board[table[-1] + 1:]):
+        raise SystemExit(f"{pdf}: unexpected page layout {['board' if b else 'table' for b in board]}")
+    top = next(i for i in range(table[-1] + 1, len(doc)) if board[i])
+    for i, name in ((0, "pcb_assembly_top.png"), (top, "pcb_top_layer.png")):
+        page = doc[i]
         zoom = 1600 / page.rect.width
         page.get_pixmap(matrix=fitz.Matrix(zoom, zoom)).save(IMG / name)
-    return len(PCB_PAGES)
+    print(f"PCB PDF: assembly drawing = page 1, top layer = page {top + 1} of {len(doc)}")
+    return 2
 
 
 def pcb_3d(fitz) -> int:

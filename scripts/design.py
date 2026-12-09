@@ -352,20 +352,28 @@ part("Q", P["AO3400A"], "AO3400A K1 hold", S, {"1": "K1_G", "2": "GND", "3": "K1
      note="hold path through the 33 Ohm resistor; Q2 adds the full-voltage pull-in pulse")
 R("100", "CELL_ON", "K1_G", S)
 R("100k", "K1_G", "GND", S)
-part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"}, note="for the three coils K1-K3")
-# K1: CE + RE ; K2: WE + WE_S ; K3: CE_S.  COM = internal, NO = terminal, NC = dummy cell.
-# All three coils hang on the K1 driver, so CELL_ON connects / disconnects all five cell lines at once.
-part("K", P["HFD4_5"], "HFD4/5-SR cell CE/RE", S, {"1": "5V_ISO", "8": "K1_DRV",
-                                                   "3": "CE_INT", "4": "CE_T", "2": "DUM_CE",
-                                                   "6": "RE_INT", "5": "RE_T", "7": "DUM_RE"})
-part("K", P["HFD4_5"], "HFD4/5-SR cell WE/WE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
-                                                     "3": "WE_SUM", "4": "WE_T", "2": "DUM_WE",
+# The coils hang on 5V_ISO_RAW, ahead of FB3: their pull-in current and switching steps then share no
+# copper with the filtered 5V_ISO that feeds the protection comparators and the TL431 threshold, and
+# FB3 + its 10 uF filter what the coils leave on the module output.
+part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO_RAW", "2": "K1_DRV"}, note="for the three coils K1-K3")
+# Poles in J2 order (CE, CE_S, RE, WE_S, WE from the bottom), so the board-side lines leave the
+# relays without crossing and the WE input has a relay to itself:
+#   K1: A = CE,  B = CE_S   (CE_S sits next to CE, which is at nearly the same potential)
+#   K2: A = RE,  B = WE_S   (at most the cell voltage between them, not the CE swing)
+#   K3: B = WE,  A tied to GND (WE is the TIA virtual ground: the spare pole guards it inside the relay)
+# COM = internal, NO = terminal, NC = dummy cell.  All three coils hang on the K1 driver, so CELL_ON
+# connects / disconnects all five cell lines at once.
+part("K", P["HFD4_5"], "HFD4/5-SR cell CE/CE_S", S, {"1": "5V_ISO_RAW", "8": "K1_DRV",
+                                                     "3": "CE_INT", "4": "CE_T", "2": "DUM_CE",
+                                                     "6": "CES_INT", "5": "CES_T", "7": "DUM_CE"})
+part("K", P["HFD4_5"], "HFD4/5-SR cell RE/WE_S", S, {"1": "5V_ISO_RAW", "8": "K1_DRV",
+                                                     "3": "RE_INT", "4": "RE_T", "2": "DUM_RE",
                                                      "6": "WES_INT", "5": "WES_T", "7": "DUM_WE"})
-part("K", P["HFD4_5"], "HFD4/5-SR cell CE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
-                                                  "6": "CES_INT", "5": "CES_T", "7": "DUM_CE",
-                                                  "3": "", "4": "", "2": ""},
-     note="pole B toward J2 pin 2; pole A spare.  Was the 2-electrode relay in the first rev0.2 layout: "
-          "2-electrode cells are now wired at the cell (BioLogic style), which keeps the relay coil budget")
+part("K", P["HFD4_5"], "HFD4/5-SR cell WE", S, {"1": "5V_ISO_RAW", "8": "K1_DRV",
+                                                "6": "WE_SUM", "5": "WE_T", "7": "DUM_WE",
+                                                "3": "GND", "4": "GND", "2": "GND"},
+     note="WE alone on pole B, so WE_SUM leaves the relay on the side away from the other cell lines "
+          "(the TIA sits there); the spare pole A is grounded (same potential as the WE virtual ground)")
 R("1k", "DUM_CE", "DUM_RE", S, pkg="0805", tol="0.1%", note="dummy cell (calibration)")
 R("10k", "DUM_RE", "DUM_WE", S, pkg="0805", tol="0.1%", note="dummy cell 10.00 kOhm")
 R("1k", "CELL_ON", "LED_CELL", S)
@@ -417,16 +425,18 @@ part("J", P["HDR1X6"], "DEBUG SWD/UART", S, {"1": "3V3_D", "2": "SWDIO", "3": "S
 # potential against RE without the IR drop of the CE lead, relay and connector.
 # Defined last so the reference designators of the first rev0.2 layout stay unchanged.
 S = "ELECTROMETER"
-part("U", P["OPA2192"], "OPA2192 (A CE_S buffer, B E_CE diff)", S, {
-    "3": "CES_P", "2": "CES_BUF", "1": "CES_BUF",
-    "5": "DB_P", "6": "DB_N", "7": "E_CE",
+# Section B is the buffer: its +IN (pin 5) is the corner pin next to its own output, which faces the
+# relays on the board, so the guard ring around CES_P needs no gap and no rail pin is beside it.
+part("U", P["OPA2192"], "OPA2192 (A E_CE diff, B CE_S buffer)", S, {
+    "5": "CES_P", "6": "CES_BUF", "7": "CES_BUF",
+    "3": "DB_P", "2": "DB_N", "1": "E_CE",
     "8": "P13V", "4": "N13V"}, note="CE is a current-carrying electrode: pA bias is irrelevant here")
 decouple("P13V", S)
 decouple("N13V", S)
 R("1k", "CES_INT", "CES_P", S, note="input protection")
 part("D", P["BAV199"], "BAV199", S, {"3": "CES_P", "1": "N13V", "2": "P13V"})
 R("10M", "CES_INT", "CE_INT", S, note="CE_S not wired: reads the CE force line instead of floating")
-# difference amplifier (OPA2192 section B): E_CE = (10k/60.4k)(RE - CES), same form and scale as E_RE
+# difference amplifier (OPA2192 section A): E_CE = (10k/60.4k)(RE - CES), same form and scale as E_RE
 R("60.4k", "RE_BUF", "DB_P", S, pkg="0805", tol="0.1%")
 R("10k", "DB_P", "GND", S, pkg="0805", tol="0.1%")
 R("60.4k", "CES_BUF", "DB_N", S, pkg="0805", tol="0.1%")
@@ -579,6 +589,11 @@ def check() -> list[str]:
     for net, members in nets().items():
         if len(members) < 2 and net not in TEST_PADS:
             errs.append(f"net {net} has a single connection {members}")
+    # a two-pin part with both pins on one net does nothing, and is usually a wrong net name
+    for c in COMPS:
+        used = [n for n in c.pins.values() if n]
+        if len(c.pins) == 2 and len(used) == 2 and used[0] == used[1]:
+            errs.append(f"{c.ref} has both pins on {used[0]}")
     # both isolation domains must not touch
     usb_side = USB_SIDE_NETS
     for c in COMPS:

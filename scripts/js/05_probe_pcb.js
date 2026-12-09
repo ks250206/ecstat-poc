@@ -1,7 +1,9 @@
 // 05_probe_pcb.js - open the PCB, make it a 4-layer board, pull the schematic in and dump footprint geometry.
 //
 // args: { expected: <component count>, forceImport: bool }
-// returns: { pcb, layers, imported, comps: [{ des, x, y, rot, layer, fp, bb:{minX,minY,maxX,maxY}, pads:[{n,x,y,net,pad,hole}] }] }
+// returns: { pcb, layers, imported, comps: [{ des, x, y, rot, layer, fp, bb:{minX,minY,maxX,maxY}, pads:[{n,x,y,net,pad,hole,layer}] }] }
+// pad layer: 1 TOP, 2 BOTTOM, 12 MULTI.  Some SMD pads carry a hole size in the library footprint (the
+// USB-C power pads): only a MULTI pad is drilled, so gen_pcb.py takes the layer, not the hole, as "through-hole".
 // Units are mil, Cartesian (Y up).  gen_pcb.py turns this into footprint-relative geometry.
 const A = Object.assign({ expected: 0, forceImport: false }, __CLI__.args || {});
 
@@ -45,6 +47,7 @@ for (const c of comps) {
       net: p.getState_Net(),
       pad: p.getState_Pad(),
       hole: p.getState_Hole(),
+      layer: p.getState_Layer(),
     })),
   });
 }

@@ -118,8 +118,8 @@ Galvanostatic mode (I_FB = +I Rf replaces E_RE):
 - 5V_ISO: TLV9004 ADC drivers (from 3V3_A): 0.30 mA
 - 5V_ISO: optocoupler LED (ANA_EN): 0.95 mA
 - 5V_ISO: LDO quiescent: 0.50 mA
-- 5V_ISO: cell relays K1-K3 holding through 33 Ohm: 54.2 mA (the pull-in pulse draws 84 mA for ~30 ms)
-- **5V_ISO total 113 mA = 0.56 W** (B0505S-1WR3: 1 W, 200 mA)
+- 5V_ISO_RAW (ahead of FB3): cell relays K1-K3 holding through 33 Ohm: 54.2 mA (the pull-in pulse draws 84 mA for ~30 ms)
+- **B0505S output total (5V_ISO + relays) 113 mA = 0.56 W** (B0505S-1WR3: 1 W, 200 mA)
 - +-15 V quiescent 14.6 mA per rail + 20 mA cell current on **both** rails (CE amplifier sources, TIA sinks) + VNEG_A bias 1.15 mA on -15 V = 1.06 W (A0515S-2WR3: 2 W)
   - OK: B0505S below 80 % load
   - OK: A0515S minimum load (+-7 mA) met by quiescent current alone
@@ -130,7 +130,7 @@ Galvanostatic mode (I_FB = +I Rf replaces E_RE):
 - At 4.5 V the +-15 V modules give about +-13.5 V, so the 13 V LDOs can reach dropout (TPS7A49 0.26 V at 100 mA): the rails then follow the modules at roughly +-13.2 V.  The CE compliance shrinks by that much; the rail monitor (10.7 V) does not trip
   - OK: rails at a 4.5 V port stay above the rail monitor threshold
 - Relays at a 4.5 V port: pull-in at 4.50 V (must-operate 3.75 V), hold at 2.89 V
-  - OK: relays pull in at a 4.5 V port (5V_ISO - 0.1 V ferrite / switch drop > 3.75 V)
+  - OK: relays pull in at a 4.5 V port (5V_ISO_RAW - 0.1 V drop > 3.75 V)
 
 ### Before USB enumeration (USB 2.0: <= 100 mA until the host configures the device)
 - PS1 is off (ANA_EN low, U30 open) and the relays are off: 5V_ISO 57 mA with the MCU at full speed; PS2 at 70 % efficiency (light load) -> **90 mA** from USB
