@@ -28,11 +28,35 @@ const log = [];
 const ready = async () => { await eda.dmt_Project.waitForReady(projectId, 30000); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // The names of deleted pages stay taken for a moment after waitForReady(), so renames retry.
+// For a few seconds after a schematic or page is deleted, EasyEDA mixes up document ids:
+// modifySchematicPageName() then returns false, or true without renaming the page, or renames the
+// page's *schematic* instead (that renamed the schematic and then the board to 01_USB_ISO once).
+// So every deletion is followed by settle(), and every rename is read back.
+const pageName = async (uuid) => {
+  for (const s of await eda.dmt_Schematic.getAllSchematicsInfo()) {
+    const p = s.page.find((x) => x.uuid === uuid);
+    if (p) return p.name;
+  }
+  return null;
+};
+const settle = async () => { await ready(); await sleep(5000); await ready(); };
 const renamePage = async (uuid, name) => {
   for (let attempt = 0; attempt < 30; attempt++) {
-    if (await eda.dmt_Schematic.modifySchematicPageName(uuid, name)) {
+    // the project tree updates asynchronously: an earlier attempt may have worked after all
+    if ((await pageName(uuid)) === name) {
       if (attempt) log.push(`rename ${name}: ok after ${attempt} retries`);
       return;
+    }
+    if (await eda.dmt_Schematic.modifySchematicPageName(uuid, name)) {
+      await ready();
+      if ((await eda.dmt_Schematic.getAllSchematicsInfo()).some((s) => s.name === name)) {
+        throw new Error(`EasyEDA renamed a schematic to ${name} instead of the page; rename it back before rebuilding`);
+      }
+      if ((await pageName(uuid)) === name) {
+        if (attempt) log.push(`rename ${name}: ok after ${attempt} retries`);
+        return;
+      }
+      log.push(`rename ${name}: reported ok but not applied (attempt ${attempt})`);
     }
     await sleep(1000);
     await ready();
@@ -54,7 +78,7 @@ const planNames = new Set(PLAN.pages.map((p) => p.name));
 // leftovers of an interrupted run: schematics that are on no board and hold only generated pages
 for (const s of await eda.dmt_Schematic.getAllSchematicsInfo()) {
   if (s.uuid === mainUuid || boards.some((b) => b.schematic && b.schematic.uuid === s.uuid)) continue;
-  if (s.page.every((p) => planNames.has(p.name) || /^P\d+$/.test(p.name) || /^BUILD_/.test(p.name))) {
+  if (s.page.every((p) => planNames.has(p.name) || /^P\d+$/.test(p.name) || /^BUILD\d*_/.test(p.name))) {
     await eda.dmt_Schematic.deleteSchematic(s.uuid);
     log.push('removed leftover schematic ' + s.name);
   }
@@ -73,7 +97,11 @@ for (let i = 1; i < wanted.length; i++) {
   fresh.push(u);
 }
 await ready();
-const buildName = (name) => 'BUILD_' + name;
+// BUILD_ unless a page of the board's schematic still carries that prefix (an interrupted run)
+const taken = (await eda.dmt_Schematic.getAllSchematicsInfo()).flatMap((x) => x.page.map((p) => p.name));
+let prefix = 'BUILD_';
+for (let k = 2; taken.some((n) => n.startsWith(prefix)); k++) prefix = `BUILD${k}_`;
+const buildName = (name) => prefix + name;
 for (let i = 0; i < wanted.length; i++) {
   await renamePage(fresh[i], buildName(wanted[i].name));
   pageUuid[wanted[i].name] = fresh[i];
@@ -156,7 +184,8 @@ let persisted = await eda.sch_SourceDocument.waitForPersistReady({ projectId, ti
 if (!persisted.ok) log.push('persist (tmp): ' + JSON.stringify(persisted.error));
 
 // ---- swap the pages into the board's schematic --------------------------------
-const replaced = (p) => wanted.some((w) => w.name === p.name) || ['P1', 'ZZ_TEST', 'ZZ_BUILD_TMP'].includes(p.name);
+const replaced = (p) => wanted.some((w) => w.name === p.name) || ['P1', 'ZZ_TEST', 'ZZ_BUILD_TMP'].includes(p.name) ||
+  /^BUILD\d*_/.test(p.name);
 const keep = sch.page.filter((p) => !replaced(p));
 const copied = {};
 const finalNames = async () => {
@@ -166,7 +195,7 @@ const finalNames = async () => {
 if (keep.length === 0) {
   const pcbUuid = boards[0].pcb && boards[0].pcb.uuid;
   if (mainUuid && !(await eda.dmt_Schematic.deleteSchematic(mainUuid))) throw new Error('deleteSchematic failed: ' + sch.name);
-  await ready();
+  await settle();
   await finalNames();
   const nb = await eda.dmt_Board.createBoard(tmpUuid, pcbUuid);
   if (!nb) throw new Error('createBoard failed');
@@ -177,6 +206,7 @@ if (keep.length === 0) {
   for (const p of sch.page) {
     if (replaced(p) && !(await eda.dmt_Schematic.deleteSchematicPage(p.uuid))) throw new Error('deleteSchematicPage failed: ' + p.name);
   }
+  await settle();
   await refresh();
   await finalNames();
   for (const pg of wanted) {

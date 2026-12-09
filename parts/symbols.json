@@ -4862,211 +4862,6 @@
    }
   ]
  },
- "C22812": {
-  "name": "0603WAF1652T5E",
-  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
-  "symbolUuid": "eb6847af558c482f9fc69d16176611ff",
-  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
-  "model3D": "R0603",
-  "mpn": "0603WAF1652T5E",
-  "footprintName": "0603",
-  "jlcClass": "Extended Part",
-  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1652T5E/23539.html",
-  "parts": [
-   {
-    "bodyBBox": {
-     "minX": -10,
-     "minY": -4,
-     "maxX": 10,
-     "maxY": 4
-    },
-    "pins": [
-     {
-      "n": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "side": "right",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     }
-    ]
-   }
-  ]
- },
- "C2933200": {
-  "name": "FRC0603F3322TS",
-  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
-  "symbolUuid": "7fc9f4d39a2047bd887fec420568616b",
-  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
-  "model3D": "R0603",
-  "mpn": "FRC0603F3322TS",
-  "footprintName": "0603",
-  "jlcClass": "Extended Part",
-  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F3322TS/3279302.html",
-  "parts": [
-   {
-    "bodyBBox": {
-     "minX": -10,
-     "minY": -5,
-     "maxX": 10,
-     "maxY": 5
-    },
-    "pins": [
-     {
-      "n": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "side": "right",
-      "len": 10,
-      "dir": "Undefined"
-     },
-     {
-      "n": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "side": "left",
-      "len": 10,
-      "dir": "Undefined"
-     }
-    ]
-   }
-  ]
- },
- "C2933130": {
-  "name": "FRC0603F1132TS",
-  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
-  "symbolUuid": "3694bc4406504d5ca0ce285ca9c69993",
-  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
-  "model3D": "R0603",
-  "mpn": "FRC0603F1132TS",
-  "footprintName": "0603",
-  "jlcClass": "Extended Part",
-  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F1132TS/3279232.html",
-  "parts": [
-   {
-    "bodyBBox": {
-     "minX": -10,
-     "minY": -5,
-     "maxX": 10,
-     "maxY": 5
-    },
-    "pins": [
-     {
-      "n": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "side": "right",
-      "len": 10,
-      "dir": "Undefined"
-     },
-     {
-      "n": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "side": "left",
-      "len": 10,
-      "dir": "Undefined"
-     }
-    ]
-   }
-  ]
- },
- "C2933188": {
-  "name": "FRC0603F2801TS",
-  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
-  "symbolUuid": "50093f855f4949fca60f9ec0d42b9944",
-  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
-  "model3D": "R0603",
-  "mpn": "FRC0603F2801TS",
-  "footprintName": "0603",
-  "jlcClass": "Extended Part",
-  "datasheet": "https://item.szlcsc.com/datasheet/FRC0603F2801TS/3279290.html",
-  "parts": [
-   {
-    "bodyBBox": {
-     "minX": -10,
-     "minY": -5,
-     "maxX": 10,
-     "maxY": 5
-    },
-    "pins": [
-     {
-      "n": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "side": "right",
-      "len": 10,
-      "dir": "Undefined"
-     },
-     {
-      "n": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "side": "left",
-      "len": 10,
-      "dir": "Undefined"
-     }
-    ]
-   }
-  ]
- },
- "C22821": {
-  "name": "0603WAF1782T5E",
-  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
-  "symbolUuid": "871ad628c7f949b9ada6afdda81e2785",
-  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
-  "model3D": "R0603",
-  "mpn": "0603WAF1782T5E",
-  "footprintName": "0603",
-  "jlcClass": "Extended Part",
-  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1782T5E/23548.html",
-  "parts": [
-   {
-    "bodyBBox": {
-     "minX": -10,
-     "minY": -4,
-     "maxX": 10,
-     "maxY": 4
-    },
-    "pins": [
-     {
-      "n": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "side": "right",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     }
-    ]
-   }
-  ]
- },
  "C328437": {
   "name": "PTFR0805B1K00N9",
   "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
@@ -5898,6 +5693,497 @@
       "side": "left",
       "len": 10,
       "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C7955": {
+  "name": "LM393DR2G",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "e2b9c08c1a2e4f4e86045c550a4ca79c",
+  "footprintUuid": "a21abe53057c4752a13d1e8ec2866de7",
+  "model3D": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+  "mpn": "LM393DR2G",
+  "footprintName": "SOIC-8",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/LM393DR2G/8432.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -50,
+     "minY": -27,
+     "maxX": 50,
+     "maxY": 27
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "OUT/A",
+      "x": -60,
+      "y": 15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "IN/A/2",
+      "x": -60,
+      "y": 5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "IN/A",
+      "x": -60,
+      "y": -5,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "GND",
+      "x": -60,
+      "y": -15,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "IN/B",
+      "x": 60,
+      "y": -15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "6",
+      "name": "IN/B/2",
+      "x": 60,
+      "y": -5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "OUT/B",
+      "x": 60,
+      "y": 5,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "8",
+      "name": "VCC",
+      "x": 60,
+      "y": 15,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C151394": {
+  "name": "74LVC1G17W5-7",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "efa9f43fff754e1db1683bddac7a0f59",
+  "footprintUuid": "d66142036879428d9666db17cd54f6a3",
+  "model3D": "SOT-25-5_L3.0-W1.6-H1.3-LS2.8-P0.95",
+  "mpn": "74LVC1G17W5-7",
+  "footprintName": "SOT-25-5",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/74LVC1G17W5-7/162734.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -30,
+     "minY": -20,
+     "maxX": 30,
+     "maxY": 20
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "NC",
+      "x": -40,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "A",
+      "x": -40,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "GND",
+      "x": -40,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "Y",
+      "x": 40,
+      "y": -10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "VCC",
+      "x": 40,
+      "y": 10,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C122538": {
+  "name": "RT0603BRD07100KL",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "48de1e616d4b49de902a50fd05c45fbb",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "RT0603BRD07100KL",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170721/C122538_1500619326323834092.pdf",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C2088784": {
+  "name": "TNPW060316K5BEEA",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "16a52d7916bb44ec9a421707433b6e4e",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "TNPW060316K5BEEA",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/TNPW060316K5BEEA/2180375.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C22809": {
+  "name": "0603WAF1502T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "8e5eeb351eb54da6adcc4a892e3b2b3b",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1502T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1502T5E/23536.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C2907018": {
+  "name": "FRC0603F24R0TS",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "bb9bc313b3e340aa84696650b7bcc219",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "FRC0603F24R0TS",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C50670324": {
+  "name": "TC0325B1782T5F",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "b287343ec40c4d55a0ac4c5fc9422464",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "TC0325B1782T5F",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/TC0325B1782T5F/53304389.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C5382607": {
+  "name": "PTFR0603B33K2P9",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "d68b582e5c5f485985bd3720c7fb9344",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "PTFR0603B33K2P9",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/PTFR0603B33K2P9/6255142.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C861088": {
+  "name": "RT0603BRD0711K3L",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "ce77858687bc4b7885c5f8ec47d14567",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "RT0603BRD0711K3L",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/RT0603BRD0711K3L/921426.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     }
+    ]
+   }
+  ]
+ },
+ "C861306": {
+  "name": "RT0603BRD072K8L",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "eba381e3830a480fa3ce50f79c77d95c",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "RT0603BRD072K8L",
+  "footprintName": "0603",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/RT0603BRD072K8L/921644.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -5,
+     "maxX": 10,
+     "maxY": 5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "Undefined"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "Undefined"
      }
     ]
    }

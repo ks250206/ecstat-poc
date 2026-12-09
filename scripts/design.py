@@ -95,7 +95,7 @@ P = dict(
     LVC1G08="C7666", TPS3828="C20032", TL431="C6971", AO3400A="C20917", BAV199="C40919",
     USBLC6="C7519", USBC="C165948", TPS2553="C55266", KF7P="C441187", KF2P="C441182",
     XTAL8M="C57131", TACT="C318884", HDR1X6="C37208", LED_R="C2286", LED_G="C2289", D1N4148W="C81598",
-    OPA2192="C110074",
+    OPA2192="C110074", LM393="C7955", LVC1G17="C151394",
 )
 
 # ============================================================== USB + isolation
@@ -118,7 +118,7 @@ C("1uF", "VBUS_USB", "GND_USB", S)
 C("10uF", "VBUS_P", "GND_USB", S, pkg="0805")
 part("U", P["ADUM3160"], "ADuM3160", S, {
     "1": "VBUS_P", "2": "GND_USB", "3": "ADUM_VDD1", "4": "ADUM_VDD1", "5": "ADUM_VDD1",
-    "6": "USB_DM_C", "7": "USB_DP_C", "8": "GND_USB", "9": "GND", "10": "USB_DP", "11": "USB_DM",
+    "6": "UD_N", "7": "UD_P", "8": "GND_USB", "9": "GND", "10": "DD_P", "11": "DD_N",
     "12": "ADUM_VDD2", "13": "ADUM_VDD2", "14": "ADUM_VDD2", "15": "GND", "16": "5V_ISO"},
     note="side1 = host (upstream), side2 = MCU; full speed (SPU/SPD high), PIN high")
 C("100nF", "VBUS_P", "GND_USB", S)
@@ -165,13 +165,15 @@ part("U", P["TPS7A2033"], "TPS7A2033 3V3_A", S, {"1": "5V_ISO", "3": "5V_ISO", "
 C("1uF", "5V_ISO", "GND", S)
 C("1uF", "3V3_A", "GND", S)
 R("1k", "3V3_D", "LED_PWR", S)
-part("LED", P["LED_G"], "PWR green", S, {"1": "LED_PWR", "2": "GND"})
+part("LED", P["LED_G"], "PWR green", S, {"1": "GND", "2": "LED_PWR"},
+     note="KT-0603YG: pin 1 = K, pin 2 = A (KT-0603R red is the other way round)")
 
 # ============================================================== reference + DAC
 S = "REF_DAC"
-part("U", P["REF5025"], "REF5025A", S, {"2": "P13V", "4": "GND", "6": "VREF2V5", "5": "REF_NR",
-                                        "3": "", "1": "", "7": "", "8": ""})
-C("1uF", "P13V", "GND", S)
+part("U", P["REF5025"], "REF5025A", S, {"2": "3V3_A", "4": "GND", "6": "VREF2V5", "5": "REF_NR",
+                                        "3": "", "1": "", "7": "", "8": ""},
+     note="VIN = 3V3_A (min 2.7 V), the DAC8563 supply: VREF stays below AVDD + 0.3 V while both ramp")
+C("1uF", "3V3_A", "GND", S)
 C("10uF", "VREF2V5", "GND", S, pkg="0805", volt="16V")
 C("1uF", "REF_NR", "GND", S)
 part("U", P["DAC8563"], "DAC8563", S, {"1": "DAC_A", "2": "DAC_B", "3": "GND", "4": "GND", "5": "DAC_CLR",
@@ -307,23 +309,24 @@ decouple("5V_ISO", S)
 part("U", P["TL431"], "TL431 2.495V", S, {"1": "VT431", "2": "VT431", "3": "GND"})
 R("1k", "5V_ISO", "VT431", S)
 # level shift X = 0.0993*S + 1.5013 (S in +-13 V -> X in 0.21..2.79 V, inside LM339 VICR at 5 V)
+# 0.1 %: the trip points are a small difference on a 1.5 V offset, so 1 % parts moved them to 5.1 ... 8.2 V
 for sig, x in (("IV_RAW", "XI"), ("E_RE", "XE")):
-    R("100k", sig, x, S)
-    R("16.5k", "VT431", x, S)
-    R("33.2k", x, "GND", S)
+    R("100k", sig, x, S, tol="0.1%")
+    R("16.5k", "VT431", x, S, tol="0.1%")
+    R("33.2k", x, "GND", S, tol="0.1%")
     C("10nF", x, "GND", S, note="~100 us filter")
 # threshold ladder (values from design_calc.py)
-R("11.3k", "VT431", "TH_HI", S)
-R("2.8k", "TH_HI", "TH_LO", S)
-R("17.8k", "TH_LO", "GND", S)
+R("11.3k", "VT431", "TH_HI", S, tol="0.1%")
+R("2.8k", "TH_HI", "TH_LO", S, tol="0.1%")
+R("17.8k", "TH_LO", "GND", S, tol="0.1%")
 C("100nF", "TH_HI", "GND", S)
 C("100nF", "TH_LO", "GND", S)
 R("10k", "FAULT_N", "3V3_D", S)
 C("1uF", "FAULT_N", "GND", S, note="power-on: holds FAULT_N low ~10 ms -> latch set at power-up")
 part("SW", P["TACT"], "E-STOP", S, {"1": "FAULT_N", "2": "FAULT_N", "3": "GND", "4": "GND"})
 part("U", P["LVC1G74"], "fault latch", S, {"1": "FLT_CLR", "2": "GND", "3": "FLT_OK", "4": "GND", "5": "FLT_Q",
-                                           "6": "3V3_D", "7": "FAULT_N", "8": "3V3_D"},
-     note="PRE#=FAULT_N sets Q (fault); rising FLT_CLR clocks D=0 to clear")
+                                           "6": "3V3_D", "7": "FLT_PRE_N", "8": "3V3_D"},
+     note="PRE#=FLT_PRE_N (FAULT_N through the Schmitt buffer) sets Q (fault); rising FLT_CLR clocks D=0 to clear")
 decouple("3V3_D", S)
 R("1k", "FLT_Q", "LED_FLT", S)
 part("LED", P["LED_R"], "FAULT red", S, {"1": "LED_FLT", "2": "GND"})
@@ -392,7 +395,8 @@ decouple("3V3_D", S)
 R("10k", "BOOT0", "GND", S)
 part("SW", P["TACT"], "BOOT (DFU)", S, {"1": "BOOT0", "2": "BOOT0", "3": "3V3_D", "4": "3V3_D"})
 R("1k", "LED_STAT", "LED_STAT_A", S)
-part("LED", P["LED_G"], "STATUS green", S, {"1": "LED_STAT_A", "2": "GND"})
+part("LED", P["LED_G"], "STATUS green", S, {"1": "GND", "2": "LED_STAT_A"},
+     note="KT-0603YG: pin 1 = K, pin 2 = A")
 R("10k", "VDDA", "NTC", S, note="NTC divider, ratiometric to VDDA")
 C("100nF", "NTC", "GND", S)
 # debug header: SWD + UART (2.54 mm, not assembled: footprint only, excluded from the BOM)
@@ -418,6 +422,35 @@ R("60.4k", "RE_BUF", "DB_P", S, pkg="0805", tol="0.1%")
 R("10k", "DB_P", "GND", S, pkg="0805", tol="0.1%")
 R("60.4k", "CES_BUF", "DB_N", S, pkg="0805", tol="0.1%")
 R("10k", "E_CE", "DB_N", S, pkg="0805", tol="0.1%")
+
+# ============================================================== review fixes (Codex review, 2026-12-09)
+# Defined last so the reference designators of the earlier layout stay unchanged.
+S = "USB_ISO"
+# ADuM3160: 24 ohm +-1 % series resistors on D+ / D- of both sides (ADuM3160 data sheet, PCB layout)
+R("24", "USB_DP_C", "UD_P", S, note="ADuM3160 UD+ series termination")
+R("24", "USB_DM_C", "UD_N", S, note="ADuM3160 UD- series termination")
+R("24", "DD_P", "USB_DP", S, note="ADuM3160 DD+ series termination")
+R("24", "DD_N", "USB_DM", S, note="ADuM3160 DD- series termination")
+S = "PROTECT"
+# analog rail monitor: either +-13 V rail low -> FAULT_N low (wired-OR with the LM339 windows)
+part("U", P["LM393"], "LM393 rail monitor", S, {
+    "8": "5V_ISO", "4": "GND",
+    "1": "FAULT_N", "3": "PMON", "2": "TH_LO",        # P13V low : PMON < TH_LO
+    "7": "FAULT_N", "5": "TH_LO", "6": "NMON"},       # N13V low : NMON > TH_LO
+    note="open-collector outputs wired-OR into FAULT_N; trips at P13V < 10.7 V or N13V > -9.6 V (design_calc.py)")
+decouple("5V_ISO", S)
+R("100k", "P13V", "PMON", S)
+R("15k", "PMON", "GND", S)
+C("100nF", "PMON", "GND", S)
+R("10k", "VT431", "NMON", S)
+R("100k", "NMON", "N13V", S)
+C("100nF", "NMON", "GND", S)
+# Schmitt buffer between the slow FAULT_N node (10k x 1uF, open-collector pull-downs) and the latch PRE#
+part("U", P["LVC1G17"], "74LVC1G17 Schmitt buffer", S, {"2": "FAULT_N", "4": "FLT_PRE_N", "5": "3V3_D", "3": "GND",
+                                                       "1": ""},
+     note="LVC1G74 inputs need <= 10 ns/V; FAULT_N ramps in ms")
+decouple("3V3_D", S)
+R("100k", "FLT_CLR", "GND", S, note="latch clock held low while the MCU is in reset (PC15 is high-Z)")
 
 # nets that get bare test pads on the PCB (no schematic symbol, not in the BOM)
 TEST_PADS = ["E_RE", "IV_RAW", "CE_MON", "VREF2V5", "VREFN2V5", "P13V", "N13V", "5V_ISO", "3V3_A", "FAULT_N", "GND",
@@ -449,7 +482,7 @@ def check() -> list[str]:
         if len(members) < 2 and net not in TEST_PADS:
             errs.append(f"net {net} has a single connection {members}")
     # both isolation domains must not touch
-    usb_side = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "CC1", "CC2", "ILIM", "USB_FLT_N",
+    usb_side = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "UD_P", "UD_N", "CC1", "CC2", "ILIM", "USB_FLT_N",
                 "ADUM_VDD1"}
     for c in COMPS:
         nets_c = set(n for n in c.pins.values() if n)
