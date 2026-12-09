@@ -19,123 +19,123 @@
   "format": "folder",
   "profile": {
     "boards": {
-      "e38d152c62f900fb": {
-        "uuid": "e38d152c62f900fb",
+      "1b34cb3b8429c0c0": {
+        "uuid": "1b34cb3b8429c0c0",
         "title": "Board1",
-        "zIndex": 1
+        "zIndex": 12
       }
     },
     "schematics": {
-      "1cdccaea7e6a3cab": {
-        "uuid": "1cdccaea7e6a3cab",
+      "9ba8cbecf400104b": {
+        "uuid": "9ba8cbecf400104b",
         "name": "Schematic1",
-        "board": "e38d152c62f900fb",
+        "board": "1b34cb3b8429c0c0",
         "source": "",
-        "version": "1796743436512",
-        "updateTime": 1796743436512
+        "version": "1796779593298",
+        "updateTime": 1796779593298
       }
     },
     "sheets": {
-      "e9c37cb7981ef0cb": {
-        "uuid": "e9c37cb7981ef0cb",
+      "689db66290f0b745": {
+        "uuid": "689db66290f0b745",
         "title": "01_USB_ISO",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 37,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 1,
         "source": "",
-        "version": "1796743430717",
-        "updateTime": 1796743430717
+        "version": "1796779593298",
+        "updateTime": 1796779593298
       },
-      "c035e60a0c0b820d": {
-        "uuid": "c035e60a0c0b820d",
+      "8c87937770432707": {
+        "uuid": "8c87937770432707",
         "title": "02_POWER",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 38,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 2,
         "source": "",
-        "version": "1796743431403",
-        "updateTime": 1796743431403
+        "version": "1796779587131",
+        "updateTime": 1796779587131
       },
-      "f0053e0787b5ee50": {
-        "uuid": "f0053e0787b5ee50",
+      "c4209f113d99de19": {
+        "uuid": "c4209f113d99de19",
         "title": "03_REF_DAC",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 39,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 3,
         "source": "",
-        "version": "1796743432079",
-        "updateTime": 1796743432079
+        "version": "1796779587824",
+        "updateTime": 1796779587824
       },
-      "5f9dea91533d0609": {
-        "uuid": "5f9dea91533d0609",
+      "3c5067d6878ab142": {
+        "uuid": "3c5067d6878ab142",
         "title": "04_CONTROL",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 40,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 4,
         "source": "",
-        "version": "1796743432751",
-        "updateTime": 1796743432751
+        "version": "1796779588502",
+        "updateTime": 1796779588502
       },
-      "500de42a9b179b6a": {
-        "uuid": "500de42a9b179b6a",
+      "6f8d126769758cda": {
+        "uuid": "6f8d126769758cda",
         "title": "05_ELECTROMETER",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 41,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 5,
         "source": "",
-        "version": "1796743433436",
-        "updateTime": 1796743433436
+        "version": "1796779589190",
+        "updateTime": 1796779589190
       },
-      "0cd3e1b3f871fb4b": {
-        "uuid": "0cd3e1b3f871fb4b",
+      "3e243390bcc42dcf": {
+        "uuid": "3e243390bcc42dcf",
         "title": "06_TIA",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 42,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 6,
         "source": "",
-        "version": "1796743433790",
-        "updateTime": 1796743433790
+        "version": "1796779589876",
+        "updateTime": 1796779589876
       },
-      "e66983e6e714af19": {
-        "uuid": "e66983e6e714af19",
+      "4cdaf6858c1dad85": {
+        "uuid": "4cdaf6858c1dad85",
         "title": "07_ADC",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 43,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 7,
         "source": "",
-        "version": "1796743434475",
-        "updateTime": 1796743434475
+        "version": "1796779590570",
+        "updateTime": 1796779590570
       },
-      "2a9ce48fe5b1f7f2": {
-        "uuid": "2a9ce48fe5b1f7f2",
+      "de7c2db3cfa05bd3": {
+        "uuid": "de7c2db3cfa05bd3",
         "title": "08_PROTECT",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 44,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 8,
         "source": "",
-        "version": "1796743435150",
-        "updateTime": 1796743435150
+        "version": "1796779591259",
+        "updateTime": 1796779591259
       },
-      "35b475c7e11950ed": {
-        "uuid": "35b475c7e11950ed",
+      "de963df92cb31869": {
+        "uuid": "de963df92cb31869",
         "title": "09_RELAY_CELL",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 45,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 9,
         "source": "",
-        "version": "1796743435838",
-        "updateTime": 1796743435838
+        "version": "1796779591946",
+        "updateTime": 1796779591946
       },
-      "486b2fe26793741e": {
-        "uuid": "486b2fe26793741e",
+      "517ff39595b0da27": {
+        "uuid": "517ff39595b0da27",
         "title": "10_MCU",
-        "schematic_uuid": "1cdccaea7e6a3cab",
-        "zIndex": 46,
+        "schematic_uuid": "9ba8cbecf400104b",
+        "zIndex": 10,
         "source": "",
-        "version": "1796743436512",
-        "updateTime": 1796743436512
+        "version": "1796779592621",
+        "updateTime": 1796779592621
       }
     },
     "pcbs": {
       "cfc9b19a9d560fde": {
         "uuid": "cfc9b19a9d560fde",
         "title": "PCB1",
-        "board": "e38d152c62f900fb",
+        "board": "1b34cb3b8429c0c0",
         "parent_uuid": "",
         "source": "",
-        "version": "1796746326037",
-        "updateTime": 1796746326037
+        "version": "1796780092296",
+        "updateTime": 1796780092296
       }
     },
     "panels": {

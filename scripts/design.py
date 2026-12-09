@@ -93,8 +93,9 @@ P = dict(
     B0505S="C5183119", TPS7A4901="C16430", TPS7A3001="C33835", TLV75733="C485517",
     TPS7A2033="C2862740", HFD4_5="C64399", LM339="C7948", LVC1G74="C70285",
     LVC1G08="C7666", TPS3828="C20032", TL431="C6971", AO3400A="C20917", BAV199="C40919",
-    USBLC6="C7519", USBC="C165948", TPS2553="C55266", KF6P="C441186", KF2P="C441182",
+    USBLC6="C7519", USBC="C165948", TPS2553="C55266", KF7P="C441187", KF2P="C441182",
     XTAL8M="C57131", TACT="C318884", HDR1X6="C37208", LED_R="C2286", LED_G="C2289", D1N4148W="C81598",
+    OPA2192="C110074",
 )
 
 # ============================================================== USB + isolation
@@ -282,13 +283,13 @@ part("U", P["ADS131M04"], "ADS131M04", S, {
     "1": "3V3_A", "2": "GND", "3": "ADC0P", "4": "ADC0N", "5": "ADC1N", "6": "ADC1P", "7": "ADC2P",
     "8": "ADC2N", "9": "ADC3N", "10": "ADC3P", "11": "NRST", "12": "ADC_CS", "13": "ADC_DRDY",
     "14": "SPI1_SCK", "15": "SPI1_MISO", "16": "SPI1_MOSI", "17": "ADC_CLK", "18": "ADC_CAP",
-    "19": "GND", "20": "3V3_D"}, note="CH0 E_RE, CH1 IV_RAW, CH2 CE_MON, CH3 IV_RAW (high PGA); SYNC/RESET tied to NRST")
+    "19": "GND", "20": "3V3_D"}, note="CH0 E_RE, CH1 IV_RAW, CH2 CE_MON, CH3 E_CE; SYNC/RESET tied to NRST")
 C("1uF", "3V3_A", "GND", S)
 C("100nF", "3V3_A", "GND", S)
 C("1uF", "3V3_D", "GND", S)
 C("100nF", "3V3_D", "GND", S)
 C("220nF", "ADC_CAP", "GND", S)
-for ch, sig in enumerate(["E_RE", "IV_RAW", "CE_MON", "IV_RAW"]):
+for ch, sig in enumerate(["E_RE", "IV_RAW", "CE_MON", "E_CE"]):
     R("1.5k", sig, f"ADC{ch}P", S, note="antialias + input current limit (<10 mA)")
     R("1.5k", "GND", f"ADC{ch}N", S)
     C("10nF", f"ADC{ch}P", f"ADC{ch}N", S, diel="C0G", volt="50V")
@@ -340,34 +341,33 @@ S = "RELAY_CELL"
 part("Q", P["AO3400A"], "AO3400A K1", S, {"1": "K1_G", "2": "GND", "3": "K1_DRV"})
 R("100", "CELL_ON", "K1_G", S)
 R("100k", "K1_G", "GND", S)
-part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"})
-# K1A: CE + RE ; K1B: WE + WE_S.  COM = internal, NO = terminal, NC = dummy cell
+part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"}, note="for the three coils K1-K3")
+# K1: CE + RE ; K2: WE + WE_S ; K3: CE_S.  COM = internal, NO = terminal, NC = dummy cell.
+# All three coils hang on the K1 driver, so CELL_ON connects / disconnects all five cell lines at once.
 part("K", P["HFD4_5"], "HFD4/5-SR cell CE/RE", S, {"1": "5V_ISO", "8": "K1_DRV",
                                                    "3": "CE_INT", "4": "CE_T", "2": "DUM_CE",
                                                    "6": "RE_INT", "5": "RE_T", "7": "DUM_RE"})
 part("K", P["HFD4_5"], "HFD4/5-SR cell WE/WE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
                                                      "3": "WE_SUM", "4": "WE_T", "2": "DUM_WE",
                                                      "6": "WES_INT", "5": "WES_T", "7": "DUM_WE"})
+part("K", P["HFD4_5"], "HFD4/5-SR cell CE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
+                                                  "6": "CES_INT", "5": "CES_T", "7": "DUM_CE",
+                                                  "3": "", "4": "", "2": ""},
+     note="pole B toward J2 pin 2; pole A spare.  Was the 2-electrode relay in the first rev0.2 layout: "
+          "2-electrode cells are now wired at the cell (BioLogic style), which keeps the relay coil budget")
 R("1k", "DUM_CE", "DUM_RE", S, pkg="0805", tol="0.1%", note="dummy cell (calibration)")
 R("10k", "DUM_RE", "DUM_WE", S, pkg="0805", tol="0.1%", note="dummy cell 10.00 kOhm")
 R("1k", "CELL_ON", "LED_CELL", S)
 part("LED", P["LED_R"], "CELL ON red", S, {"1": "LED_CELL", "2": "GND"})
-# K2: 2-electrode mode (RE->CE, WE_S->WE on the internal side)
-part("Q", P["AO3400A"], "AO3400A K2", S, {"1": "K2_G", "2": "GND", "3": "K2_DRV"})
-R("100", "K2_EN", "K2_G", S)
-R("100k", "K2_G", "GND", S)
-part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K2_DRV"})
-part("K", P["HFD4_5"], "HFD4/5-SR 2-electrode", S, {"1": "5V_ISO", "8": "K2_DRV",
-                                                    "3": "RE_INT", "4": "CE_INT", "2": "",
-                                                    "6": "WES_INT", "5": "WE_SUM", "7": ""})
-part("J", P["KF6P"], "CELL", S, {"1": "CE_T", "2": "RE_T", "3": "WES_T", "4": "WE_T", "5": "GUARD_T", "6": "GND"},
-     note="1 CE, 2 RE, 3 WE sense, 4 WE, 5 guard, 6 GND")
+part("J", P["KF7P"], "CELL", S, {"1": "CE_T", "2": "CES_T", "3": "RE_T", "4": "WES_T", "5": "WE_T",
+                                 "6": "GUARD_T", "7": "GND"},
+     note="1 CE, 2 CE sense, 3 RE, 4 WE sense, 5 WE, 6 guard, 7 GND (BioLogic P2 S3 S2 S1 P1)")
 part("J", P["KF2P"], "NTC", S, {"1": "NTC", "2": "GND"}, note="10k NTC (B3435) at the cell")
 
 # ============================================================== MCU
 S = "MCU"
 part("U", P["STM32G431"], "STM32G431CBT6", S, {
-    "1": "3V3_D", "2": "CE_EN", "3": "K2_EN", "4": "FLT_CLR", "5": "OSC_IN", "6": "OSC_OUT", "7": "NRST",
+    "1": "3V3_D", "2": "CE_EN", "3": "", "4": "FLT_CLR", "5": "OSC_IN", "6": "OSC_OUT", "7": "NRST",
     "8": "NTC", "9": "LED_STAT", "10": "WDI", "11": "FLT_OK", "12": "ADC_CS", "13": "SPI1_SCK",
     "14": "SPI1_MISO", "15": "SPI1_MOSI", "16": "ADC_DRDY", "17": "SEL_RZ", "18": "RNG0",
     "19": "GND", "20": "VDDA", "21": "VDDA", "22": "RNG1", "23": "GND", "24": "3V3_D",
@@ -375,7 +375,7 @@ part("U", P["STM32G431"], "STM32G431CBT6", S, {
     "31": "UART_TX", "32": "SEL_CC5", "33": "USB_DM", "34": "USB_DP", "35": "GND", "36": "3V3_D",
     "37": "SWDIO", "38": "SWCLK", "39": "SEL_P", "40": "SEL_G", "41": "SEL_CC3", "42": "SEL_LOC",
     "43": "SEL_CC4", "44": "SEL_CC2", "45": "BOOT0", "46": "CELL_EN", "47": "GND", "48": "3V3_D"},
-    note="PB4/PB6 (UCPD dead-battery CC) only carry non-safety compensation selects")
+    note="PB4/PB6 (UCPD dead-battery CC) only carry non-safety compensation selects; PC14 spare")
 for _ in range(4):
     C("100nF", "3V3_D", "GND", S)
 C("4.7uF", "3V3_D", "GND", S, pkg="0805")
@@ -398,8 +398,30 @@ C("100nF", "NTC", "GND", S)
 # debug header: SWD + UART (2.54 mm, not assembled: footprint only, excluded from the BOM)
 part("J", P["HDR1X6"], "DEBUG SWD/UART", S, {"1": "3V3_D", "2": "SWDIO", "3": "SWCLK", "4": "NRST", "5": "GND",
                                              "6": "UART_TX"}, note="DNP; pogo / hand-solder header", dnp=True)
+
+# ============================================================== CE sense (5th cell line)
+# The counter electrode gets its own sense line, like BioLogic's S3: E_CE measures the CE
+# potential against RE without the IR drop of the CE lead, relay and connector.
+# Defined last so the reference designators of the first rev0.2 layout stay unchanged.
+S = "ELECTROMETER"
+part("U", P["OPA2192"], "OPA2192 (A CE_S buffer, B E_CE diff)", S, {
+    "3": "CES_P", "2": "CES_BUF", "1": "CES_BUF",
+    "5": "DB_P", "6": "DB_N", "7": "E_CE",
+    "8": "P13V", "4": "N13V"}, note="CE is a current-carrying electrode: pA bias is irrelevant here")
+decouple("P13V", S)
+decouple("N13V", S)
+R("1k", "CES_INT", "CES_P", S, note="input protection")
+part("D", P["BAV199"], "BAV199", S, {"3": "CES_P", "1": "N13V", "2": "P13V"})
+R("10M", "CES_INT", "CE_INT", S, note="CE_S not wired: reads the CE force line instead of floating")
+# difference amplifier (OPA2192 section B): E_CE = (10k/60.4k)(RE - CES), same form and scale as E_RE
+R("60.4k", "RE_BUF", "DB_P", S, pkg="0805", tol="0.1%")
+R("10k", "DB_P", "GND", S, pkg="0805", tol="0.1%")
+R("60.4k", "CES_BUF", "DB_N", S, pkg="0805", tol="0.1%")
+R("10k", "E_CE", "DB_N", S, pkg="0805", tol="0.1%")
+
 # nets that get bare test pads on the PCB (no schematic symbol, not in the BOM)
-TEST_PADS = ["E_RE", "IV_RAW", "CE_MON", "VREF2V5", "VREFN2V5", "P13V", "N13V", "5V_ISO", "3V3_A", "FAULT_N", "GND"]
+TEST_PADS = ["E_RE", "IV_RAW", "CE_MON", "VREF2V5", "VREFN2V5", "P13V", "N13V", "5V_ISO", "3V3_A", "FAULT_N", "GND",
+             "E_CE"]
 
 
 # ------------------------------------------------------------------ checks

@@ -51,11 +51,11 @@ SHEET_TITLE = {
     "POWER": "+-13 V analog LDOs, 3V3 digital / analog LDOs",
     "REF_DAC": "2.5 V reference and 16-bit dual DAC",
     "CONTROL": "control amplifier, switched compensation, feedback select, CE switch",
-    "ELECTROMETER": "RE / WE-sense electrometer, difference amp, inverters",
+    "ELECTROMETER": "RE / WE-sense / CE-sense electrometers, difference amps, inverters",
     "TIA": "transimpedance amplifier, 4 ranges with Kelvin sense",
     "ADC": "4-channel 24-bit ADC with anti-alias filters",
     "PROTECT": "independent window comparators, fault latch, interlock gates",
-    "RELAY_CELL": "cell relays, 2-electrode relay, dummy cell, cell connector",
+    "RELAY_CELL": "cell relays, dummy cell, cell connector",
     "MCU": "STM32G431, watchdog, crystal, debug",
 }
 SUPPLY = design.POWER_NETS - design.GROUND_NETS

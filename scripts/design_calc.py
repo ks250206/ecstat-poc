@@ -108,6 +108,15 @@ out("## 3. Measurement scaling (ADS131M04, internal 1.2 V reference, FSR = +-1.2
 fsr = 1.2
 out(f"- E: full scale = 1.2 V / k = **+-{fsr / k:.3f} V**; at 6 V the ADC sees {6 * k:.3f} V ({6 * k / fsr * 100:.0f} % FS)")
 req(6 * k < 0.96 * fsr, "6 V cell voltage uses < 96 % of the ADC range")
+k_ce = find_r("E_CE", "DB_N") / find_r("RE_BUF", "DB_P")
+k_ce_n = find_r("DB_P", "GND") / find_r("CES_BUF", "DB_N")
+out(f"- E_CE = k_CE (V_RE - V_CE_S), k_CE = {k_ce:.5f}: full scale **+-{fsr / k_ce:.3f} V** (same scale as E_RE)")
+req(abs(k_ce - k) < 1e-9 and abs(k_ce_n - k_ce) < 1e-9, "E_CE difference amplifier is balanced and matches the E_RE scale")
+r_fb = find_r("CES_INT", "CE_INT")
+i_fb = 20e-3 * 0.5 / r_fb
+out(f"- CE_S fallback {r_fb / 1e6:.0f} MOhm to CE_INT: with CE_S wired, the CE lead drop (20 mA x 0.5 Ohm) drives "
+    f"{i_fb * 1e9:.1f} nA through it -> {i_fb * 0.5 * 1e9:.1f} nV error on a 0.5 Ohm sense lead")
+req(i_fb < 10e-9, "CE_S fallback resistor loads the sense line by < 10 nA")
 for (rf_s, _, _), name, ifs in zip(design.RANGE_DEF, ["20 mA", "2 mA", "200 uA", "20 uA"], [20e-3, 2e-3, 200e-6, 20e-6]):
     v = ifs * val(rf_s)
     out(f"- I {name}: full-scale IV_RAW = {v:.4f} V ({v / fsr * 100:.1f} % of FSR); 115 % over-range = {1.15 * v:.4f} V")
@@ -179,10 +188,11 @@ out(f"- Power-on fault: 10 kOhm x 1 uF; FAULT_N stays below VIL = 0.8 V for {t_v
 out()
 out("## 5. Power budget (worst case, all relays on, 20 mA cell current)")
 loads_5v = {"STM32G431 @170 MHz": 35e-3, "ADS131M04 (HR)": 3.2e-3, "DAC8563": 1.0e-3, "ADuM3160 side 2": 6e-3,
-            "LEDs (3 x ~1.5 mA)": 4.5e-3, "relays K1a+K1b+K2 (3 x 28 mA)": 84e-3, "LM339 + TL431 + logic": 5e-3,
+            "LEDs (3 x ~1.5 mA)": 4.5e-3, "cell relays K1+K2+K3 (3 x 28 mA)": 84e-3, "LM339 + TL431 + logic": 5e-3,
             "LDO quiescent": 0.5e-3}
 i5 = sum(loads_5v.values())
-loads_15 = {"OPA192 x2": 2 * 1.2e-3, "OPA4192": 4 * 1.2e-3, "OPA2140": 2 * 2.0e-3, "TMUX x5": 0.2e-3,
+loads_15 = {"OPA192 x2": 2 * 1.2e-3, "OPA4192": 4 * 1.2e-3, "OPA2192": 2 * 1.2e-3, "OPA2140": 2 * 2.0e-3,
+            "TMUX x5": 0.2e-3,
             "REF5025 + ref inverter": 1.2e-3 + 0.25e-3, "dividers": 0.3e-3, "LDO quiescent": 0.1e-3}
 iq15 = sum(loads_15.values())
 i_cell = 20e-3
@@ -203,7 +213,8 @@ req(i_usb < 0.5, "within the 500 mA of a USB 2.0 port")
 # ---------------------------------------------------------------- relays & compliance
 out()
 out("## 6. Relay drive and compliance")
-out(f"- HFD4/5: 178 Ohm -> {5 / 178 * 1e3:.1f} mA, must-operate 3.75 V; AO3400A Rds(on) < 50 mOhm at Vgs = 3.3 V -> drop < 3 mV")
+out(f"- HFD4/5: 178 Ohm -> {5 / 178 * 1e3:.1f} mA, must-operate 3.75 V; one AO3400A drives K1-K3 "
+    f"({3 * 5 / 178 * 1e3:.0f} mA), Rds(on) < 50 mOhm at Vgs = 3.3 V -> drop < {3 * 5 / 178 * 0.05 * 1e3:.0f} mV")
 v_drop = 20e-3 * (val("22") + 2.1 + 0.1)
 out(f"- CE path drop at 20 mA: 22 + 2.1 + 0.1 Ohm -> {v_drop * 1e3:.0f} mV")
 out(f"- OPA192 output swing at 20 mA ~ 1.0 V from the rail (datasheet Fig. 20) -> CE compliance about +-{vp - 1.0 - v_drop:.1f} V at 20 mA")

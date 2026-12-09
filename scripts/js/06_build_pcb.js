@@ -19,12 +19,20 @@ await eda.dmt_EditorControl.activateDocument(tab);
 
 // ---------------------------------------------------------------- 1. clean slate
 let stage = 'start';
+// Repeat until nothing is left: right after importChanges() the editor can still be swapping
+// primitives, and one pass once left ~100 old tracks behind.  Those tracks then gave their
+// nets to unconnected pads they touched once the parts were moved (U16.5 -> DB_N).
 async function wipe(cls, keep) {
   stage = 'wipe ' + cls;
-  const all = (await eda[cls].getAll()) || [];
-  const ids = all.filter((p) => !keep || !keep(p)).map((p) => p.getState_PrimitiveId());
-  for (const id of ids) await eda[cls].delete(id);
-  return ids.length;
+  let total = 0;
+  for (let pass = 0; pass < 5; pass++) {
+    const all = (await eda[cls].getAll()) || [];
+    const ids = all.filter((p) => !keep || !keep(p)).map((p) => p.getState_PrimitiveId());
+    if (!ids.length) return total;
+    for (const id of ids) await eda[cls].delete(id);
+    total += ids.length;
+  }
+  throw new Error(cls + ': primitives still there after 5 passes');
 }
 try {
 out.removed = {

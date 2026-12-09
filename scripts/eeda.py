@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Drive the EasyEDA Pro CLI for the ecstat-ep project (regeneration pipeline).
 
+    python3 scripts/eeda.py open       # hidden editor + open the project; prints the session id
     export EASYEDA_SESSION=<session id with the ecstat-ep project open>
     python3 scripts/eeda.py sch        # generate + build schematic, ERC, export, netlist compare
     python3 scripts/eeda.py sch-check  # ERC / export / compare only (no rebuild)
@@ -13,7 +14,8 @@
 
 Environment:
   EASYEDA_CLI      CLI executable (default: macOS app bundle path)
-  EASYEDA_SESSION  session id (from `EasyEDA-Pro open --path <project> --headless true`)
+  EASYEDA_SESSION  session id (from `eeda.py open`; do not use `EasyEDA-Pro open --path`,
+                   see js/00_open_project.js)
   EASYEDA_PROJECT  project folder (default ~/Documents/EasyEDA-Pro/projects/ecstat-ep)
 
 No ordering API is ever called by these scripts (no PCB_ManufactureData.place*Order,
@@ -21,6 +23,7 @@ no SCH_ManufactureData.place*Order).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -61,6 +64,22 @@ def invoke(code_file: Path, args: dict | None = None, timeout_ms: int = 1_800_00
     if not env.get("ok"):
         raise SystemExit(f"{code_file.name}: {env.get('error')}")
     return env["value"]
+
+
+def open_session() -> int:
+    """Start a hidden bare editor and open the project in it by uuid (see js/00_open_project.js)."""
+    res = subprocess.run([CLI, "open", "--headless", "true"], capture_output=True, text=True)
+    try:
+        session = json.loads(res.stdout)["value"]["sessionId"]
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit(f"open: {res.stdout[:300]} {res.stderr[:300]}")
+    os.environ["EASYEDA_SESSION"] = session
+    uuid = hashlib.sha256(str(PROJECT).rstrip("/").encode()).hexdigest()   # local project uuid = sha256(path)
+    v = invoke(SCRIPTS / "js" / "00_open_project.js", {"uuid": uuid}, timeout_ms=180_000)
+    print("project:", v["name"], v["uuid"], v["schematics"])
+    print(f"export EASYEDA_SESSION={session}")
+    print(f"close later with: {CLI} session close {session} --destroy")
+    return 0
 
 
 def run_py(script: str, *argv: str) -> int:
@@ -127,6 +146,16 @@ def pcb(route: bool = True) -> int:
     import design  # noqa: PLC0415
 
     v = invoke(SCRIPTS / "js" / "05_probe_pcb.js", {"expected": len(design.COMPS)}, timeout_ms=600_000)
+    bad = pad_net_diff(v, design)
+    if bad:
+        # e.g. pads that picked up the net of a stale track: a forced import restores the schematic nets
+        print("PCB pad nets differ from design.py, re-importing:", bad[:10])
+        v = invoke(SCRIPTS / "js" / "05_probe_pcb.js", {"expected": len(design.COMPS), "forceImport": True},
+                   timeout_ms=600_000)
+        bad = pad_net_diff(v, design)
+        if bad:
+            print("PCB pad nets still differ from design.py:", bad[:20])
+            return 1
     BUILD.mkdir(exist_ok=True)
     (BUILD / "pcb_geom.json").write_text(json.dumps(v))
     print("probe:", v["pcb"], "imported" if v.get("imported") else "", len(v["comps"]), "components")
@@ -139,6 +168,13 @@ def pcb(route: bool = True) -> int:
         return 1
     rc = pcb_finish(plan)
     return repair_loop(plan) if (rc and route) else rc
+
+
+def pad_net_diff(probe: dict, design) -> list:
+    """(designator, pad, design.py net, PCB net) for every pad whose net differs."""
+    pcb = {(c["des"], str(p["n"])): p.get("net") or "" for c in probe["comps"] for p in c["pads"]}
+    dsn = {(c.ref, str(n)): net or "" for c in design.COMPS for n, net in c.pins.items()}
+    return [(*k, dsn.get(k), pcb.get(k)) for k in sorted(set(pcb) | set(dsn)) if dsn.get(k, "") != pcb.get(k, "")]
 
 
 def repair_loop(plan: dict, rounds: int = 4) -> int:
@@ -222,6 +258,8 @@ def sync() -> int:
 
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "open":
+        return open_session()
     if cmd == "sch":
         return sch(True)
     if cmd == "sch-check":

@@ -3,7 +3,8 @@
 Every pin assignment and every behaviour this design depends on, checked against the
 manufacturer document.
 
-- **Checked on:** 2026-12-08.
+- **Checked on:** 2026-12-08. The OPA2192 and KF2EDGR-3.81-7P rows (CE sense line) were
+  added on 2026-12-09.
 - **Method:** the PDFs were read locally with `pdftotext -layout`. Where a PDF had no text
   layer, a page render was inspected instead.
 - **Datasheets are not committed** (licence). Re-fetch each from the doc ID given.
@@ -29,6 +30,8 @@ manufacturer document.
 | OPA192IDR (C2861286) | 2 −IN, 3 +IN, 4 V−, 6 OUT, 7 V+, 1/5/8 NC. IB ±5 pA typ / ±20 pA max. VOS ±25 µV. ISC ±65 mA. GBW 10 MHz. 20 V/µs (SBOS620, §6.5) | ✓ | ✓ |
 | OPA2140AIDR (C335586) | Dual pinout. IB ±0.5 pA typ / ±10 pA max at 25 °C, ±3 nA max at 125 °C. VOS ±120 µV. ISC +36 / −30 mA (SBOS498, §6.5) | ✓ | ✓ (sub-parts .1/.2) |
 | OPA4192IDR (C2057908) | Quad pinout 1 OUTA … 4 V+, 11 V−, 14 OUTD | ✓ | ✓ |
+| OPA2192IDR (C110074) | SOIC-8: 1 OUT A, 2 −IN A, 3 +IN A, 4 V−, 5 +IN B, 6 −IN B, 7 OUT B, 8 V+. IB ±5 pA typ / ±20 pA max at 25 °C. VOS ±25 µV max. IQ 1.2 mA max per amplifier. ISC ±65 mA (SBOS620E, Pin Functions and §7.5) | ✓ | ✓ (VINA+/VINA−/VOUTA … VDD/VSS) |
+| KF2EDGR-3.81-7P (C441187) | 7 positions, 3.81 mm pitch, pluggable, through-hole. Same series as the 6-position part it replaces. Footprint: pads 1–7 in one row at 150 mil (3.81 mm), all round (Ø2.4 mm, 1.6 mm hole), so pin 1 has no square pad; the silkscreen is the only pin-1 mark | no PDF read: pitch and pin order taken from the EasyEDA footprint (PCB probe) | numeric pins only |
 | ADS131M04IPWR (C2862562) | TSSOP-20 pin table. CAP needs 220 nF to DGND. AVDD and DVDD each need 1 µF. CLKIN 0.3–8.4 MHz in HR mode. Startup 0.5 ms. VREF 1.2 V ±0.1 %, 7.5 / 20 ppm/°C (SBAS788, Table 5-1, §6.3, §6.5) | ✓ | ✓ |
 | DAC8563SDGSR (C1554729) | At power-up the internal reference is **disabled** and gain = 1. A DACx63 powers up at **mid-scale**. CLR is falling-edge and sets mid-scale. LDAC is tied low for synchronous mode. Output range 0–AVDD (SLAS719E, Pin Functions, §8.4 Gain registers, Table 17) | ✓ | ✓ |
 | REF5025AIDGKR (C2156492) | 2 VIN, 4 GND, 5 TRIM/NR, 6 VOUT, 3 TEMP. A grade: ±0.1 %, 8 ppm/°C, VIN ≤ 18 V. CL 1–100 µF. TEMP 2.64 mV/°C (SBOS410O, Tables 4-2, 6.3, 6.5) | ✓ | ✓ |

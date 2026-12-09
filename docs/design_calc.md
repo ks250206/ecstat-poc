@@ -27,6 +27,10 @@ Galvanostatic mode (I_FB = +I Rf replaces E_RE):
 ## 3. Measurement scaling (ADS131M04, internal 1.2 V reference, FSR = +-1.2 V / PGA)
 - E: full scale = 1.2 V / k = **+-7.248 V**; at 6 V the ADC sees 0.993 V (83 % FS)
   - OK: 6 V cell voltage uses < 96 % of the ADC range
+- E_CE = k_CE (V_RE - V_CE_S), k_CE = 0.16556: full scale **+-7.248 V** (same scale as E_RE)
+  - OK: E_CE difference amplifier is balanced and matches the E_RE scale
+- CE_S fallback 10 MOhm to CE_INT: with CE_S wired, the CE lead drop (20 mA x 0.5 Ohm) drives 1.0 nA through it -> 0.5 nV error on a 0.5 Ohm sense lead
+  - OK: CE_S fallback resistor loads the sense line by < 10 nA
 - I 20 mA: full-scale IV_RAW = 0.9980 V (83.2 % of FSR); 115 % over-range = 1.1477 V
   - OK: 20 mA: 110 % of range still inside the ADC FSR
 - I 2 mA: full-scale IV_RAW = 0.9980 V (83.2 % of FSR); 115 % over-range = 1.1477 V
@@ -65,19 +69,19 @@ Galvanostatic mode (I_FB = +I Rf replaces E_RE):
 - 5V_ISO: DAC8563: 1.0 mA
 - 5V_ISO: ADuM3160 side 2: 6.0 mA
 - 5V_ISO: LEDs (3 x ~1.5 mA): 4.5 mA
-- 5V_ISO: relays K1a+K1b+K2 (3 x 28 mA): 84.0 mA
+- 5V_ISO: cell relays K1+K2+K3 (3 x 28 mA): 84.0 mA
 - 5V_ISO: LM339 + TL431 + logic: 5.0 mA
 - 5V_ISO: LDO quiescent: 0.5 mA
 - **5V_ISO total 139 mA = 0.70 W** (B0505S-1WR3: 1 W, 200 mA)
-- +-15 V quiescent 13.2 mA per rail + 20 mA cell current on one rail = 0.70 W (A0515S-2WR3: 2 W)
+- +-15 V quiescent 15.7 mA per rail + 20 mA cell current on one rail = 0.77 W (A0515S-2WR3: 2 W)
   - OK: B0505S below 80 % load
   - OK: A0515S minimum load (+-7 mA) met by quiescent current alone
-- USB input (module efficiency 80 / 82 %, ADuM side 1 8 mA): **352 mA**
+- USB input (module efficiency 80 / 82 %, ADuM side 1 8 mA): **370 mA**
   - OK: below the TPS2553 minimum current limit with RILIM = 49.9 kOhm (475 mA)
   - OK: within the 500 mA of a USB 2.0 port
 
 ## 6. Relay drive and compliance
-- HFD4/5: 178 Ohm -> 28.1 mA, must-operate 3.75 V; AO3400A Rds(on) < 50 mOhm at Vgs = 3.3 V -> drop < 3 mV
+- HFD4/5: 178 Ohm -> 28.1 mA, must-operate 3.75 V; one AO3400A drives K1-K3 (84 mA), Rds(on) < 50 mOhm at Vgs = 3.3 V -> drop < 4 mV
 - CE path drop at 20 mA: 22 + 2.1 + 0.1 Ohm -> 484 mV
 - OPA192 output swing at 20 mA ~ 1.0 V from the rail (datasheet Fig. 20) -> CE compliance about +-11.6 V at 20 mA
 - Rf power at full scale: 20 mA x 1 V = 20 mW in the 49.9 Ohm 0805 (rated >= 100 mW)
