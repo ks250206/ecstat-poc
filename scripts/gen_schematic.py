@@ -45,7 +45,7 @@ TITLE_W, TITLE_H = 720, 200          # title block, bottom right
 MARGIN, GAP = 40, 30
 CHAR_W = 5.0                         # net label character width estimate
 SHEET_ORDER = ["USB_ISO", "POWER", "REF_DAC", "CONTROL", "ELECTROMETER", "TIA", "ADC", "PROTECT",
-               "RELAY_CELL", "MCU"]
+               "FAULT", "RELAY_CELL", "MCU"]
 SHEET_TITLE = {
     "USB_ISO": "USB-C, ESD, current limit, USB isolator, isolated DC-DC",
     "POWER": "+-13 V analog LDOs, 3V3 digital / analog LDOs",
@@ -54,7 +54,8 @@ SHEET_TITLE = {
     "ELECTROMETER": "RE / WE-sense / CE-sense electrometers, difference amps, inverters",
     "TIA": "transimpedance amplifier, 4 ranges with Kelvin sense",
     "ADC": "4-channel 24-bit ADC with anti-alias filters",
-    "PROTECT": "independent window comparators, fault latch, interlock gates",
+    "PROTECT": "independent window comparators (I, E, WE-CE), TL431, analog rail monitor",
+    "FAULT": "fault latch, E-stop, interlock gates",
     "RELAY_CELL": "cell relays, dummy cell, cell connector",
     "MCU": "STM32G431, watchdog, crystal, debug",
 }

@@ -19,123 +19,132 @@
   "format": "folder",
   "profile": {
     "boards": {
-      "e34be83f108d4a26": {
-        "uuid": "e34be83f108d4a26",
-        "title": "Board1",
-        "zIndex": 15
+      "5c28f18b0d2d861f": {
+        "uuid": "5c28f18b0d2d861f",
+        "title": "Board2",
+        "zIndex": 16
       }
     },
     "schematics": {
-      "aa622525bc643597": {
-        "uuid": "aa622525bc643597",
-        "name": "Schematic1",
-        "board": "e34be83f108d4a26",
+      "a1a7fb4dc1147376": {
+        "uuid": "a1a7fb4dc1147376",
+        "name": "Schematic2",
+        "board": "5c28f18b0d2d861f",
         "source": "",
-        "version": "1796784896612",
-        "updateTime": 1796784896612
+        "version": "1796789821642",
+        "updateTime": 1796789821642
       }
     },
     "sheets": {
-      "ac6049a1ee2d181f": {
-        "uuid": "ac6049a1ee2d181f",
+      "4e88ffee5f956230": {
+        "uuid": "4e88ffee5f956230",
         "title": "01_USB_ISO",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 1,
         "source": "",
-        "version": "1796784896612",
-        "updateTime": 1796784896612
+        "version": "1796789821642",
+        "updateTime": 1796789821642
       },
-      "ab06cceea14e9498": {
-        "uuid": "ab06cceea14e9498",
+      "6e1d207cf8f973f4": {
+        "uuid": "6e1d207cf8f973f4",
         "title": "02_POWER",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 2,
         "source": "",
-        "version": "1796784890362",
-        "updateTime": 1796784890362
+        "version": "1796789814762",
+        "updateTime": 1796789814762
       },
-      "1bd028d17ee27179": {
-        "uuid": "1bd028d17ee27179",
+      "60c007e4234c36c7": {
+        "uuid": "60c007e4234c36c7",
         "title": "03_REF_DAC",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 3,
         "source": "",
-        "version": "1796784891049",
-        "updateTime": 1796784891049
+        "version": "1796789815460",
+        "updateTime": 1796789815460
       },
-      "9de8c15234b04fba": {
-        "uuid": "9de8c15234b04fba",
+      "5f2a64f1aecaea16": {
+        "uuid": "5f2a64f1aecaea16",
         "title": "04_CONTROL",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 4,
         "source": "",
-        "version": "1796784891744",
-        "updateTime": 1796784891744
+        "version": "1796789816135",
+        "updateTime": 1796789816135
       },
-      "8eb19a7e06e5e812": {
-        "uuid": "8eb19a7e06e5e812",
+      "11b9342632a95d06": {
+        "uuid": "11b9342632a95d06",
         "title": "05_ELECTROMETER",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 5,
         "source": "",
-        "version": "1796784892457",
-        "updateTime": 1796784892457
+        "version": "1796789816838",
+        "updateTime": 1796789816838
       },
-      "4dfb3cbde8f55cd8": {
-        "uuid": "4dfb3cbde8f55cd8",
+      "67a1f50986393af1": {
+        "uuid": "67a1f50986393af1",
         "title": "06_TIA",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 6,
         "source": "",
-        "version": "1796784893149",
-        "updateTime": 1796784893149
+        "version": "1796789817541",
+        "updateTime": 1796789817541
       },
-      "09fd6534aa4ac1ef": {
-        "uuid": "09fd6534aa4ac1ef",
+      "b29e7f6d823c810f": {
+        "uuid": "b29e7f6d823c810f",
         "title": "07_ADC",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 7,
         "source": "",
-        "version": "1796784893844",
-        "updateTime": 1796784893844
+        "version": "1796789818236",
+        "updateTime": 1796789818236
       },
-      "45d4214009702690": {
-        "uuid": "45d4214009702690",
+      "d7993c8775652abd": {
+        "uuid": "d7993c8775652abd",
         "title": "08_PROTECT",
-        "schematic_uuid": "aa622525bc643597",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 8,
         "source": "",
-        "version": "1796784894530",
-        "updateTime": 1796784894530
+        "version": "1796789818912",
+        "updateTime": 1796789818912
       },
-      "164504a41488bb68": {
-        "uuid": "164504a41488bb68",
-        "title": "09_RELAY_CELL",
-        "schematic_uuid": "aa622525bc643597",
+      "ab0d245d9fcfa99e": {
+        "uuid": "ab0d245d9fcfa99e",
+        "title": "09_FAULT",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 9,
         "source": "",
-        "version": "1796784895226",
-        "updateTime": 1796784895226
+        "version": "1796789819588",
+        "updateTime": 1796789819588
       },
-      "bf482a1c1ed59024": {
-        "uuid": "bf482a1c1ed59024",
-        "title": "10_MCU",
-        "schematic_uuid": "aa622525bc643597",
+      "eb1279edc5d6847b": {
+        "uuid": "eb1279edc5d6847b",
+        "title": "10_RELAY_CELL",
+        "schematic_uuid": "a1a7fb4dc1147376",
         "zIndex": 10,
         "source": "",
-        "version": "1796784895920",
-        "updateTime": 1796784895920
+        "version": "1796789820280",
+        "updateTime": 1796789820280
+      },
+      "5306e1da6a7b5d75": {
+        "uuid": "5306e1da6a7b5d75",
+        "title": "11_MCU",
+        "schematic_uuid": "a1a7fb4dc1147376",
+        "zIndex": 11,
+        "source": "",
+        "version": "1796789820970",
+        "updateTime": 1796789820970
       }
     },
     "pcbs": {
       "cfc9b19a9d560fde": {
         "uuid": "cfc9b19a9d560fde",
         "title": "PCB1",
-        "board": "e34be83f108d4a26",
+        "board": "5c28f18b0d2d861f",
         "parent_uuid": "",
         "source": "",
-        "version": "1796784987896",
-        "updateTime": 1796784987896
+        "version": "1796789925436",
+        "updateTime": 1796789925436
       }
     },
     "panels": {

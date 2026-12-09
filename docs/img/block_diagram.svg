@@ -82,6 +82,7 @@
 <rect x="360" y="330" width="140" height="80" rx="6" fill="#fff8e1" stroke="#555" stroke-width="1.2"/>
 <text x="370" y="354" font-size="14" font-weight="700" fill="#222" text-anchor="start">±15 V 絶縁電源</text>
 <text x="370" y="374" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">A0515S (PS1)</text>
+<text x="370" y="392" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">USB 認識後に ON (U30)</text>
 <rect x="360" y="450" width="140" height="80" rx="6" fill="#fff8e1" stroke="#555" stroke-width="1.2"/>
 <text x="370" y="474" font-size="14" font-weight="700" fill="#222" text-anchor="start">5 V 絶縁電源</text>
 <text x="370" y="494" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">B0505S (PS2)</text>
@@ -100,7 +101,7 @@
 <rect x="540" y="275" width="180" height="110" rx="6" fill="#fdecea" stroke="#555" stroke-width="1.2"/>
 <text x="550" y="299" font-size="14" font-weight="700" fill="#222" text-anchor="start">保護回路（独立）</text>
 <text x="550" y="319" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">マイコンと無関係に動作</text>
-<text x="550" y="337" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">過電流・過電圧の検出 U20</text>
+<text x="550" y="337" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">過電流・過電圧の検出 U20/U34</text>
 <text x="550" y="355" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">ラッチ U22・非常停止 SW1</text>
 <text x="550" y="373" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">見張りタイマ U26</text>
 <rect x="990" y="275" width="160" height="90" rx="6" fill="#e8f0fb" stroke="#555" stroke-width="1.2"/>
@@ -115,7 +116,7 @@
 <text x="550" y="563" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">→ 全回路へ</text>
 <rect x="760" y="465" width="180" height="90" rx="6" fill="#fff" stroke="#555" stroke-width="1.2"/>
 <text x="770" y="489" font-size="14" font-weight="700" fill="#222" text-anchor="start">24 bit ADC U19</text>
-<text x="770" y="509" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">ADS131M04</text>
+<text x="770" y="509" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">ADS131M04 + 保護バッファ U32</text>
 <text x="770" y="527" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">E・Ece・I・CE を同時測定</text>
 <rect x="990" y="465" width="160" height="90" rx="6" fill="#e8f0fb" stroke="#555" stroke-width="1.2"/>
 <text x="1000" y="489" font-size="14" font-weight="700" fill="#222" text-anchor="start">電流計 (TIA) U16</text>

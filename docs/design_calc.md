@@ -39,38 +39,62 @@ Galvanostatic mode (I_FB = +I Rf replaces E_RE):
   - OK: 200 uA: 110 % of range still inside the ADC FSR
 - I 20 uA: full-scale IV_RAW = 0.9980 V (83.2 % of FSR); 115 % over-range = 1.1477 V
   - OK: 20 uA: 110 % of range still inside the ADC FSR
-- CE_MON = CE x 0.08333: ADC full scale = +-14.40 V; rails +-13 V -> 1.083 V
+- CE_MON = CA_OUT x 0.08333: ADC full scale = +-14.40 V; rails +-13 V -> 1.083 V.  CE_MON is the control amplifier output (compliance / saturation monitor), before the 22 Ohm, the CE switch and the relay; the CE potential itself is E_CE
   - OK: CE monitor never exceeds the ADC FSR
-- ADC input current with a driver railed at +13 V through 1500 Ohm into the AVDD clamp: 6.3 mA
-  - OK: ADS131M04 input current < 10 mA (absolute maximum)
-- **OPEN (review A4)**: the ADS131M04 inputs have no diode to AGND (the AVDD diode clamps negative inputs at its reverse breakdown, SBAS890D 8.3.1) and must stay above AGND - 1.6 V (6.1).  A driver railed at -13 V, or E_CE beyond -9.7 V of RE-CE_S difference, exceeds that; at +13 V up to 6.3 mA flows into 3V3_A, which the LDO cannot sink.  External clamping is still to be designed.
-- Gain error from 2 x 1500 Ohm into Zin = 300 kOhm: 1.00 % (calibrated; ratio drift < 10 ppm/K)
-- Antialias corner: 1/(2 pi (2 x 1500) 10 nF) = 5.31 kHz
 
-## 4. Hardware protection thresholds (LM339 windows, TL431 2.495 V)
+### ADC drivers and input protection (TLV9004 followers on 3V3_A / VNEG_A)
+- The ADS131M04 inputs must stay inside AGND - 1.6 V ... AVDD + 0.3 V (SBAS890D 6.1) and have no diode to AGND (8.3.1).  Each input is driven by a TLV9004 follower supplied from 3V3_A (= AVDD) and VNEG_A, so it cannot leave that window whatever its source does.
+- VNEG_A = -1.24 V x (1 + 1.69k / 10k) = **-1.450 V** (worst case -1.483 ... -1.416 V)
+  - OK: buffer outputs stay >= 50 mV above AGND - 1.6 V (ADS131M04 absolute maximum)
+  - OK: the -1.2 V full scale keeps >= 150 mV from the buffers' negative rail (output swing)
+- Positive side: the buffer output cannot exceed its supply 3V3_A, which is the ADC's AVDD (abs max AVDD + 0.3 V)
+- Buffer input clamp current through 20k: IV_RAW at +13.0 V -> 0.46 mA into 3V3_A; E_RE / E_CE are bounded by the electrometer clamps to +-4.30 V.  All channels at the positive limit: 0.51 mA into 3V3_A; at the negative limit 0.78 mA out of VNEG_A
+  - OK: positive clamp current < half the 3V3_A load (the LDO keeps sourcing, 3V3_A cannot rise)
+  - OK: TLV9004 input current < 10 mA (absolute maximum)
+- Shunt bias 10k from N13V: 1.15 mA = buffers (<= 0.30 mA) + divider 0.12 mA + TLV431 >= 0.72 mA; the clamp current adds up to 0.78 mA
+  - OK: TLV431 cathode current inside 80 uA ... 15 mA
+- VNEG_A decoupling 4.7 uF + 0.1 uF: the TLV431A oscillates with about 0.005 ... 0.8 uF (SLVS139, Fig. 5-18)
+- Gain error from 2 x 1500 Ohm into Zin = 300 kOhm: 1.00 % (calibrated; ratio drift < 10 ppm/K)
+- Antialias corner, all four channels: 1/(2 pi (2 x 1500) 10 nF) = 5.31 kHz (the buffer removes the 8 kOhm CE_MON divider from the filter)
+- Buffer error: TLV9004 offset <= 1.6 mV at 25 degC, 2 mV over temperature (SBOS833R; removed by the offset calibration), drift 0.6 uV/K typ = 3.6 uV/K of cell voltage; noise 27 nV/rtHz + 20k (18 nV/rtHz) against the ADC's ~100 nV/rtHz
+
+## 4. Hardware protection thresholds (LM2901B windows, TL431 2.495 V)
 - Level shift: X = 0.09928 S + 1.5012 V (100k / 16.5k / 33.2k to the TL431)
   - S = -13 V -> X = 0.211 V
   - S = +13 V -> X = 2.792 V
-  - OK: X stays in 0 ... VCC-2 V (LM339 VICR at 5 V) for any S within the rails
+  - OK: X stays in 0 ... VCC-2 V (LM2901B VICR at 5 V) for any S within the rails
 - Ladder 11.3k / 2.8k / 17.8k: TH_HI = 1.6112 V, TH_LO = 1.3922 V
 - Trip points on IV_RAW and E_RE: **-1.098 V / +1.108 V**
   - current: -110 % / 111 % of range full scale (IV_RAW = 0.998 V at full scale)
   - cell voltage: -6.63 V / +6.69 V
   - OK: current trips between 105 % and 119 % of full scale (inside the ADC range)
   - OK: voltage trips beyond the +-6 V operating range
-- Worst case at 25 degC (resistors 0.1 %, 0.1 %, 0.1 %, 0.1 %, 0.1 %, 0.1 %; TL431 +-0.5 %; LM339 offset +-5 mV):
-  - positive trip +1.030 ... +1.186 V, negative trip -1.017 ... -1.180 V
-  - current: 102 ... 119 % of full scale (either polarity); cell voltage: +6.22 ... +7.16 V and -6.14 ... -7.13 V
+- Worst case at 25 degC (resistors 0.1 %, 0.1 %, 0.1 %, 0.1 %, 0.1 %, 0.1 %; TL431 +-0.5 %; LM2901B offset +-3.5 mV):
+  - positive trip +1.045 ... +1.171 V, negative trip -1.032 ... -1.165 V
+  - current: 103 ... 117 % of full scale (either polarity); cell voltage: +6.31 ... +7.07 V and -6.23 ... -7.04 V
   - OK: worst case: no current trip below 100 % of full scale
   - OK: worst case: every trip point stays inside the ADC range (the reading shows it)
   - OK: worst case: no voltage trip inside the +-6 V operating range
-- **OPEN (LM339 over temperature)**: with the LM339 offset limit for 0 ... 70 degC (+-9 mV) the same corners give:
-  - positive trip +0.989 ... +1.226 V, negative trip -0.976 ... -1.220 V
-  - current: 98 ... 123 % of full scale (either polarity); cell voltage: +5.98 ... +7.41 V and -5.90 ... -7.37 V
-  - so the 25 degC limits above hold for a board near room temperature only.  An LM339B (+-5.5 mV over -40 ... 85 degC, same pinout) would keep them, but JLCPCB stocks few in SOIC-14.
-- TL431 cathode current: (5.0 - 2.495) / 1k = 2.50 mA minus ladder/shift loads 0.20 mA
-  - and the N13V monitor divider 0.14 mA -> 2.17 mA left for the TL431
+- Worst case over -40 ... 125 degC (LM2901B offset +-5.5 mV; same resistor and TL431 corners):
+  - positive trip +1.025 ... +1.191 V, negative trip -1.012 ... -1.185 V
+  - current: 101 ... 119 % of full scale (either polarity); cell voltage: +6.19 ... +7.19 V and -6.11 ... -7.16 V
+  - OK: over temperature: no current trip below 100 % of full scale
+  - OK: over temperature: every trip point stays inside the ADC range
+  - OK: over temperature: no voltage trip inside the +-6 V operating range
+  - (the resistor tolerances are the 25 degC values; 25 ppm/K over the 3 resistors of a level shift moves the trip points by less than 0.01 V)
+
+### Cell voltage window WE - CE (LM2903B: E_CE level shifted against XE)
+- XCH = 0.09949 E_CE + 1.6121 V (113k / 17.4k / 44.2k), XCL = 0.09927 E_CE + 1.3894 V (115k / 20.5k / 33.2k); XE = 0.09928 E_RE + 1.5012 V
+- Trips when V_WE_S - V_CE_S > **+6.80 V** (XCL > XE) or < **-6.73 V** (XE > XCH); gain mismatch to XE +0.22 % / -0.01 %
+- Worst case (0.1 % resistors in XE and XC, TL431 +-0.5 %, LM2903B offset +-4.0 mV over -40 ... 125 degC, E_RE anywhere in +-1.2 V): trips between **+6.37 ... +7.24 V** and **-6.27 ... -7.16 V**
+  - OK: worst case: no WE - CE trip inside the +-6 V cell range
+  - OK: worst case: the WE - CE voltage is held below +-7.5 V
+  - OK: XCH / XCL stay inside the LM2903B input range (VCC - 2 V) even with 5V_ISO at 4.4 V
+- TL431 cathode current: (5.0 - 2.495) / 1k = 2.50 mA minus ladder/shift loads 0.30 mA
+  - and the N13V monitor divider 0.14 mA -> 2.06 mA left for the TL431
   - OK: TL431 keeps > 1 mA (Imin max) with 5V_ISO at 5.0 V
+  - with 5V_ISO at 4.4 V (a 4.5 V USB port, unregulated B0505S): 1.46 mA
+  - OK: TL431 still regulates (> 0.4 mA typ. Imin) with 5V_ISO at 4.4 V
 - Best E96 ladder for +-1.10 V would be 11.3k / 2.8k / 17.8k -> -1.098 / +1.108 V (the design uses the values above)
 - Comparator input filter: R_th = 9.93 kOhm x 10 nF = 99 us
 - Power-on fault: 10 kOhm x 1 uF; FAULT_N stays below 0.8 V for 2.8 ms after 3V3_D is up.  FAULT_N reaches PRE# through a 74LVC1G17 Schmitt buffer (the LVC1G74 inputs need <= 10 ns/V, FAULT_N ramps in ms), so the latch always starts in the fault state and a slow fault edge cannot make it oscillate
@@ -83,30 +107,58 @@ Galvanostatic mode (I_FB = +I Rf replaces E_RE):
   - OK: NMON stays above -0.3 V (LM393 input) even with N15V_RAW at -15.5 V
 
 ## 5. Power budget (worst case, all relays on, 20 mA cell current)
-- 5V_ISO: STM32G431 @170 MHz: 35.0 mA
-- 5V_ISO: ADS131M04 (HR): 3.2 mA
-- 5V_ISO: DAC8563: 1.0 mA
-- 5V_ISO: ADuM3160 side 2: 6.0 mA
-- 5V_ISO: LEDs (3 x ~1.5 mA): 4.5 mA
-- 5V_ISO: cell relays K1+K2+K3 (3 x 28 mA): 84.0 mA
-- 5V_ISO: LM339 + TL431 + logic: 5.0 mA
-- 5V_ISO: LM393 rail monitor: 0.4 mA
-- 5V_ISO: REF5025 (from 3V3_A): 1.1 mA
-- 5V_ISO: LDO quiescent: 0.5 mA
-- **5V_ISO total 141 mA = 0.70 W** (B0505S-1WR3: 1 W, 200 mA)
-- +-15 V quiescent 14.6 mA per rail + 20 mA cell current on **both** rails (CE amplifier sources, TIA sinks) = 1.04 W (A0515S-2WR3: 2 W)
+- 5V_ISO: STM32G431 @170 MHz: 35.00 mA
+- 5V_ISO: ADS131M04 (HR): 3.20 mA
+- 5V_ISO: DAC8563: 1.00 mA
+- 5V_ISO: ADuM3160 side 2: 6.00 mA
+- 5V_ISO: LEDs (3 x ~1.5 mA): 4.50 mA
+- 5V_ISO: LM2901B + TL431 + logic: 5.00 mA
+- 5V_ISO: LM393 + LM2903B: 0.80 mA
+- 5V_ISO: REF5025 (from 3V3_A): 1.10 mA
+- 5V_ISO: TLV9004 ADC drivers (from 3V3_A): 0.30 mA
+- 5V_ISO: optocoupler LED (ANA_EN): 0.95 mA
+- 5V_ISO: LDO quiescent: 0.50 mA
+- 5V_ISO: cell relays K1-K3 holding through 33 Ohm: 54.2 mA (the pull-in pulse draws 84 mA for ~30 ms)
+- **5V_ISO total 113 mA = 0.56 W** (B0505S-1WR3: 1 W, 200 mA)
+- +-15 V quiescent 14.6 mA per rail + 20 mA cell current on **both** rails (CE amplifier sources, TIA sinks) + VNEG_A bias 1.15 mA on -15 V = 1.06 W (A0515S-2WR3: 2 W)
   - OK: B0505S below 80 % load
   - OK: A0515S minimum load (+-7 mA) met by quiescent current alone
-- USB input (module efficiency 80 / 82 %, ADuM side 1 8 mA): **437 mA**
+- USB input at 5.0 V (module efficiency 80 / 82 %, ADuM side 1 8 mA): PS2 141 mA + PS1 257 mA + 8 mA = **406 mA**
   - OK: below the TPS2553 minimum current limit with RILIM = 49.9 kOhm (475 mA)
-  - OK: within the 500 mA of a USB 2.0 port (at 5.0 V)
-- **OPEN (review A3)**: at a 4.5 V port the same power needs 486 mA, above the 475 mA limit and the 500 mA of a USB 2.0 port.  Lower relay power or a lower maximum cell current is still to be decided.
+- USB input at 4.5 V: the modules are unregulated (outputs follow VBUS), so the LDO-fed loads keep the same input current and the relay coils draw 90 %: **399 mA**
+  - OK: below the 475 mA TPS2553 limit and the 500 mA of a USB 2.0 port at 4.5 V too
+- At 4.5 V the +-15 V modules give about +-13.5 V, so the 13 V LDOs can reach dropout (TPS7A49 0.26 V at 100 mA): the rails then follow the modules at roughly +-13.2 V.  The CE compliance shrinks by that much; the rail monitor (10.7 V) does not trip
+  - OK: rails at a 4.5 V port stay above the rail monitor threshold
+- Relays at a 4.5 V port: pull-in at 4.50 V (must-operate 3.75 V), hold at 2.89 V
+  - OK: relays pull in at a 4.5 V port (5V_ISO - 0.1 V ferrite / switch drop > 3.75 V)
+
+### Before USB enumeration (USB 2.0: <= 100 mA until the host configures the device)
+- PS1 is off (ANA_EN low, U30 open) and the relays are off: 5V_ISO 57 mA with the MCU at full speed; PS2 at 70 % efficiency (light load) -> **90 mA** from USB
+  - OK: below 100 mA (one unit load) until enumeration
+- PS1 switch U30, RILIM = 78.7k: IOS 299 / 335 / 371 mA (min / typ / max, interpolated between the 49.9k and 210k rows of the data sheet); PS1 needs 257 mA in operation
+  - OK: PS1 running current < 90 % of the U30 minimum limit
+- PS1 starts with the relays off: the latch is set while the rails are low (rail monitor), so CELL_ON cannot be on.  U30 at its maximum limit + the pre-enumeration load = 461 mA
+  - OK: U30 at its maximum limit (PS1 starting) + the rest < 475 mA: U2 never limits, VBUS_P stays up while PS1 starts
+- The MCU sets ANA_EN (PA9) after the host has configured it; PA9 is high-Z at reset and after a watchdog reset, so the analog rails go off with the MCU.  The rail monitor then holds FAULT_N low and the latch keeps the cell disconnected until the firmware clears it with the rails back up
 
 ## 6. Relay drive and compliance
-- HFD4/5: 178 Ohm -> 28.1 mA, must-operate 3.75 V; one AO3400A drives K1-K3 (84 mA), Rds(on) < 50 mOhm at Vgs = 3.3 V -> drop < 4 mV
+- HFD4/5: 178 Ohm -> 28.1 mA, must-operate 3.75 V, must-release 0.5 V; K1-K3 in parallel on one driver
+- Pull-in: Q2 (AO3400A) shorts the 33 Ohm hold resistor while its gate, driven from CELL_ON through 1 uF, decays with 101 ms: Vgs > 2.5 V (fully on) for **27 ms**, off by 82 ms (Vth max 1.45 V)
+  - OK: full coil voltage for more than 3 x the 3 ms operate time
+- CELL_ON low (fault, or the firmware) turns both MOSFETs off at once: Q1 through its gate resistor, Q2 because its gate is pulled to -0.6 V (1N4148W clamp), which also resets the 1 uF for the next pull-in
+- Hold: coils at 3.21 V (64 %) and 54 mA instead of 84 mA; 33 Ohm 1206 dissipates 97 mW (rated 250 mW)
+  - OK: hold resistor below 50 % of its rating
+  - OK: hold voltage above 50 % of nominal (5x the must-release voltage)
+- The HFD4 data does not specify a hold voltage, only must-operate (75 %) and must-release (10 %).  A relay that drops out at the hold voltage disconnects the cell (fail-safe) -- check on the first board, and lower R_hold if one does
 - CE path drop at 20 mA: 22 + 2.1 + 0.1 Ohm -> 484 mV
 - OPA192 output swing at 20 mA ~ 1.0 V from the rail (datasheet Fig. 20) -> CE compliance about +-11.6 V at 20 mA
 - Rf power at full scale: 20 mA x 1 V = 20 mW in the 49.9 Ohm 0805 (rated >= 100 mW)
+
+## 7. Current range interlock
+- RNG0 (20 mA range) = RNG0_REQ OR NOR(RNG1, RNG2, RNG3): when the firmware turns ranges 1-3 off, range 0 turns on by itself, so the TIA always has a feedback path.  Make-before-break switching still works (RNG0_REQ can stay on while another range is on)
+- 10k between the OR gate and the switch inputs: the TMUX6112 select pins are rated to VDD + 0.3 V (SCDS383) and VDD is 0 while PS1 is off; the clamp current is then 0.3 mA (rated 30 mA)
+  - OK: switch select clamp current < 1 mA with the +-13 V rails off
+- The MCU's own SEL_x / RNG1-3 outputs must stay low until the rails are up (firmware rule; the select pins have internal 4 MOhm / 6 MOhm pull-downs, so high-Z is fine)
 
 ## Result
 **All requirements met.**
