@@ -790,7 +790,9 @@ python3 scripts/eeda.py outputs
 検査します（`check_pcb.py copper`、[検証結果](#7-検証結果)の 8）。`uv` が必要です。
 絶縁帯に入ってよい銅は、`gen_pcb.py` の `BAND_PADS` に理由付きで書いたパッド（今は B0505S の
 2 本）だけで、それ以外の線・ベタ・パッドが絶縁帯に入ると失敗します。検査で問題が見つかっても
-3D 画像は撮ります。検査だけをやり直すときは `python3 scripts/eeda.py check` です。
+3D 画像は撮ります。検査するのは、いま出力した Gerber（`EASYEDA_PROJECT` のフォルダの
+`export/`）です。検査だけをやり直すときは `python3 scripts/eeda.py check` です（出力がなければ、
+リポジトリの `output/` にある Gerber を検査します。どの Gerber を見たかは表示されます）。
 
 3D 画像だけを撮り直すときは `python3 scripts/eeda.py 3d` です。
 

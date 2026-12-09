@@ -226,17 +226,21 @@ def outputs() -> int:
         print("  note:", line)
     if len(v["files"]) < 7:
         return 1
-    rc = check_copper()          # the 3D views are rendered even when the copper check finds problems
+    rc = check_copper(EXPORT / "ecstat-ep_gerber.zip")   # the archive just exported; the 3D views are
+                                                         # rendered even when the copper check fails
     return pcb_3d() or rc
 
 
-def check_copper() -> int:
-    """Netlist rebuilt from the exported Gerber (shorts / opens / isolation band / sensitive nets)."""
+def check_copper(gerber: Path | None = None) -> int:
+    """Netlist rebuilt from the exported Gerber (shorts / opens / isolation band / sensitive nets).
+    With a path, that archive and nothing else is checked; without, check_pcb.py looks in this
+    project's export folder (EASYEDA_PROJECT), then output/."""
     if not shutil.which("uv"):
         print("check_pcb copper skipped: needs uv (shapely + gerbonara)")
         return 1
+    extra = ["--gerber", str(gerber)] if gerber else []
     return subprocess.run(["uv", "run", "-q", "--with", "shapely", "--with", "gerbonara", "python3",
-                           str(SCRIPTS / "check_pcb.py"), "copper"]).returncode
+                           str(SCRIPTS / "check_pcb.py"), "copper", *extra]).returncode
 
 
 def pcb_3d() -> int:

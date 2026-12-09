@@ -4,6 +4,7 @@
     python3 scripts/check_pcb.py silk         # after 06_build_pcb.js (no extra packages)
     uv run --with shapely --with gerbonara python3 scripts/check_pcb.py copper
     uv run --with shapely --with gerbonara python3 scripts/check_pcb.py         # both
+    ... check_pcb.py copper --gerber path/to/ecstat-ep_gerber.zip                # that archive only
 
 silk    Designators and labels as EasyEDA really drew them (text boxes returned by
         06_build_pcb.js, build/pcb_build.json) against every pad, every part outline, every other
@@ -25,6 +26,9 @@ copper  Rebuilds the netlist from the Gerber copper layers and the plated drills
             (gen_pcb.guard_island) are open over their whole length
           - silkscreen over exposed copper (solder-mask openings), e.g. a footprint outline on a
             neighbouring pad
+The Gerber archive: the one given with --gerber (eeda.py passes the file it has just exported),
+else the export folder of the EasyEDA project (EASYEDA_PROJECT, as in eeda.py), else the committed
+copy in output/.  The path checked is printed and written to the report.
 Writes build/check_pcb.json; exit status 1 on any error.
 """
 from __future__ import annotations
@@ -32,6 +36,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -39,8 +44,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MM = 39.37007874
-GERBER_ZIPS = [Path.home() / "Documents/EasyEDA-Pro/projects/ecstat-ep/export/ecstat-ep_gerber.zip",
-               ROOT / "output" / "ecstat-ep_gerber.zip"]
+# same project folder as eeda.py, then the committed copy
+PROJECT = Path(os.environ.get("EASYEDA_PROJECT", Path.home() / "Documents/EasyEDA-Pro/projects/ecstat-ep"))
+GERBER_ZIPS = [PROJECT / "export" / "ecstat-ep_gerber.zip", ROOT / "output" / "ecstat-ep_gerber.zip"]
 COPPER = [("TOP", "Gerber_TopLayer.GTL"), ("IN1", "Gerber_InnerLayer1.G1"), ("IN2", "Gerber_InnerLayer2.G2"),
           ("BOT", "Gerber_BottomLayer.GBL")]
 DIGITAL_GAP = 1.0     # mm, MCU signal copper to sensitive copper on TOP
@@ -101,7 +107,13 @@ def fmt(r):
 
 
 # ------------------------------------------------------------------ copper
-def load_gerbers():
+def load_gerbers(path: Path | None = None):
+    """The archive given (no fallback: a missing file must not let an older one be checked instead),
+    else the first of GERBER_ZIPS that exists."""
+    if path is not None:
+        if not path.exists():
+            raise SystemExit(f"Gerber zip not found: {path}")
+        return path, zipfile.ZipFile(path)
     for z in GERBER_ZIPS:
         if z.exists():
             return z, zipfile.ZipFile(z)
@@ -198,13 +210,13 @@ def drill_holes(data: str, name: str):
     return out
 
 
-def check_copper(geo: dict) -> dict:
+def check_copper(geo: dict, gerber: Path | None = None) -> dict:
     from shapely import affinity
     from shapely.geometry import LineString, Point, Polygon, box
     from shapely.strtree import STRtree
     from shapely.ops import unary_union
 
-    zpath, z = load_gerbers()
+    zpath, z = load_gerbers(gerber)
     names = set(z.namelist())
     read = lambda n: z.read(n).decode("utf-8", "replace")  # noqa: E731
     # the outline is a stroked line (0.254 mm): its centre line, half way between the outer and the
@@ -405,7 +417,18 @@ def check_copper(geo: dict) -> dict:
 
 
 def main() -> int:
-    what = sys.argv[1:] or ["silk", "copper"]
+    args = sys.argv[1:]
+    gerber = None
+    if "--gerber" in args:
+        i = args.index("--gerber")
+        if i + 1 >= len(args):
+            raise SystemExit("--gerber needs a path")
+        gerber = Path(args[i + 1]).expanduser()
+        del args[i:i + 2]
+    bad_args = [a for a in args if a not in ("silk", "copper")]
+    if bad_args:
+        raise SystemExit(f"unknown argument {bad_args}; use silk, copper, --gerber PATH")
+    what = args or ["silk", "copper"]
     geo = json.loads((BUILD / "pcb_pads.json").read_text())
     rep, bad = {}, 0
     if "silk" in what:
@@ -417,9 +440,9 @@ def main() -> int:
             print("  SILK:", e)
         bad += len(r["errors"])
     if "copper" in what:
-        rep["copper"] = check_copper(geo)
+        rep["copper"] = check_copper(geo, gerber)
         r = rep["copper"]
-        print(f"copper: {r['pads']} pads on {r['nets']} nets, {r['platedHoles']} plated holes, copper pieces "
+        print(f"copper ({r['gerber']}): {r['pads']} pads on {r['nets']} nets, {r['platedHoles']} plated holes, copper pieces "
               f"{r['pieces']}: {r['shorts']} shorts, {r['opens']} opens")
         for net, s in r["sensitive"].items():
             print(f"  {net:<8} layers {','.join(s['layers'])}  plated holes {s['platedHoles']}  copper {s['area_mm2']} mm2")
