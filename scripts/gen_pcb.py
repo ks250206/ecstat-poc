@@ -54,6 +54,8 @@ FIXED = {
     "PS1": (XB + 1.27, 17.0, 0),       # A0515S: pins 1-2 | 4-6
     "PS2": (XB, 21.5, 0),              # B0505S: pins 1-2 | 3-4
     "U3": (XB, 33.0, 270),             # ADuM3160: side 1 (pins 1-8) left of the barrier
+    "U31": (10.0, YB, None),           # ANA_EN optocoupler across the horizontal barrier; rotation
+                                       # chosen so the LED pins (1-2) land on the isolated side
     # cell side (right edge)
     "J2": (91.9, 50.0, 90),            # 7-pin pluggable header, plug side at the right edge
     "J3": (91.9, 82.0, 90),
@@ -103,12 +105,13 @@ ZONES = {  # soft placement zones per schematic sheet (x0, y0, x1, y1)
     "ELECTROMETER": (46, 34, 70, 50),
     "TIA": (52, 52, 78, 78),
     "PROTECT": (36, 76, 82, 100),
+    "FAULT": (36, 76, 82, 100),        # fault latch: same area as the comparators that drive it
     "RELAY_CELL": (66, 28, 100, 100),
     "MCU": (0, 46, 36, 100),
 }
 
-USB_SIDE = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "UD_P", "UD_N", "CC1", "CC2", "ILIM", "USB_FLT_N", "ADUM_VDD1"}
-ISOLATORS = {"U3", "PS1", "PS2"}
+USB_SIDE = set(D.USB_SIDE_NETS)
+ISOLATORS = {"U3", "PS1", "PS2", "U31"}
 GROUNDS = set(D.GROUND_NETS)
 RAILS = set(D.POWER_NETS) - GROUNDS
 
@@ -229,6 +232,20 @@ class Placer:
         # iso: stay out of the USB corner + band
         return not (body[0] < XB + BAND + 0.2 and body[1] < YB + BAND + 0.2)
 
+    def barrier_errors(self, ref, x, y, r):
+        """Pads of an isolator that sit on the wrong side of the barrier (by pad centre)."""
+        bad = []
+        pins = self.comps[ref].pins
+        for n, px, py, _ in self.geo[ref].pads:
+            net = pins.get(str(n), "")
+            if not net:
+                continue
+            ax, ay = x + rot(px, py, r)[0], y + rot(px, py, r)[1]
+            in_usb = ax < XB and ay < YB
+            if in_usb != (net in USB_SIDE):
+                bad.append(f"{n}:{net}")
+        return bad
+
     def place(self, ref, x, y, r):
         self.pos[ref] = (x, y, r)
         self.add_obstacle(ref, self.box_at(ref, x, y, r, self.margin(ref)))
@@ -317,6 +334,12 @@ class Placer:
             self.add_obstacle(f"HOLE{i + 1}", (hx - HOLE_KEEP, hy - HOLE_KEEP, hx + HOLE_KEEP, hy + HOLE_KEEP))
         # fixed parts
         for ref, (x, y, r) in FIXED.items():
+            if r is None:
+                r = next((rr for rr in (0, 90, 180, 270) if not self.barrier_errors(ref, x, y, rr)), None)
+                if r is None:
+                    raise SystemExit(f"no rotation puts {ref} across the isolation barrier")
+            if ref in ISOLATORS and self.barrier_errors(ref, x, y, r):
+                raise SystemExit(f"{ref}: pads on the wrong side of the barrier: {self.barrier_errors(ref, x, y, r)}")
             # hand-placed parts only need the plain clearance between each other
             hit = self.collides(self.box_at(ref, x, y, r, CLR / 2), ignore=set(FIXED))
             body = self.box_at(ref, x, y, r, CLR / 2)
@@ -472,10 +495,11 @@ def route_config() -> dict:
 def write_svg(p: Placer, tps, path: Path):
     s = 8  # px per mm
     colors = {"USB_ISO": "#f4a", "POWER": "#e83", "REF_DAC": "#bb2", "CONTROL": "#4a4", "ELECTROMETER": "#2aa",
-              "TIA": "#28c", "ADC": "#64c", "PROTECT": "#c44", "RELAY_CELL": "#888", "MCU": "#a6a"}
+              "TIA": "#28c", "ADC": "#64c", "PROTECT": "#c44", "FAULT": "#c44", "RELAY_CELL": "#888", "MCU": "#a6a"}
     legend = {"USB_ISO": "01 USB・絶縁", "POWER": "02 電源", "REF_DAC": "03 基準電圧・DAC",
               "CONTROL": "04 制御アンプ", "ELECTROMETER": "05 電位計", "TIA": "06 電流計 (TIA)",
-              "ADC": "07 ADC", "PROTECT": "08 保護回路", "RELAY_CELL": "09 リレー・セル端子", "MCU": "10 マイコン"}
+              "ADC": "07 ADC", "PROTECT": "08 保護回路", "FAULT": "09 フォルトラッチ",
+              "RELAY_CELL": "10 リレー・セル端子", "MCU": "11 マイコン"}
     lw = 230  # legend column (px)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W * s + 30 + lw}" height="{H * s + 20}" '
            f'viewBox="-10 -10 {W * s + 30 + lw} {H * s + 20}" '

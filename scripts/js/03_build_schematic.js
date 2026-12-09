@@ -2,7 +2,7 @@
 // PLAN is prepended by scripts/gen_schematic.py (build/03_build_schematic.gen.js).
 // Args (optional): {"pages": ["06_TIA"]} rebuilds only those pages.
 // Pages named in PLAN are rebuilt; other pages are left alone, except the stock "P1"
-// page of a new project, which is removed.
+// page of a new project and (full rebuild only) generated "NN_NAME" pages that PLAN no longer has.
 //
 // The pages are drawn in a temporary schematic.  Reason: in EasyEDA Pro 4.1.126,
 // modifySchematicPageName() returns false for pages of a schematic that was loaded from disk
@@ -184,8 +184,10 @@ let persisted = await eda.sch_SourceDocument.waitForPersistReady({ projectId, ti
 if (!persisted.ok) log.push('persist (tmp): ' + JSON.stringify(persisted.error));
 
 // ---- swap the pages into the board's schematic --------------------------------
+// A full rebuild also drops generated pages that are no longer in PLAN (a sheet was renamed or
+// renumbered, e.g. 09_RELAY_CELL -> 10_RELAY_CELL); a partial rebuild never touches other pages.
 const replaced = (p) => wanted.some((w) => w.name === p.name) || ['P1', 'ZZ_TEST', 'ZZ_BUILD_TMP'].includes(p.name) ||
-  /^BUILD\d*_/.test(p.name);
+  /^BUILD\d*_/.test(p.name) || (!only && /^\d{2}_[A-Z0-9_]+$/.test(p.name));
 const keep = sch.page.filter((p) => !replaced(p));
 const copied = {};
 const finalNames = async () => {

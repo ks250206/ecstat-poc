@@ -63,6 +63,9 @@ R_Z = 1.5e6          # PI zero resistor, shorted by a TMUX6112 channel in "integ
 # setting name -> (switched cap or None, PI on?)
 CC_SW = {k: (v, False) for k, v in CC_CAPS.items()}
 CC_SW.update({k + "pi": (v, True) for k, v in CC_CAPS.items() if v})
+# switch capacitances at 25 degC, VS = 0 V (TMUX721x SCDS424 6.x, TMUX611x SCDS383 6.x, maximum where given)
+C7212_SOFF, C7212_DOFF, C7212_ON = 28e-12, 45e-12, 145e-12
+C6112_SOFF, C6112_DOFF, C6112_ON = 3.0e-12, 3.1e-12, 6.0e-12
 RANGES = {  # name: (Rf, Cf)
     "R20mA": (49.9, 100e-9),
     "R2mA": (499.0, 10e-9),
@@ -157,12 +160,21 @@ def netlist(cell: Cell, mode: str, rng: str, comp: str, models: str, analysis: s
     # difference amplifier E_RE = k (RE - WES)
     lines += ["RD1 re_buf dap 60.4k", "RD2 dap 0 10k", "RD3 wes_buf dan 60.4k", "RD4 e_re dan 10k",
               "XDA dap dan vp vn e_re OPAx192"]
-    # TIA with Kelvin range switch (only the selected range is modelled; off ranges add 8 pF)
+    # TIA with Kelvin range switch.  Every range branch is modelled: Rf || Cf from WE_SUM to its RFk
+    # node, the TMUX7212 force switch (drain on RFk, source on TIA_OUT) and the TMUX6112 sense switch
+    # (source on RFk, drain on I_SENSE).  An open switch leaves its off capacitances to ground on both
+    # sides (S-D feedthrough neglected); the closed one its on resistance and on capacitance.
     lines += ["XTIA 0 we_sum vp vn tia_out OPAx192",
-              f"RF we_sum f {rf}", f"CF we_sum f {cf}", f"RFRC tia_out f {RON_7212}",
-              "CTOFF we_sum 0 8p",
-              f"RSNS f isense {RON_6112}", "XSB isense iv_raw vp vn iv_raw OPAx192",
+              "XSB isense iv_raw vp vn iv_raw OPAx192",
               "RI1 iv_raw invn 10k", "RI2 invn i_fb 10k", "XINV 0 invn vp vn i_fb OPAx192"]
+    for k, (name, (rf_k, cf_k)) in enumerate(RANGES.items()):
+        lines += [f"RF{k} we_sum f{k} {rf_k}", f"CF{k} we_sum f{k} {cf_k}"]
+        if name == rng:
+            lines += [f"RFRC{k} tia_out f{k} {RON_7212}", f"CFON{k} f{k} 0 {C7212_ON}",
+                      f"RSNS{k} f{k} isense {RON_6112}", f"CSON{k} isense 0 {C6112_ON}"]
+        else:
+            lines += [f"CFOFF{k} f{k} 0 {C7212_DOFF + C6112_SOFF}", f"CFOFFS{k} tia_out 0 {C7212_SOFF}",
+                      f"CSOFF{k} isense 0 {C6112_DOFF}", f"RLEAK{k} f{k} 0 1e12"]
     # feedback select
     if mode == "P":
         lines += [f"RP e_re fbp {R_IN}", f"RSWP fbp sum {RON_6112}"]
@@ -197,7 +209,7 @@ alterparam VSTEP={vstep}
 reset
 tran 20n {tstop} 0 {tmax}
 let e = v(re_t) - v(we_t)
-let iwe = (v(f) - v(we_sum)) / {rf}
+let iwe = (v(f{k}) - v(we_sum)) / {rf}
 set wr_singlescale
 let vca = v(ca_out)
 wrdata {out} e iwe vca
@@ -259,9 +271,10 @@ def margins(f, t):
 
 def step(cell, mode, rng, comp, models, vstep, tstop):
     rf = RANGES[rng][0]
+    k = list(RANGES).index(rng)
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "st.txt"
-        ctrl = STEP_CTRL.format(out=out, vstep=vstep, tstop=tstop, tmax=tstop / 2000, rf=rf)
+        ctrl = STEP_CTRL.format(out=out, vstep=vstep, tstop=tstop, tmax=tstop / 2000, rf=rf, k=k)
         run_ngspice(netlist(cell, mode, rng, comp, models, ctrl))
         if not out.exists():
             return None
@@ -294,7 +307,7 @@ def main() -> int:
     rows = []
     curves = {}
     for cell, mode, comp in itertools.product(cells, modes, CC_SW):
-        rngs = ["R20mA", "R20uA"] if mode == "P" else list(RANGES)
+        rngs = list(RANGES)
         for rng in rngs:
             r = loop_gain(cell, mode, rng, comp, models)
             if r is None:

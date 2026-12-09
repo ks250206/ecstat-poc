@@ -96,6 +96,8 @@ P = dict(
     USBLC6="C7519", USBC="C165948", TPS2553="C55266", KF7P="C441187", KF2P="C441182",
     XTAL8M="C57131", TACT="C318884", HDR1X6="C37208", LED_R="C2286", LED_G="C2289", D1N4148W="C81598",
     OPA2192="C110074", LM393="C7955", LVC1G17="C151394",
+    LM2901B="C20345483", LM2903B="C2869804", TLV9004="C2058050", TLV431="C56765", LTV357="C119091",
+    LVC1G27="C128410", LVC1G32="C10096",
 )
 
 # ============================================================== USB + isolation
@@ -128,9 +130,10 @@ C("100nF", "5V_ISO", "GND", S)
 C("1uF", "ADUM_VDD2", "GND", S)
 C("100nF", "ADUM_VDD2", "GND", S)
 # isolated DC-DC modules
-part("PS", P["A0515S"], "A0515S-2WR3", S, {"1": "VBUS_P", "2": "GND_USB", "4": "N15V_RAW", "5": "GND",
-                                           "6": "P15V_RAW"}, note="2 W, +-15 V, 1.5 kV isolation")
-C("4.7uF", "VBUS_P", "GND_USB", S, pkg="0805")
+part("PS", P["A0515S"], "A0515S-2WR3", S, {"1": "VBUS_A", "2": "GND_USB", "4": "N15V_RAW", "5": "GND",
+                                           "6": "P15V_RAW"},
+     note="2 W, +-15 V, 1.5 kV isolation; fed through the second TPS2553 (off until the MCU sets ANA_EN)")
+C("4.7uF", "VBUS_A", "GND_USB", S, pkg="0805")
 C("1uF", "P15V_RAW", "GND", S, volt="50V")
 C("1uF", "N15V_RAW", "GND", S, volt="50V")
 FB("P15V_RAW", "P15V_F", S)
@@ -277,29 +280,30 @@ part("U", P["TMUX6112"], "TMUX6112 range sense", S, {
     "13": "P13V", "4": "N13V", "5": "GND", "12": ""}, note="Kelvin sense path")
 decouple("P13V", S)
 decouple("N13V", S)
-R("100k", "RNG0", "3V3_D", S, note="20 mA range ON by default")
+R("100k", "RNG0_REQ", "3V3_D", S, note="20 mA range ON by default")
 
 # ============================================================== ADC
 S = "ADC"
 part("U", P["ADS131M04"], "ADS131M04", S, {
     "1": "3V3_A", "2": "GND", "3": "ADC0P", "4": "ADC0N", "5": "ADC1N", "6": "ADC1P", "7": "ADC2P",
-    "8": "ADC2N", "9": "ADC3N", "10": "ADC3P", "11": "NRST", "12": "ADC_CS", "13": "ADC_DRDY",
+    "8": "ADC2N", "9": "ADC3N", "10": "ADC3P", "11": "ADC_SYNC", "12": "ADC_CS", "13": "ADC_DRDY",
     "14": "SPI1_SCK", "15": "SPI1_MISO", "16": "SPI1_MOSI", "17": "ADC_CLK", "18": "ADC_CAP",
-    "19": "GND", "20": "3V3_D"}, note="CH0 E_RE, CH1 IV_RAW, CH2 CE_MON, CH3 E_CE; SYNC/RESET tied to NRST")
+    "19": "GND", "20": "3V3_D"}, note="CH0 E_RE, CH1 IV_RAW, CH2 CE_MON, CH3 E_CE (through the TLV9004 buffers); "
+          "SYNC/RESET on PA15 (ADC_SYNC): reset with MCO running")
 C("1uF", "3V3_A", "GND", S)
 C("100nF", "3V3_A", "GND", S)
 C("1uF", "3V3_D", "GND", S)
 C("100nF", "3V3_D", "GND", S)
 C("220nF", "ADC_CAP", "GND", S)
 for ch, sig in enumerate(["E_RE", "IV_RAW", "CE_MON", "E_CE"]):
-    R("1.5k", sig, f"ADC{ch}P", S, note="antialias + input current limit (<10 mA)")
+    R("1.5k", f"ADB{ch}", f"ADC{ch}P", S, note=f"antialias ({sig} via the TLV9004 buffer)")
     R("1.5k", "GND", f"ADC{ch}N", S)
     C("10nF", f"ADC{ch}P", f"ADC{ch}N", S, diel="C0G", volt="50V")
 R("33", "MCO", "ADC_CLK", S, note="8 MHz from MCU MCO (HSE)")
 
 # ============================================================== protection + safety logic
 S = "PROTECT"
-part("U", P["LM339"], "LM339 window comparators", S, {
+part("U", P["LM2901B"], "LM2901B window comparators", S, {
     "3": "5V_ISO", "12": "GND",
     "1": "FAULT_N", "6": "XI", "7": "TH_HI",          # I high: XI > TH_HI
     "2": "FAULT_N", "4": "TH_LO", "5": "XI",          # I low : XI < TH_LO
@@ -321,6 +325,9 @@ R("2.8k", "TH_HI", "TH_LO", S, tol="0.1%")
 R("17.8k", "TH_LO", "GND", S, tol="0.1%")
 C("100nF", "TH_HI", "GND", S)
 C("100nF", "TH_LO", "GND", S)
+
+# fault latch and interlock gates (own schematic page: PROTECT no longer fits an A3 frame)
+S = "FAULT"
 R("10k", "FAULT_N", "3V3_D", S)
 C("1uF", "FAULT_N", "GND", S, note="power-on: holds FAULT_N low ~10 ms -> latch set at power-up")
 part("SW", P["TACT"], "E-STOP", S, {"1": "FAULT_N", "2": "FAULT_N", "3": "GND", "4": "GND"})
@@ -341,7 +348,8 @@ R("100k", "CE_EN", "GND", S)
 
 # ============================================================== relays, dummy cell, connector
 S = "RELAY_CELL"
-part("Q", P["AO3400A"], "AO3400A K1", S, {"1": "K1_G", "2": "GND", "3": "K1_DRV"})
+part("Q", P["AO3400A"], "AO3400A K1 hold", S, {"1": "K1_G", "2": "GND", "3": "K1_HLD"},
+     note="hold path through the 33 Ohm resistor; Q2 adds the full-voltage pull-in pulse")
 R("100", "CELL_ON", "K1_G", S)
 R("100k", "K1_G", "GND", S)
 part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"}, note="for the three coils K1-K3")
@@ -370,15 +378,16 @@ part("J", P["KF2P"], "NTC", S, {"1": "NTC", "2": "GND"}, note="10k NTC (B3435) a
 # ============================================================== MCU
 S = "MCU"
 part("U", P["STM32G431"], "STM32G431CBT6", S, {
-    "1": "3V3_D", "2": "CE_EN", "3": "", "4": "FLT_CLR", "5": "OSC_IN", "6": "OSC_OUT", "7": "NRST",
+    "1": "3V3_D", "2": "CE_EN", "3": "SEL_P", "4": "FLT_CLR", "5": "OSC_IN", "6": "OSC_OUT", "7": "NRST",
     "8": "NTC", "9": "LED_STAT", "10": "WDI", "11": "FLT_OK", "12": "ADC_CS", "13": "SPI1_SCK",
-    "14": "SPI1_MISO", "15": "SPI1_MOSI", "16": "ADC_DRDY", "17": "SEL_RZ", "18": "RNG0",
+    "14": "SPI1_MISO", "15": "SPI1_MOSI", "16": "ADC_DRDY", "17": "SEL_RZ", "18": "RNG0_REQ",
     "19": "GND", "20": "VDDA", "21": "VDDA", "22": "RNG1", "23": "GND", "24": "3V3_D",
     "25": "RNG2", "26": "RNG3", "27": "DAC_SCK", "28": "DAC_SYNC", "29": "DAC_DIN", "30": "MCO",
-    "31": "UART_TX", "32": "SEL_CC5", "33": "USB_DM", "34": "USB_DP", "35": "GND", "36": "3V3_D",
-    "37": "SWDIO", "38": "SWCLK", "39": "SEL_P", "40": "SEL_G", "41": "SEL_CC3", "42": "SEL_LOC",
+    "31": "ANA_EN", "32": "SEL_CC5", "33": "USB_DM", "34": "USB_DP", "35": "GND", "36": "3V3_D",
+    "37": "SWDIO", "38": "SWCLK", "39": "ADC_SYNC", "40": "SEL_G", "41": "SEL_CC3", "42": "SEL_LOC",
     "43": "SEL_CC4", "44": "SEL_CC2", "45": "BOOT0", "46": "CELL_EN", "47": "GND", "48": "3V3_D"},
-    note="PB4/PB6 (UCPD dead-battery CC) only carry non-safety compensation selects; PC14 spare")
+    note="PB4/PB6 (UCPD dead-battery CC) only carry non-safety compensation selects; SEL_P on PC14 (high-Z at "
+          "reset, unlike PA15 whose JTDI pull-up turned P mode on); PA15 = ADC_SYNC; PA9 = ANA_EN (PS1 enable)")
 for _ in range(4):
     C("100nF", "3V3_D", "GND", S)
 C("4.7uF", "3V3_D", "GND", S, pkg="0805")
@@ -401,7 +410,7 @@ R("10k", "VDDA", "NTC", S, note="NTC divider, ratiometric to VDDA")
 C("100nF", "NTC", "GND", S)
 # debug header: SWD + UART (2.54 mm, not assembled: footprint only, excluded from the BOM)
 part("J", P["HDR1X6"], "DEBUG SWD/UART", S, {"1": "3V3_D", "2": "SWDIO", "3": "SWCLK", "4": "NRST", "5": "GND",
-                                             "6": "UART_TX"}, note="DNP; pogo / hand-solder header", dnp=True)
+                                             "6": ""}, note="DNP; pogo / hand-solder header (SWD only: PA9 is ANA_EN now; log over SWD/RTT or USB)", dnp=True)
 
 # ============================================================== CE sense (5th cell line)
 # The counter electrode gets its own sense line, like BioLogic's S3: E_CE measures the CE
@@ -446,11 +455,98 @@ R("10k", "VT431", "NMON", S)
 R("100k", "NMON", "N13V", S)
 C("100nF", "NMON", "GND", S)
 # Schmitt buffer between the slow FAULT_N node (10k x 1uF, open-collector pull-downs) and the latch PRE#
+S = "FAULT"
 part("U", P["LVC1G17"], "74LVC1G17 Schmitt buffer", S, {"2": "FAULT_N", "4": "FLT_PRE_N", "5": "3V3_D", "3": "GND",
                                                        "1": ""},
      note="LVC1G74 inputs need <= 10 ns/V; FAULT_N ramps in ms")
 decouple("3V3_D", S)
 R("100k", "FLT_CLR", "GND", S, note="latch clock held low while the MCU is in reset (PC15 is high-Z)")
+
+# ============================================================== open review items (2026-12-09, second round)
+# Defined last so the reference designators of the earlier layout stay unchanged.
+
+# --- USB 2.0: <= 100 mA before enumeration.  PS1 (+-15 V, the largest load) sits behind a second
+# current-limited switch that the MCU enables through an optocoupler once the host has configured it.
+S = "USB_ISO"
+part("U", P["TPS2553"], "TPS2553 PS1 switch", S, {"1": "VBUS_P", "2": "GND_USB", "3": "ANA_EN_U", "4": "",
+                                                 "5": "ILIM_A", "6": "VBUS_A"},
+     note="RILIM 78.7k -> ~300 ... 370 mA: PS1 starts on its own limit while VBUS_P stays below the 475 mA of U2")
+R("78.7k", "ILIM_A", "GND_USB", S)
+R("100k", "ANA_EN_U", "GND_USB", S, note="PS1 off unless the optocoupler conducts")
+part("U", P["LTV357"], "LTV-357T-C ANA_EN", S, {"1": "ANA_EN_A", "2": "GND", "3": "ANA_EN_U", "4": "VBUS_P"},
+     note="LED on the MCU side (PA9), phototransistor pulls the PS1 switch EN up to VBUS_P")
+R("2.2k", "ANA_EN", "ANA_EN_A", S, note="~0.95 mA LED current; PA9 high-Z at reset -> PS1 off")
+
+# --- ADC input protection (review A4) + equal antialias filters (CE_MON).
+# The ADS131M04 inputs must stay inside AGND - 1.6 V ... AVDD + 0.3 V and have no diode to AGND.  Unity-gain
+# buffers powered from 3V3_A (the ADC's AVDD) and a -1.45 V shunt rail can only drive the ADC inside that
+# window, whatever their inputs do.  20 kOhm in front of each buffer limits the current into its input
+# clamp diodes (+-13 V -> < 0.5 mA, which 3V3_A's own load absorbs).
+S = "ADC"
+part("U", P["TLV9004"], "TLV9004 ADC drivers", S, {
+    "3": "ADI0", "2": "ADB0", "1": "ADB0",
+    "5": "ADI1", "6": "ADB1", "7": "ADB1",
+    "10": "CE_MON", "9": "ADB2", "8": "ADB2",
+    "12": "ADI3", "13": "ADB3", "14": "ADB3",
+    "4": "3V3_A", "11": "VNEG_A"}, note="followers; supply 3V3_A / VNEG_A = -1.45 V")
+decouple("3V3_A", "ADC")
+C("100nF", "VNEG_A", "GND", S)
+R("20k", "E_RE", "ADI0", S, note="buffer input current limit")
+R("20k", "IV_RAW", "ADI1", S, note="buffer input current limit")
+R("20k", "E_CE", "ADI3", S, note="buffer input current limit (CE_MON is a 1/12 divider: <= 1.1 V)")
+part("U", P["TLV431"], "TLV431 -1.45 V", S, {"1": "VNEG_REF", "2": "GND", "3": "VNEG_A"},
+     note="DBZ: 1 REF, 2 CATHODE, 3 ANODE.  VKA = 1.24 V x (1 + 1.69k/10k) = 1.45 V")
+R("1.69k", "GND", "VNEG_REF", S)
+R("10k", "VNEG_REF", "VNEG_A", S)
+R("10k", "VNEG_A", "N13V", S, note="shunt bias ~1.15 mA (TLV431 + buffer supply current)")
+C("4.7uF", "VNEG_A", "GND", S, pkg="0805", volt="16V",
+  note="TLV431A is unstable for ~0.005 ... 0.8 uF (SLVS139 Fig. 5-18): 4.7 uF + 0.1 uF is on the stable side")
+
+# --- Cell voltage WE - CE window (review B1).  E_CE - E_RE = k (V_WE_S - V_CE_S): compare E_CE, level
+# shifted up and down by the trip distance, with XE (E_RE through the same level shift).
+S = "PROTECT"
+part("U", P["LM2903B"], "LM2903B WE-CE window", S, {
+    "8": "5V_ISO", "4": "GND",
+    "1": "FAULT_N", "3": "XE", "2": "XCL",            # WE - CE high: XCL > XE
+    "7": "FAULT_N", "5": "XCH", "6": "XE"},           # WE - CE low : XE > XCH
+    note="open-collector outputs wired-OR into FAULT_N; trips at |V_WE_S - V_CE_S| ~ 6.8 V (design_calc.py)")
+decouple("5V_ISO", S)
+R("113k", "E_CE", "XCH", S, tol="0.1%")
+R("17.4k", "VT431", "XCH", S, tol="0.1%")
+R("44.2k", "XCH", "GND", S, tol="0.1%")
+C("10nF", "XCH", "GND", S)
+R("115k", "E_CE", "XCL", S, tol="0.1%")
+R("20.5k", "VT431", "XCL", S, tol="0.1%")
+R("33.2k", "XCL", "GND", S, tol="0.1%")
+C("10nF", "XCL", "GND", S)
+
+# --- At least one current range is always on (review B2): RNG0 = RNG0_REQ OR NOR(RNG1, RNG2, RNG3).
+# The firmware keeps make-before-break switching; it just cannot turn the last range off.
+S = "TIA"
+part("U", P["LVC1G27"], "NOR: no range 1-3", S, {"1": "RNG1", "3": "RNG2", "6": "RNG3", "4": "RNG_NONE",
+                                                "5": "3V3_D", "2": "GND"})
+decouple("3V3_D", S)
+part("U", P["LVC1G32"], "RNG0 = REQ | NONE", S, {"1": "RNG0_REQ", "2": "RNG_NONE", "4": "RNG0_OR",
+                                                "5": "3V3_D", "3": "GND"})
+decouple("3V3_D", S)
+R("10k", "RNG0_OR", "RNG0", S,
+  note="TMUX6112 SEL abs max is VDD + 0.3 V: limits the current while the +-13 V rails are off")
+
+# --- Relay economy (review A3): full 5 V for the pull-in, then the coils hold at ~64 % through 33 Ohm.
+S = "RELAY_CELL"
+part("Q", P["AO3400A"], "AO3400A K1 pull-in", S, {"1": "K1P_G", "2": "GND", "3": "K1_DRV"},
+     note="on for ~27 ms after CELL_ON rises (1 uF x 100k), shorts the hold resistor during pull-in")
+R("1k", "CELL_ON", "K1P_C", S, note="limits the LVC1G08 output current when the pulse capacitor resets")
+C("1uF", "K1P_C", "K1P_G", S)
+R("100k", "K1P_G", "GND", S)
+part("D", P["D1N4148W"], "1N4148W", S, {"1": "K1P_G", "2": "GND"},
+     note="clamps the gate at -0.6 V when CELL_ON falls and resets the pulse capacitor at once")
+R("33", "K1_HLD", "K1_DRV", S, pkg="1206", note="hold: 3 x 178 Ohm coils at 64 % (54 mA instead of 84 mA)")
+
+# --- MCU pins whose reset state matters (review A8, A9)
+S = "MCU"
+R("100k", "SEL_P", "GND", S, note="PC14 is high-Z at reset: P-mode feedback stays off")
+R("100k", "ADC_SYNC", "3V3_D", S, note="ADC SYNC/RESET held inactive while the MCU is in reset")
 
 # nets that get bare test pads on the PCB (no schematic symbol, not in the BOM)
 TEST_PADS = ["E_RE", "IV_RAW", "CE_MON", "VREF2V5", "VREFN2V5", "P13V", "N13V", "5V_ISO", "3V3_A", "FAULT_N", "GND",
@@ -458,10 +554,12 @@ TEST_PADS = ["E_RE", "IV_RAW", "CE_MON", "VREF2V5", "VREFN2V5", "P13V", "N13V", 
 
 
 # ------------------------------------------------------------------ checks
-POWER_NETS = {"GND", "GND_USB", "VBUS_USB", "VBUS_P", "P15V_RAW", "N15V_RAW", "P15V_F", "N15V_F",
+POWER_NETS = {"GND", "GND_USB", "VBUS_USB", "VBUS_P", "VBUS_A", "VNEG_A", "P15V_RAW", "N15V_RAW", "P15V_F", "N15V_F",
               "5V_ISO_RAW", "5V_ISO", "P13V", "N13V", "3V3_D", "3V3_A", "VDDA", "ADUM_VDD1", "ADUM_VDD2",
               "VREF2V5", "VREFN2V5", "VT431"}
 GROUND_NETS = {"GND", "GND_USB"}
+USB_SIDE_NETS = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "UD_P", "UD_N", "CC1", "CC2", "ILIM",
+                 "USB_FLT_N", "ADUM_VDD1", "VBUS_A", "ILIM_A", "ANA_EN_U"}
 
 
 def nets() -> dict[str, list[tuple[str, str]]]:
@@ -482,11 +580,11 @@ def check() -> list[str]:
         if len(members) < 2 and net not in TEST_PADS:
             errs.append(f"net {net} has a single connection {members}")
     # both isolation domains must not touch
-    usb_side = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "UD_P", "UD_N", "CC1", "CC2", "ILIM", "USB_FLT_N",
-                "ADUM_VDD1"}
+    usb_side = USB_SIDE_NETS
     for c in COMPS:
         nets_c = set(n for n in c.pins.values() if n)
-        if nets_c & usb_side and nets_c - usb_side and c.lcsc not in (P["ADUM3160"], P["A0515S"], P["B0505S"]):
+        if nets_c & usb_side and nets_c - usb_side and c.lcsc not in (P["ADUM3160"], P["A0515S"], P["B0505S"],
+                                                                      P["LTV357"]):
             errs.append(f"{c.ref} bridges the isolation barrier: {sorted(nets_c)}")
     return errs
 

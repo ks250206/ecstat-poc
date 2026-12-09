@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 IMG = ROOT / "docs" / "img"
 PROJECT = Path(os.environ.get("EASYEDA_PROJECT", Path.home() / "Documents/EasyEDA-Pro/projects/ecstat-ep"))
 SHEETS = ["01_usb_iso", "02_power", "03_ref_dac", "04_control", "05_electrometer", "06_tia", "07_adc",
-          "08_protect", "09_relay_cell", "10_mcu"]
+          "08_protect", "09_fault", "10_relay_cell", "11_mcu"]
 FONT = "Hiragino Sans, Hiragino Kaku Gothic ProN, Noto Sans JP, Yu Gothic, Meiryo, sans-serif"
 
 
@@ -122,17 +122,17 @@ def block_diagram() -> str:
     g.box(150, 125, 330, 205, "USB-C 端子 J1", ["静電気保護 U1"])
     g.box(150, 330, 330, 410, "電流制限 U2", ["約 0.5 A で遮断"])
     g.box(360, 125, 500, 205, "USB信号の絶縁", ["ADuM3160 (U3)"], YEL)
-    g.box(360, 330, 500, 410, "±15 V 絶縁電源", ["A0515S (PS1)"], YEL)
+    g.box(360, 330, 500, 410, "±15 V 絶縁電源", ["A0515S (PS1)", "USB 認識後に ON (U30)"], YEL)
     g.box(360, 450, 500, 530, "5 V 絶縁電源", ["B0505S (PS2)"], YEL)
     g.box(540, 125, 720, 205, "マイコン U25", ["STM32G431", "PCと通信・測定手順を実行"])
     g.box(760, 125, 940, 205, "設定値 DAC U9", ["DAC8563 + 基準電圧 U8", "電位・電流の目標値"])
     g.box(990, 125, 1150, 205, "制御アンプ U10", ["CE に電流を流して", "目標値に合わせる"], BLUE)
-    g.box(540, 275, 720, 385, "保護回路（独立）", ["マイコンと無関係に動作", "過電流・過電圧の検出 U20",
+    g.box(540, 275, 720, 385, "保護回路（独立）", ["マイコンと無関係に動作", "過電流・過電圧の検出 U20/U34",
                                                 "ラッチ U22・非常停止 SW1", "見張りタイマ U26"], RED)
     g.box(990, 275, 1150, 365, "電位計 U14/U15/U27", ["RE と WE_S の差（E）", "RE と CE_S の差（Ece）"], BLUE)
     g.box(540, 465, 720, 575, "電源（LDO）", ["±13 V（U4, U5）", "3.3 V デジタル（U6）", "3.3 V アナログ（U7）",
                                            "→ 全回路へ"])
-    g.box(760, 465, 940, 555, "24 bit ADC U19", ["ADS131M04", "E・Ece・I・CE を同時測定"])
+    g.box(760, 465, 940, 555, "24 bit ADC U19", ["ADS131M04 + 保護バッファ U32", "E・Ece・I・CE を同時測定"])
     g.box(990, 465, 1150, 555, "電流計 (TIA) U16", ["4 レンジ切替 U17/U18", "±20 mA 〜 ±20 µA"], BLUE)
     g.rect(1190, 125, 1270, 555, GRAY)
     for i, (s, w) in enumerate([("リレー", 700), ("", 0), ("K1: CE/RE", 400), ("K2: WE/WE_S", 400),
