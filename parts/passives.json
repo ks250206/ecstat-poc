@@ -1220,6 +1220,34 @@
     "C5137620",
     "C92671"
    ]
+  },
+  "kind=R|pkg=0603|tol=1%|value=10M": {
+   "spec": {
+    "kind": "R",
+    "value": "10M",
+    "pkg": "0603",
+    "tol": "1%"
+   },
+   "keyword": "10MΩ 0603",
+   "candidates": 21,
+   "choice": {
+    "lcsc": "C7250",
+    "mpn": "0603WAF1005T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0603",
+    "library": "basic",
+    "preferred": false,
+    "stock": 591363,
+    "price_1": 0.0022,
+    "category": "Chip Resistor - Surface Mount",
+    "describe": "-55℃~+155℃ 100mW 10MΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+    "datasheet": "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010216_UNI-ROYAL-Uniroyal-Elec-0603WAF1005T5E_C7250.pdf"
+   },
+   "runner_up": [
+    "C114606",
+    "C2930145",
+    "C22356357"
+   ]
   }
  }
 }

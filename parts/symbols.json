@@ -3227,83 +3227,6 @@
    }
   ]
  },
- "C441186": {
-  "name": "KF2EDGR-3.81-6P",
-  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
-  "symbolUuid": "3f84e7ff9e7e4e728631d759091839c0",
-  "footprintUuid": "daa905df816a4491a0d10f08bda2b427",
-  "model3D": "CONN-TH_6P-P3.81_KF2EDGR-3.81-6P",
-  "mpn": "KF2EDGR-3.81-6P",
-  "footprintName": "弯插,P=3.81mm",
-  "jlcClass": "Extended Part",
-  "datasheet": "https://item.szlcsc.com/datasheet/KF2EDGR-3.81-6P/441159.html",
-  "parts": [
-   {
-    "bodyBBox": {
-     "minX": -10,
-     "minY": -35,
-     "maxX": 10,
-     "maxY": 35
-    },
-    "pins": [
-     {
-      "n": "1",
-      "name": "1",
-      "x": -20,
-      "y": 25,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "2",
-      "name": "2",
-      "x": -20,
-      "y": 15,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "3",
-      "name": "3",
-      "x": -20,
-      "y": 5,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "4",
-      "name": "4",
-      "x": -20,
-      "y": -5,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "5",
-      "name": "5",
-      "x": -20,
-      "y": -15,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     },
-     {
-      "n": "6",
-      "name": "6",
-      "x": -20,
-      "y": -25,
-      "side": "left",
-      "len": 10,
-      "dir": "IN"
-     }
-    ]
-   }
-  ]
- },
  "C441182": {
   "name": "KF2EDGR-3.81-2P",
   "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
@@ -5738,6 +5661,240 @@
       "name": "6",
       "x": -20,
       "y": -25,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C110074": {
+  "name": "OPA2192IDR",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "3ee8f868300c465eb7d483ed9ddce9a7",
+  "footprintUuid": "1645372dca8547f19e87c6a19f78de2a",
+  "model3D": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+  "mpn": "OPA2192IDR",
+  "footprintName": "SOIC-8",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://www.ti.com/cn/lit/ds/symlink/opa2192.pdf",
+  "parts": [
+   {
+    "subPartName": "OPA2192IDR.1",
+    "bodyBBox": {
+     "minX": -20.5,
+     "minY": -20.5,
+     "maxX": 20.5,
+     "maxY": 20.5
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "VINA-",
+      "x": -40,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "3",
+      "name": "VINA+",
+      "x": -40,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "4",
+      "name": "VSS",
+      "x": 0,
+      "y": -40,
+      "side": "bottom",
+      "len": 20,
+      "dir": "Power"
+     },
+     {
+      "n": "1",
+      "name": "VOUTA",
+      "x": 40,
+      "y": 0,
+      "side": "right",
+      "len": 20,
+      "dir": "OUT"
+     },
+     {
+      "n": "8",
+      "name": "VDD",
+      "x": 0,
+      "y": 40,
+      "side": "top",
+      "len": 20,
+      "dir": "Power"
+     }
+    ]
+   },
+   {
+    "subPartName": "OPA2192IDR.2",
+    "bodyBBox": {
+     "minX": -20.5,
+     "minY": -20.5,
+     "maxX": 20.5,
+     "maxY": 20.5
+    },
+    "pins": [
+     {
+      "n": "6",
+      "name": "VINB-",
+      "x": -40,
+      "y": 10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "5",
+      "name": "VINB+",
+      "x": -40,
+      "y": -10,
+      "side": "left",
+      "len": 20,
+      "dir": "Undefined"
+     },
+     {
+      "n": "7",
+      "name": "VOUTB",
+      "x": 40,
+      "y": 0,
+      "side": "right",
+      "len": 20,
+      "dir": "OUT"
+     }
+    ]
+   }
+  ]
+ },
+ "C441187": {
+  "name": "KF2EDGR-3.81-7P",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "aa624d951baf4dbb9cf4dc6c1d26429f",
+  "footprintUuid": "98c2fc1e0030408ea68d966a8b8190d1",
+  "model3D": "CONN-TH_7P-P3.81_KF2EDGR-3.81-7P",
+  "mpn": "KF2EDGR-3.81-7P",
+  "footprintName": "弯插,P=3.81mm",
+  "jlcClass": "Extended Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/KF2EDGR-3.81-7P/441160.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -40,
+     "maxX": 10,
+     "maxY": 40
+    },
+    "pins": [
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 30,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "2",
+      "name": "2",
+      "x": -20,
+      "y": 20,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "3",
+      "name": "3",
+      "x": -20,
+      "y": 10,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "4",
+      "name": "4",
+      "x": -20,
+      "y": 0,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "5",
+      "name": "5",
+      "x": -20,
+      "y": -10,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "6",
+      "name": "6",
+      "x": -20,
+      "y": -20,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "7",
+      "name": "7",
+      "x": -20,
+      "y": -30,
+      "side": "left",
+      "len": 10,
+      "dir": "IN"
+     }
+    ]
+   }
+  ]
+ },
+ "C7250": {
+  "name": "0603WAF1005T5E",
+  "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+  "symbolUuid": "4c7038b007e04d5abf8bb7133a70929f",
+  "footprintUuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "model3D": "R0603",
+  "mpn": "0603WAF1005T5E",
+  "footprintName": "0603",
+  "jlcClass": "Basic Part",
+  "datasheet": "https://item.szlcsc.com/datasheet/0603WAF1005T5E/7726.html",
+  "parts": [
+   {
+    "bodyBBox": {
+     "minX": -10,
+     "minY": -4,
+     "maxX": 10,
+     "maxY": 4
+    },
+    "pins": [
+     {
+      "n": "2",
+      "name": "2",
+      "x": 20,
+      "y": 0,
+      "side": "right",
+      "len": 10,
+      "dir": "IN"
+     },
+     {
+      "n": "1",
+      "name": "1",
+      "x": -20,
+      "y": 0,
       "side": "left",
       "len": 10,
       "dir": "IN"

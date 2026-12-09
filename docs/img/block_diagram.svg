@@ -54,10 +54,10 @@
 <polygon points="1150,510 1159.0,505.5 1159.0,514.5" fill="#444"/>
 <text x="1170" y="502" font-size="10" font-weight="400" fill="#222" text-anchor="middle">WE</text>
 <polyline points="1270,335 1300,335" fill="none" stroke="#444" stroke-width="3"/>
-<text x="1285" y="327" font-size="10" font-weight="400" fill="#222" text-anchor="middle">6本</text>
+<text x="1285" y="327" font-size="10" font-weight="400" fill="#222" text-anchor="middle">7本</text>
 <polyline points="990,330 870,330 870,465" fill="none" stroke="#444" stroke-width="1.6"/>
 <polygon points="870,465 865.5,456.0 874.5,456.0" fill="#444"/>
-<text x="930" y="322" font-size="10.5" font-weight="400" fill="#222" text-anchor="middle">電位 E</text>
+<text x="930" y="322" font-size="10.5" font-weight="400" fill="#222" text-anchor="middle">電位 E・Ece</text>
 <polyline points="990,510 940,510" fill="none" stroke="#444" stroke-width="1.6"/>
 <polygon points="940,510 949.0,505.5 949.0,514.5" fill="#444"/>
 <text x="965" y="502" font-size="10" font-weight="400" fill="#222" text-anchor="middle">電流 I</text>
@@ -104,9 +104,9 @@
 <text x="550" y="355" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">ラッチ U22・非常停止 SW1</text>
 <text x="550" y="373" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">見張りタイマ U26</text>
 <rect x="990" y="275" width="160" height="90" rx="6" fill="#e8f0fb" stroke="#555" stroke-width="1.2"/>
-<text x="1000" y="299" font-size="14" font-weight="700" fill="#222" text-anchor="start">電位計 U14/U15</text>
-<text x="1000" y="319" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">高入力抵抗アンプ</text>
-<text x="1000" y="337" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">RE と WE_S の電位差</text>
+<text x="1000" y="299" font-size="14" font-weight="700" fill="#222" text-anchor="start">電位計 U14/U15/U27</text>
+<text x="1000" y="319" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">RE と WE_S の差（E）</text>
+<text x="1000" y="337" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">RE と CE_S の差（Ece）</text>
 <rect x="540" y="465" width="180" height="110" rx="6" fill="#fff" stroke="#555" stroke-width="1.2"/>
 <text x="550" y="489" font-size="14" font-weight="700" fill="#222" text-anchor="start">電源（LDO）</text>
 <text x="550" y="509" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">±13 V（U4, U5）</text>
@@ -116,7 +116,7 @@
 <rect x="760" y="465" width="180" height="90" rx="6" fill="#fff" stroke="#555" stroke-width="1.2"/>
 <text x="770" y="489" font-size="14" font-weight="700" fill="#222" text-anchor="start">24 bit ADC U19</text>
 <text x="770" y="509" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">ADS131M04</text>
-<text x="770" y="527" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">電位・電流・CE を同時測定</text>
+<text x="770" y="527" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">E・Ece・I・CE を同時測定</text>
 <rect x="990" y="465" width="160" height="90" rx="6" fill="#e8f0fb" stroke="#555" stroke-width="1.2"/>
 <text x="1000" y="489" font-size="14" font-weight="700" fill="#222" text-anchor="start">電流計 (TIA) U16</text>
 <text x="1000" y="509" font-size="11.5" font-weight="400" fill="#333" text-anchor="start">4 レンジ切替 U17/U18</text>
@@ -125,16 +125,15 @@
 <text x="1230" y="160" font-size="14" font-weight="700" fill="#222" text-anchor="middle">リレー</text>
 <text x="1230" y="204" font-size="11" font-weight="400" fill="#222" text-anchor="middle">K1: CE/RE</text>
 <text x="1230" y="226" font-size="11" font-weight="400" fill="#222" text-anchor="middle">K2: WE/WE_S</text>
-<text x="1230" y="248" font-size="11" font-weight="400" fill="#222" text-anchor="middle">セル切断</text>
-<text x="1230" y="292" font-size="11" font-weight="400" fill="#222" text-anchor="middle">K3</text>
-<text x="1230" y="314" font-size="11" font-weight="400" fill="#222" text-anchor="middle">2電極</text>
-<text x="1230" y="336" font-size="11" font-weight="400" fill="#222" text-anchor="middle">切替</text>
+<text x="1230" y="248" font-size="11" font-weight="400" fill="#222" text-anchor="middle">K3: CE_S</text>
+<text x="1230" y="292" font-size="11" font-weight="400" fill="#222" text-anchor="middle">セル切断</text>
 <rect x="1300" y="215" width="140" height="240" rx="6" fill="#fffbe6" stroke="#555" stroke-width="1.2"/>
 <text x="1370" y="243" font-size="14" font-weight="700" fill="#222" text-anchor="middle">セル端子 J2</text>
 <text x="1312" y="272" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">CE 対極</text>
-<text x="1312" y="300" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">RE 参照極</text>
-<text x="1312" y="328" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">WE_S 作用極(検出)</text>
-<text x="1312" y="356" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">WE 作用極</text>
-<text x="1312" y="384" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">GUARD シールド</text>
-<text x="1312" y="412" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">GND</text>
+<text x="1312" y="298" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">CE_S 対極(検出)</text>
+<text x="1312" y="324" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">RE 参照極</text>
+<text x="1312" y="350" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">WE_S 作用極(検出)</text>
+<text x="1312" y="376" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">WE 作用極</text>
+<text x="1312" y="402" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">GUARD シールド</text>
+<text x="1312" y="428" font-size="11.5" font-weight="400" fill="#222" text-anchor="start">GND</text>
 </svg>

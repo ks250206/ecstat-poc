@@ -16,11 +16,11 @@
   "boards": 5
  },
  {
-  "ref": "C3,C5,C6,C8,C28,C30,C31,C32,C38,C39,C40,C41,C42,C43,C44,C45,C46,C47,C52,C53,C55,C57,C63,C66,C67,C69,C70,C71,C72,C73,C74,C75,C78,C81,C82,C83",
+  "ref": "C3,C5,C6,C8,C28,C30,C31,C32,C38,C39,C40,C41,C42,C43,C44,C45,C46,C47,C52,C53,C55,C57,C63,C66,C67,C69,C70,C71,C72,C73,C74,C75,C78,C81,C82,C83,C84,C85",
   "lcsc": "C14663",
   "mpn": "CC0603KRX7R9BB104",
   "value": "100nF",
-  "qty": 36,
+  "qty": 38,
   "boards": 5
  },
  {
@@ -112,19 +112,19 @@
   "boards": 5
  },
  {
-  "ref": "D1,D2,D3",
+  "ref": "D1,D2,D3,D5",
   "lcsc": "C40919",
   "mpn": "",
   "value": "BAV199",
-  "qty": 3,
+  "qty": 4,
   "boards": 5
  },
  {
-  "ref": "D4,D5",
+  "ref": "D4",
   "lcsc": "C81598",
   "mpn": "",
   "value": "flyback",
-  "qty": 2,
+  "qty": 1,
   "boards": 5
  },
  {
@@ -145,7 +145,7 @@
  },
  {
   "ref": "J2",
-  "lcsc": "C441186",
+  "lcsc": "C441187",
   "mpn": "",
   "value": "CELL",
   "qty": 1,
@@ -200,11 +200,11 @@
   "boards": 5
  },
  {
-  "ref": "Q1,Q2",
+  "ref": "Q1",
   "lcsc": "C20917",
   "mpn": "",
   "value": "AO3400A K1",
-  "qty": 2,
+  "qty": 1,
   "boards": 5
  },
  {
@@ -224,15 +224,15 @@
   "boards": 5
  },
  {
-  "ref": "R4,R5,R7,R18,R19,R21,R22,R39,R50,R53,R61,R62,R64,R69",
+  "ref": "R4,R5,R7,R18,R19,R21,R22,R39,R50,R53,R61,R62,R64",
   "lcsc": "C25803",
   "mpn": "0603WAF1003T5E",
   "value": "100k",
-  "qty": 14,
+  "qty": 13,
   "boards": 5
  },
  {
-  "ref": "R6,R8,R10,R59,R70,R72",
+  "ref": "R6,R8,R10,R59,R68,R70",
   "lcsc": "C25804",
   "mpn": "0603WAF1002T5E",
   "value": "10k",
@@ -240,11 +240,11 @@
   "boards": 5
  },
  {
-  "ref": "R9,R24,R25,R49,R60,R67,R71",
+  "ref": "R9,R24,R25,R49,R60,R67,R69,R71",
   "lcsc": "C21190",
   "mpn": "0603WAF1001T5E",
   "value": "1k",
-  "qty": 7,
+  "qty": 8,
   "boards": 5
  },
  {
@@ -304,27 +304,27 @@
   "boards": 5
  },
  {
-  "ref": "R26,R63,R68",
+  "ref": "R26,R63",
   "lcsc": "C22775",
   "mpn": "0603WAF1000T5E",
   "value": "100",
-  "qty": 3,
-  "boards": 5
- },
- {
-  "ref": "R27,R29",
-  "lcsc": "C865586",
-  "mpn": "RT0805BRD0760K4L",
-  "value": "60.4k",
   "qty": 2,
   "boards": 5
  },
  {
-  "ref": "R28,R30,R31,R32,R33,R34,R66",
+  "ref": "R27,R29,R73,R75",
+  "lcsc": "C865586",
+  "mpn": "RT0805BRD0760K4L",
+  "value": "60.4k",
+  "qty": 4,
+  "boards": 5
+ },
+ {
+  "ref": "R28,R30,R31,R32,R33,R34,R66,R74,R76",
   "lcsc": "C110775",
   "mpn": "RT0805BRD0710KL",
   "value": "10k",
-  "qty": 7,
+  "qty": 9,
   "boards": 5
  },
  {
@@ -412,6 +412,14 @@
   "lcsc": "C328437",
   "mpn": "PTFR0805B1K00N9",
   "value": "1k",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "R72",
+  "lcsc": "C7250",
+  "mpn": "0603WAF1005T5E",
+  "value": "10M",
   "qty": 1,
   "boards": 5
  },
@@ -596,6 +604,14 @@
   "lcsc": "C20032",
   "mpn": "",
   "value": "TPS3828-33 watchdog",
+  "qty": 1,
+  "boards": 5
+ },
+ {
+  "ref": "U27",
+  "lcsc": "C110074",
+  "mpn": "",
+  "value": "OPA2192 (A CE_S buffer, B E_CE diff)",
   "qty": 1,
   "boards": 5
  },

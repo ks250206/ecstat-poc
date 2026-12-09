@@ -55,11 +55,11 @@ FIXED = {
     "PS2": (XB, 21.5, 0),              # B0505S: pins 1-2 | 3-4
     "U3": (XB, 33.0, 270),             # ADuM3160: side 1 (pins 1-8) left of the barrier
     # cell side (right edge)
-    "J2": (91.9, 50.0, 90),            # pluggable header, plug side at the right edge
+    "J2": (91.9, 50.0, 90),            # 7-pin pluggable header, plug side at the right edge
     "J3": (91.9, 82.0, 90),
     "K1": (84.0, 44.0, 0),             # CE/RE disconnect, pins 4/5 face J2
     "K2": (84.0, 57.0, 0),             # WE/WE_S disconnect
-    "K3": (72.5, 50.5, 0),             # 2-electrode bridge
+    "K3": (84.0, 32.5, 0),             # CE_S disconnect, pole B (pins 5-7) faces J2 pin 2
     # analog core
     "U13": (74.0, 33.0, 0),            # CE switch
     "U10": (62.0, 22.0, 0),            # control amplifier
@@ -67,6 +67,7 @@ FIXED = {
     "U12": (62.0, 11.0, 0),            # compensation select
     "U14": (63.0, 42.0, 0),            # electrometer
     "U15": (52.0, 42.0, 0),            # difference / sense / inverting
+    "U27": (70.5, 41.5, 0),            # CE_S buffer + E_CE difference amp
     "U16": (68.0, 63.0, 0),            # TIA
     "U17": (60.0, 70.0, 0),            # range force
     "U18": (60.0, 58.5, 0),            # range sense
