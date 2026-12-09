@@ -7,9 +7,12 @@
     ... check_pcb.py copper --gerber path/to/ecstat-ep_gerber.zip                # that archive only
 
 silk    Designators and labels as EasyEDA really drew them (text boxes returned by
-        06_build_pcb.js, build/pcb_build.json) against every pad, every part outline, every other
-        text and the board edge.  A text on a part (or under it, once the part is mounted), on a
-        pad or on another text is an error.
+        06_build_pcb.js or, after routing, 13_silk_pcb.js: build/pcb_build.json) against every pad,
+        every part outline, every other text, the board edge and the vias.  A text on a part (or
+        under it, once the part is mounted), on a pad or on another text is an error.  The vias
+        are every via on the board once eeda.py pcb-silk has run (gen_pcb.py --silk writes them to
+        build/pcb_pads.json), else the hand-placed ones; a text on a via is an error unless
+        gen_pcb.py found no other place for it (marked overVias in the plan; the vias are tented).
 copper  Rebuilds the netlist from the Gerber copper layers and the plated drills, without using
         EasyEDA's own net data: every connected piece of copper (across layers through plated holes)
         must hold the pads of one net only (else: short), and every net must be one piece (else:
@@ -108,8 +111,23 @@ def check_silk(geo: dict) -> dict:
         for kind, key, r in boxes:
             if overlap(r, (hx - k, hy - k, hx + k, hy + k)):
                 errors.append(f"{key}: text on mounting hole")
+    vias = geo.get("boardVias") or [[v["x"], v["y"], v["d"]] for v in geo.get("plannedVias", [])]
+    allowed: dict[str, int] = {}
+    for t in geo["silkPlan"]:
+        k = t["key"] if t["kind"] == "des" else t.get("text", t["key"])
+        allowed[k] = allowed.get(k, 0) + t.get("overVias", 0)
+    on_via: dict[str, int] = {}
+    for x, y, d in vias:
+        k = d / 2 + 0.05
+        for kind, key, r in boxes:
+            if overlap(r, (x - k, y - k, x + k, y + k)):
+                on_via[key] = on_via.get(key, 0) + 1
+    for key, n in sorted(on_via.items()):
+        if n > allowed.get(key, 0):
+            errors.append(f"{key}: text on {n} via(s)")
     return {"texts": len(boxes), "hidden": silk.get("hidden", []), "missing": silk.get("missing", []),
-            "maxGrowthOverPlan_mm": round(worst, 3), "errors": errors}
+            "maxGrowthOverPlan_mm": round(worst, 3), "vias": len(vias),
+            "viasFrom": "board" if geo.get("boardVias") else "hand-placed", "textsOnVias": on_via, "errors": errors}
 
 
 def fmt(r):
@@ -549,7 +567,8 @@ def main() -> int:
         rep["silk"] = check_silk(geo)
         r = rep["silk"]
         print(f"silk: {r['texts']} texts, hidden {r['hidden']}, text boxes up to {r['maxGrowthOverPlan_mm']} mm "
-              f"larger than planned, {len(r['errors'])} problems")
+              f"larger than planned, {len(r['errors'])} problems; checked against {r['vias']} vias "
+              f"({r['viasFrom']}), texts on a via (no other place): {r['textsOnVias'] or 'none'}")
         for e in r["errors"][:40]:
             print("  SILK:", e)
         bad += len(r["errors"])

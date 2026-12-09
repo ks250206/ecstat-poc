@@ -22,8 +22,13 @@ try {
 } catch (e) {
   out.log.push('engine info: ' + e.message); // informative only
 }
+// The orthographic zoom ("scale") counts in device pixels: on a Retina screen (devicePixelRatio 2)
+// the same scale drew the board at half the size.  The scales in eeda.py are for a ratio of 1.
+const dpr = Number(globalThis.devicePixelRatio) || 1;
+out.devicePixelRatio = dpr;
 for (const v of A.views || []) {
   const { tag, ...pose } = v;
+  if (pose.scale) pose.scale *= dpr;
   await eda.pcb_3DPreview.setCamera(pose);
   await new Promise((r) => setTimeout(r, 4000));
   const img = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(pv);

@@ -7,7 +7,10 @@
     python3 scripts/eeda.py sch-check  # ERC / export / compare only (no rebuild)
     python3 scripts/eeda.py pcb        # PCB: probe/import, place (gen_pcb.py), board features,
                                        #      silk, autoroute, pours, DRC, save (js/05..09),
-                                       #      silkscreen check (check_pcb.py silk)
+                                       #      then pcb-silk
+    python3 scripts/eeda.py pcb-silk   # PCB: designators / labels placed again clear of every via
+                                       #      on the routed board (gen_pcb.py --silk, js/13), DRC,
+                                       #      save, silkscreen check (check_pcb.py silk)
     python3 scripts/eeda.py pcb-finish # PCB: pours + DRC + save only
     python3 scripts/eeda.py pcb-repair # PCB: rip up DRC-flagged copper, re-route, pour, DRC
     python3 scripts/eeda.py outputs    # fabrication + documentation exports, then the netlist
@@ -171,11 +174,40 @@ def pcb(route: bool = True) -> int:
                                           "testPads", "designators", "texts", "saved")})
     silk_rc = run_py("check_pcb.py", "silk")     # designators / labels as EasyEDA drew them
     plan = json.loads((BUILD / "pcb_plan.json").read_text())
-    if route and route_pcb(plan["route"]):
+    if not route:
+        return pcb_finish(plan) or silk_rc
+    if route_pcb(plan["route"]):
         return 1
     rc = pcb_finish(plan)
-    rc = repair_loop(plan) if (rc and route) else rc
-    return rc or silk_rc
+    rc = repair_loop(plan) if rc else rc
+    # the silkscreen was placed before routing, when only the hand-placed vias were known
+    return rc or pcb_silk()
+
+
+def pcb_silk() -> int:
+    """Designators / labels placed again clear of every via on the routed board: the vias are read
+    from the board, gen_pcb.py --silk places the texts again, js/13_silk_pcb.js moves them, runs the
+    DRC and saves; then check_pcb.py silk checks the text boxes EasyEDA drew against the vias too."""
+    v = invoke(SCRIPTS / "js" / "13_silk_pcb.js", {}, timeout_ms=300_000)
+    BUILD.mkdir(exist_ok=True)
+    (BUILD / "board_vias.json").write_text(json.dumps({"vias": v["vias"]}))
+    if run_py("gen_pcb.py", "--silk", str(BUILD / "board_vias.json")):
+        return 1
+    plan = json.loads((BUILD / "pcb_plan.json").read_text())
+    args = {"apply": True, **{k: plan[k] for k in ("designators", "hiddenDesignators", "texts")}}
+    w = invoke(SCRIPTS / "js" / "13_silk_pcb.js", args, timeout_ms=900_000)
+    build = json.loads((BUILD / "pcb_build.json").read_text())
+    build["silk"] = w["silk"]          # the text boxes check_pcb.py silk reads
+    (BUILD / "pcb_build.json").write_text(json.dumps(build, indent=1))
+    (BUILD / "drc_silk.json").write_text(json.dumps(w["drc"], indent=1, ensure_ascii=False))
+    s, d = w["silk"], w["drc"]
+    print(f"silk moved: {len(s['designators'])} designators, {len(s['texts'])} labels "
+          f"({w['labelsRemoved']} old labels removed), hidden {s['hidden']}, missing {s['missing']}; saved: {w['saved']}")
+    print(f"DRC: {d['state']} total={d.get('totalCount')} failedRules={d.get('failedItems')}")
+    for k, n in sorted(d.get("byRule", {}).items(), key=lambda kv: -kv[1]):
+        print(f"  {n:5d}  {k}")
+    rc = run_py("check_pcb.py", "silk")
+    return 1 if (rc or s["missing"] or d["state"] != "passed" or not w["saved"]) else 0
 
 
 def pad_net_diff(probe: dict, design) -> list:
@@ -251,7 +283,8 @@ def pcb_3d() -> int:
     c, z = 1968.5, 31.5   # board centre (mil) and top surface
     # The zoom must be given: without "scale" the views inherit whatever zoom the preview opened
     # with (0.162 in a fresh 4.1.126 session), which cut the board edges off.  0.12 shows the whole
-    # 100 x 100 mm board with a margin in all three views.
+    # 100 x 100 mm board with a margin in all three views.  This is for a devicePixelRatio of 1:
+    # 12_pcb_3d_images.js multiplies it by the screen's ratio (a Retina screen halved the board).
     scale = 0.12
     views = [
         {"tag": "top", "position": {"x": c, "y": c, "z": 9000}, "target": {"x": c, "y": c, "z": z},
@@ -309,6 +342,8 @@ def main() -> int:
         return pcb(False)
     if cmd == "pcb-finish":
         return pcb_finish()
+    if cmd == "pcb-silk":
+        return pcb_silk()
     if cmd == "pcb-repair":
         return repair_loop(json.loads((BUILD / "pcb_plan.json").read_text()))
     if cmd == "3d":

@@ -3,12 +3,17 @@
 and silkscreen layout (EasyEDA Pro, 4 layers, all parts on TOP).
 
     python3 scripts/gen_pcb.py            # needs build/pcb_geom.json (05_probe_pcb.js)
+    python3 scripts/gen_pcb.py --silk build/board_vias.json
+                                          # after routing: silkscreen again, clear of every via
+                                          # on the board (eeda.py pcb-silk, js/13_silk_pcb.js)
 
 Reads  design.py (netlist) and build/pcb_geom.json (footprint geometry probed from the PCB)
 Writes build/pcb_plan.json       placements, hand-routed copper, outline, isolation band, pours,
                                  keep-outs, test pads, holes, silkscreen (designators, labels)
        build/pcb_place.svg       placement preview
        build/06_build_pcb.gen.js PLAN + scripts/js/06_build_pcb.js
+       build/pcb_pads.json       geometry for check_pcb.py
+With --silk only the silkscreen part of pcb_plan.json / pcb_pads.json and the preview change.
 
 Floorplan (board 100 x 100 mm, origin bottom-left, Y up):
   * USB corner (x < XB, y < YB) holds everything on the USB ground (GND_USB).  An L-shaped,
@@ -169,7 +174,7 @@ MCU_MAX_X = 44.0
 SILK_SIZES = (1.0, 0.8)       # text height (mm): JLCPCB asks >= 0.8 mm, recommends 1.0 mm
 SILK_LINE = {1.0: 0.18, 0.8: 0.15, 1.6: 0.25}   # stroke (mm), >= 0.15 mm
 CHAR_W = 0.62                 # character advance / text height of EasyEDA's default font
-TEXT_H = 1.1                  # text box height / text height (checked by 13_check_silk.js)
+TEXT_H = 1.1                  # text box height / text height (checked by check_pcb.py silk)
 SILK_PAD_GAP = 0.15           # text keeps this far from pads (copper exposed)
 SILK_EDGE = 0.4               # and from the board edge
 
@@ -1206,14 +1211,18 @@ def board_labels(p: Placer) -> list[tuple]:
 
 
 def place_silk(p: Placer, tps: list[dict], vias=()):
-    """Designators and labels on TOP silk where they cover no pad, no part body and no other text.
+    """Designators and labels on TOP silk where they cover no pad, no via, no part body and no other
+    text.  vias: (net, x, y) or (net, x, y, diameter), mm; before routing the hand-placed ones, after
+    routing every via on the board (--silk).
 
     Each text tries positions on the four sides of its part (gap 0.1-1.2 mm, sliding along the
     side, horizontal or vertical, 1.0 mm then 0.8 mm high) and takes the cheapest free one, most
     constrained parts first.  A position closer to another part's body than to its own is not
-    used (the label would name the wrong part).  Texts without any free position are hidden
-    (they stay on the assembly drawing)."""
-    pads, bodies = Grid(), Grid()
+    used (the label would name the wrong part).  A text without a free position tries a wider
+    search; if that fails too, it takes the place that covers the fewest vias (vias are tented: the
+    ink over the hole is lost, the rest of the text stays readable) and is marked "overVias".  Texts
+    with no place at all are hidden (they stay on the assembly drawing)."""
+    pads, bodies, vgrid = Grid(), Grid(), Grid()
     for ref in p.pos:
         for n, net, r in p.pad_rects(ref):
             pads.add((r[0] - SILK_PAD_GAP, r[1] - SILK_PAD_GAP, r[2] + SILK_PAD_GAP, r[3] + SILK_PAD_GAP), ref)
@@ -1222,15 +1231,18 @@ def place_silk(p: Placer, tps: list[dict], vias=()):
     for hx, hy in HOLES:
         k = HOLE_D / 2 + 0.4
         pads.add((hx - k, hy - k, hx + k, hy + k), "HOLE")
-    for _, vx, vy in vias:
-        k = VIA_D / 2 + SILK_PAD_GAP
-        pads.add((vx - k, vy - k, vx + k, vy + k), "VIA")
+    for v in vias:
+        vx, vy = v[1], v[2]
+        k = (v[3] if len(v) > 3 else VIA_D) / 2 + SILK_PAD_GAP
+        vgrid.add((vx - k, vy - k, vx + k, vy + k), "VIA")
     texts = Grid()
 
-    def free(r, own):
+    def free(r, own, via_ok=False):
         if r[0] < SILK_EDGE or r[1] < SILK_EDGE or r[2] > W - SILK_EDGE or r[3] > H - SILK_EDGE:
             return False
         if any(overlap(r, q) for q, _ in pads.near(r)):
+            return False
+        if not via_ok and any(overlap(r, q) for q, _ in vgrid.near(r)):
             return False
         if any(overlap(r, q) for q, _ in bodies.near(r)):
             return False
@@ -1244,15 +1256,19 @@ def place_silk(p: Placer, tps: list[dict], vias=()):
                     return False
         return True
 
-    def candidates(box, text, sizes):
+    def candidates(box, text, sizes, far=False):
+        """far: the wider search for a text that found no place in the normal one."""
         cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        gaps = (0.1, 0.35, 0.7, 1.2, 1.8) + ((0.5, 1.0, 1.5, 2.2, 2.6) if far else ())
+        slides = (0.0, -0.4, 0.4, -0.8, 0.8, -1.5, 1.5, -2.5, 2.5, -3.5, 3.5) + (
+            (-0.2, 0.2, -0.6, 0.6, -1.1, 1.1, -2.0, 2.0, -3.0, 3.0, -4.5, 4.5) if far else ())
         out = []
         for si, s in enumerate(sizes):
             for rr in (0, 90):
                 w, h = text_wh(text, s, rr)
-                for gap in (0.1, 0.35, 0.7, 1.2, 1.8):
+                for gap in gaps:
                     for side, pen in (("top", 0.0), ("right", 0.15), ("bottom", 0.25), ("left", 0.35)):
-                        for sl in (0.0, -0.4, 0.4, -0.8, 0.8, -1.5, 1.5, -2.5, 2.5, -3.5, 3.5):
+                        for sl in slides:
                             if side == "top":
                                 x, y = cx + sl, box[3] + gap + h / 2
                             elif side == "bottom":
@@ -1293,12 +1309,22 @@ def place_silk(p: Placer, tps: list[dict], vias=()):
             hidden.append(text)
     for kind, key, text, box, sizes in sorted(items, key=lambda it: (nfree[it[1]], it[1])):
         got = next((c for c in cands[key] if free(c[5], (box, key))), None)
+        far = None if got else candidates(box, text, sizes, far=True)
+        got = got or next((c for c in far if free(c[5], (box, key))), None)
+        n_via = 0
+        if not got:
+            ok = [(sum(1 for q, _ in vgrid.near(c[5]) if overlap(c[5], q)), c[0], i)
+                  for i, c in enumerate(far) if free(c[5], (box, key), via_ok=True)]
+            if ok:
+                n_via, _, i = min(ok)
+                got = far[i]
         if not got:
             hidden.append(key)
             continue
         _, x, y, s, rr, r = got
         texts.add(r, key)
-        placed.append({"kind": kind, "key": key, "text": text, "x": x, "y": y, "rot": rr, "size": s, "rect": r})
+        placed.append({"kind": kind, "key": key, "text": text, "x": x, "y": y, "rot": rr, "size": s, "rect": r,
+                       **({"overVias": n_via} if n_via else {})})
     return placed, hidden
 
 
@@ -1506,7 +1532,8 @@ def write_svg(p: Placer, tps, pre: Pre, silk: list[dict], path: Path):
     path.write_text("\n".join(out))
 
 
-def main() -> int:
+def layout():
+    """Placement, hand-routed copper and test pads (deterministic: --silk computes it again)."""
     D.apply_passives()
     geo = load_geometry()
     missing = [c.ref for c in D.COMPS if c.ref not in geo]
@@ -1533,13 +1560,78 @@ def main() -> int:
         for b in bad:
             print("PREROUTE:", b)
         raise SystemExit(f"{len(bad)} problems in the hand-routed copper")
-    silk, hidden = place_silk(p, tps, pre.vias)
+    return p, pre, tps, keep
+
+
+def mil(v: float) -> float:
+    return round(v * MM, 3)
+
+
+def silk_fields(p: Placer, silk: list[dict], hidden: list[str]) -> dict:
+    """The silkscreen part of pcb_plan.json (mil), as 06_build_pcb.js / 13_silk_pcb.js apply it."""
     lost = [t for t in hidden if t in J2_NAMES or t == "E-STOP"]
     if lost:
         raise SystemExit(f"no room for the labels {lost}")
+    return {
+        "designators": [{"ref": t["key"], "x": mil(t["x"]), "y": mil(t["y"]), "rot": t["rot"], "size": mil(t["size"]),
+                         "line": mil(SILK_LINE.get(t["size"], 0.15))} for t in silk if t["kind"] == "des"],
+        "hiddenDesignators": sorted(h for h in hidden if h in p.comps),
+        "texts": [{"text": t["text"], "x": mil(t["x"]), "y": mil(t["y"]), "rot": t["rot"], "size": mil(t["size"]),
+                   "line": mil(SILK_LINE.get(t["size"], 0.15))} for t in silk if t["kind"] == "label"],
+    }
+
+
+def silk_rects(silk: list[dict]) -> list[dict]:
+    """The planned text boxes (mm) for check_pcb.py silk."""
+    return [{"key": t["key"], "text": t["text"], "kind": t["kind"], "rect": [round(v, 4) for v in t["rect"]],
+             **({"overVias": t["overVias"]} if t.get("overVias") else {})} for t in silk]
+
+
+def silk_after_route(path: Path) -> int:
+    """Silkscreen again once the board is routed: every designator / label clear of every via the
+    router added (before routing only the hand-placed vias are known).  path: {"vias": [{x, y, d}]}
+    in mil, from 13_silk_pcb.js.  The placement is computed again and must be the one the board was
+    built from (build/pcb_plan.json); only the silkscreen fields of pcb_plan.json / pcb_pads.json and
+    the preview are rewritten."""
+    p, pre, tps, _ = layout()
+    plan = json.loads((BUILD / "pcb_plan.json").read_text())
+    built = {q["ref"]: (q["x"], q["y"], q["rot"]) for q in plan["placements"]}
+    now = {ref: (mil(x), mil(y), r) for ref, (x, y, r) in p.pos.items() if not ref.startswith("TP")}
+    if now != built:
+        diff = sorted(k for k in set(now) | set(built) if now.get(k) != built.get(k))
+        raise SystemExit(f"placement differs from build/pcb_plan.json (rebuild the board first): {diff[:10]}")
+    board = json.loads(path.read_text())["vias"]
+    vias = list(pre.vias) + [("", v["x"] / MM, v["y"] / MM, v["d"] / MM) for v in board]
+    silk, hidden = place_silk(p, tps, vias)
+    before = {d["ref"]: (d["x"], d["y"], d["rot"], d["size"]) for d in plan["designators"]}
+    plan.update(silk_fields(p, silk, hidden))
+    plan["silkVias"] = len(board)
+    (BUILD / "pcb_plan.json").write_text(json.dumps(plan, indent=1))
+    pads = json.loads((BUILD / "pcb_pads.json").read_text())
+    pads["silkPlan"] = silk_rects(silk)
+    pads["boardVias"] = [[round(v["x"] / MM, 4), round(v["y"] / MM, 4), round(v["d"] / MM, 4)] for v in board]
+    (BUILD / "pcb_pads.json").write_text(json.dumps(pads, indent=0))
+    write_svg(p, tps, pre, silk, BUILD / "pcb_place.svg")
+    moved = sum(1 for d in plan["designators"] if before.get(d["ref"]) != (d["x"], d["y"], d["rot"], d["size"]))
+    over = [f"{t['key']} ({t['overVias']})" for t in silk if t.get("overVias")]
+    print(f"silkscreen after routing, {len(board)} vias on the board: {len(plan['designators'])} designators "
+          f"({moved} moved), {len(plan['hiddenDesignators'])} hidden {plan['hiddenDesignators'][:12]}, "
+          f"{len(over)} on vias for lack of room {over}, "
+          f"{len(plan['texts'])} labels; wrote build/pcb_plan.json, build/pcb_pads.json, build/pcb_place.svg")
+    return 0
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["--silk"]:
+        if len(sys.argv) != 3:
+            raise SystemExit("--silk needs the via file (13_silk_pcb.js)")
+        return silk_after_route(Path(sys.argv[2]))
+    if sys.argv[1:]:
+        raise SystemExit(f"unknown arguments {sys.argv[1:]}")
+    p, pre, tps, keep = layout()
+    silk, hidden = place_silk(p, tps, pre.vias)
     usb, iso, band = regions(BAND_ROUTE)
     band_true = regions()[2]
-    mil = lambda v: round(v * MM, 3)  # noqa: E731
     plan = {
         "units": "mil",
         "board": {"w": mil(W), "h": mil(H)},
@@ -1555,11 +1647,7 @@ def main() -> int:
         ],
         "testPads": [{"name": t["name"], "net": t["net"], "x": mil(t["x"]), "y": mil(t["y"]), "d": mil(TP_D)} for t in tps],
         "holes": [{"x": mil(x), "y": mil(y), "d": mil(HOLE_D)} for x, y in HOLES],
-        "designators": [{"ref": t["key"], "x": mil(t["x"]), "y": mil(t["y"]), "rot": t["rot"], "size": mil(t["size"]),
-                         "line": mil(SILK_LINE.get(t["size"], 0.15))} for t in silk if t["kind"] == "des"],
-        "hiddenDesignators": sorted(h for h in hidden if h in p.comps),
-        "texts": [{"text": t["text"], "x": mil(t["x"]), "y": mil(t["y"]), "rot": t["rot"], "size": mil(t["size"]),
-                   "line": mil(SILK_LINE.get(t["size"], 0.15))} for t in silk if t["kind"] == "label"],
+        **silk_fields(p, silk, hidden),
         "silkModel": {"charW": CHAR_W, "textH": TEXT_H, "padGap": SILK_PAD_GAP},
         "model3D": MODEL3D,
     }
@@ -1597,7 +1685,7 @@ def main() -> int:
         "pads": [{"ref": ref, "n": n, "net": net, "rect": r3(r), "tht": n in p.geo[ref].tht}
                  for ref in p.pos for n, net, r in p.pad_rects(ref)],
         "bodies": {ref: r3(p.box_at(ref, *p.pos[ref])) for ref in p.pos if not ref.startswith("TP")},
-        "silkPlan": [{"key": t["key"], "text": t["text"], "kind": t["kind"], "rect": r3(t["rect"])} for t in silk],
+        "silkPlan": silk_rects(silk),
         "sensitive": sorted(pre.complete),
         "guardRings": [{"net": n, "w": W_GUARD, "pts": [list(q) for q in g]} for n, g in pre.guards],
         "guardedLines": dict(sorted(pre.guarded.items())),
