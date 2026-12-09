@@ -192,7 +192,7 @@ def repair_loop(plan: dict, rounds: int = 4) -> int:
         print(f"repair {i + 1}: {r['violations']} violations -> removed {r['lines']} tracks, {r['vias']} vias "
               f"on {len(r['nets'])} nets")
         if r.get("lockedFlagged"):
-            print("  hand-routed tracks in violations (kept, fix gen_pcb.py):", sorted(set(r["lockedFlagged"])))
+            print("  hand-routed tracks / vias in violations (kept, fix gen_pcb.py):", sorted(set(r["lockedFlagged"])))
         cfg = dict(plan["route"], keepExisting=True)
         if route_pcb(cfg):
             # the fast engine's local re-arrangement step can crash on kept copper: retry without it
@@ -205,9 +205,12 @@ def repair_loop(plan: dict, rounds: int = 4) -> int:
 
 def pcb_finish(plan: dict | None = None) -> int:
     plan = plan or json.loads((BUILD / "pcb_plan.json").read_text())
-    v = invoke(SCRIPTS / "js" / "09_finish_pcb.js", {"pours": plan["pours"]}, timeout_ms=900_000)
+    v = invoke(SCRIPTS / "js" / "09_finish_pcb.js", {"pours": plan["pours"], "smdPads": plan.get("smdPads", [])},
+               timeout_ms=900_000)
     (BUILD / "drc.json").write_text(json.dumps(v, indent=1, ensure_ascii=False))
     d = v["drc"]
+    if v.get("inPadVias"):
+        print("  router vias inside SMD pads, deleted:", [(w["net"], w["x"], w["y"]) for w in v["inPadVias"]])
     print("copper:", v["copper"], "pours:", len(v["pours"]), "saved:", v["saved"])
     print(f"DRC: {d['state']} total={d.get('totalCount')} failedRules={d.get('failedItems')}")
     for k, n in sorted(d.get("byRule", {}).items(), key=lambda kv: -kv[1]):

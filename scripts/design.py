@@ -352,7 +352,10 @@ part("Q", P["AO3400A"], "AO3400A K1 hold", S, {"1": "K1_G", "2": "GND", "3": "K1
      note="hold path through the 33 Ohm resistor; Q2 adds the full-voltage pull-in pulse")
 R("100", "CELL_ON", "K1_G", S)
 R("100k", "K1_G", "GND", S)
-part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"}, note="for the three coils K1-K3")
+# The coils hang on 5V_ISO_RAW, ahead of FB3: their pull-in current and switching steps then share no
+# copper with the filtered 5V_ISO that feeds the protection comparators and the TL431 threshold, and
+# FB3 + its 10 uF filter what the coils leave on the module output.
+part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO_RAW", "2": "K1_DRV"}, note="for the three coils K1-K3")
 # Poles in J2 order (CE, CE_S, RE, WE_S, WE from the bottom), so the board-side lines leave the
 # relays without crossing and the WE input has a relay to itself:
 #   K1: A = CE,  B = CE_S   (CE_S sits next to CE, which is at nearly the same potential)
@@ -360,13 +363,13 @@ part("D", P["D1N4148W"], "flyback", S, {"1": "5V_ISO", "2": "K1_DRV"}, note="for
 #   K3: B = WE,  A tied to GND (WE is the TIA virtual ground: the spare pole guards it inside the relay)
 # COM = internal, NO = terminal, NC = dummy cell.  All three coils hang on the K1 driver, so CELL_ON
 # connects / disconnects all five cell lines at once.
-part("K", P["HFD4_5"], "HFD4/5-SR cell CE/CE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
+part("K", P["HFD4_5"], "HFD4/5-SR cell CE/CE_S", S, {"1": "5V_ISO_RAW", "8": "K1_DRV",
                                                      "3": "CE_INT", "4": "CE_T", "2": "DUM_CE",
                                                      "6": "CES_INT", "5": "CES_T", "7": "DUM_CE"})
-part("K", P["HFD4_5"], "HFD4/5-SR cell RE/WE_S", S, {"1": "5V_ISO", "8": "K1_DRV",
+part("K", P["HFD4_5"], "HFD4/5-SR cell RE/WE_S", S, {"1": "5V_ISO_RAW", "8": "K1_DRV",
                                                      "3": "RE_INT", "4": "RE_T", "2": "DUM_RE",
                                                      "6": "WES_INT", "5": "WES_T", "7": "DUM_WE"})
-part("K", P["HFD4_5"], "HFD4/5-SR cell WE", S, {"1": "5V_ISO", "8": "K1_DRV",
+part("K", P["HFD4_5"], "HFD4/5-SR cell WE", S, {"1": "5V_ISO_RAW", "8": "K1_DRV",
                                                 "6": "WE_SUM", "5": "WE_T", "7": "DUM_WE",
                                                 "3": "GND", "4": "GND", "2": "GND"},
      note="WE alone on pole B, so WE_SUM leaves the relay on the side away from the other cell lines "

@@ -63,6 +63,11 @@ W_ZONE = 0.6              # cost per mm outside the sheet zone
 MIN_CLR = 6.5 / MM        # copper clearance rule (6.5 mil = 0.165 mm)
 W_SENS = 0.25             # cell lines and high-impedance inputs
 W_GUARD = 0.2             # guard rings
+GUARD_OFF = 0.6           # guard track centre to cell line centre along RE_INT / WES_INT (gap 0.375 mm)
+GUARD_PAD = 0.8           # ... beside the protection resistor's outer pad (pad half height 0.43 + 0.27 gap)
+GUARD_END = 0.3           # the guard stops this far short of the relay contact pad
+PAD_MOAT = 0.9            # no other track or pour within this of that relay pad (where the guards stop)
+MOAT_GAP = 0.2            # that keep-out to the guard tracks
 W_TERM = 0.3              # relay -> J2 (carries the CE current)
 W_SPINE = 0.3             # WE_SUM spine
 W_COIL = 0.3              # relay coil feed (84 mA pull-in for the three coils)
@@ -230,7 +235,9 @@ class Fp:
         self.fp = probe["fp"]
         self.pads = []
         self.padsz = {}
-        self.tht = {str(p["n"]) for p in probe["pads"] if p.get("hole")}
+        # drilled = a MULTI-layer pad with a hole.  An SMD pad can carry a hole size in the library
+        # footprint (J1's power pads do) without being drilled: EasyEDA exports no drill for it.
+        self.tht = {str(p["n"]) for p in probe["pads"] if p.get("hole") and p.get("layer", 12) == 12}
         for p in probe["pads"]:
             x, y = rot(p["x"] - ox, p["y"] - oy, -r)
             self.pads.append((p["n"], x / MM, y / MM, p["net"] or ""))
@@ -601,7 +608,9 @@ class Pre:
         self.nopour: list[list[tuple[float, float]]] = []
         self.complete: set[str] = set()     # cell lines: routed completely by hand, TOP only (checked)
         self.done: set[str] = set()         # other nets routed completely by hand (checked)
-        self.guards: list[list[tuple[float, float]]] = []   # guard ring tracks: solder mask opened
+        self.guards: list[tuple[str, list[tuple[float, float]]]] = []   # (net, track): solder mask opened
+        self.guarded: dict[str, str] = {}   # net -> its guard net (check_pcb: no other copper close by)
+        self.nowires: list[list[tuple[float, float]]] = []   # TOP: no tracks (other nets) and no pour
 
     def via(self, net, x, y):
         self.vias.append((net, round(x, 4), round(y, 4)))
@@ -631,7 +640,8 @@ def guard_island(p: Placer, pre: Pre, ic: str, pin_in: str, out: int, h: float, 
     straight out from the pin to v = h; the ring passes between the clamp's pin 3 and its supply
     pins, between the two resistor pads, between +IN and the pin at u = +1.27 (a supply pin on
     the OPA2140) and under the package back to -IN and the output.  All gaps >= 0.2 mm (rule 0.165).
-    Returns (net, point) of the resistor's outer pad, where the cell line arrives."""
+    Returns (net, point) of the resistor's outer pad, where the cell line arrives, the guard net and
+    the x of the ring's leg between the two resistor pads (guard_channel starts there)."""
     px, py = p.pin(ic, pin_in)
     B = lambda u, v: (px + u, py + out * v)  # noqa: E731
     n_in = p.net_of(ic, pin_in)
@@ -662,15 +672,102 @@ def guard_island(p: Placer, pre: Pre, ic: str, pin_in: str, out: int, h: float, 
     ring = [B(-1.27, 0.5), B(-1.27, 1.7), B(-1.62, 1.7), B(-1.62, h + 0.8), B(1.76, h + 0.8), B(1.76, 1.7),
             B(0.635, 1.7), B(0.635, -1.2), B(-2.54, -1.2), B(-2.54, -0.5)]
     pre.add(buf, W_GUARD, ring)
+    pre.guards.append((buf, pre.lines[-1]["pts"]))
     pre.add(buf, W_GUARD, [B(-1.27, -1.2), B(-1.27, -0.5)])
-    pre.guards += [ring, [B(-1.27, -1.2), B(-1.27, -0.5)]]
+    pre.guards.append((buf, pre.lines[-1]["pts"]))
     pre.nopour.append([B(-1.62, 1.7), B(-1.62, h + 0.8), B(1.76, h + 0.8), B(1.76, 1.7), B(0.635, 1.7),
                        B(0.635, -1.2), B(-1.27, -1.2), B(-1.27, 1.7)])
     pre.complete.add(n_in)
+    pre.guarded[n_in] = buf
     xs = [q[0] for q in ring]
     ys = [q[1] for q in ring]
     p.add_obstacle(f"GUARD_{n_in}", (min(xs) - 0.3, min(ys) - 0.3, max(xs) + 0.3, max(ys) + 0.3))
-    return p.net_of(res, "1"), B(2.51, h)
+    if h - GUARD_PAD < 1.7:
+        raise SystemExit(f"{ic}.{pin_in}: h = {h} leaves no room for the guard beside {res} pin 1")
+    return p.net_of(res, "1"), B(2.51, h), buf, px + 1.76
+
+
+def offset_path(pts, d):
+    """The polyline pts moved d to the left of its direction of travel, corners mitred."""
+    segs = []
+    for a, b in zip(pts, pts[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, ny = -(b[1] - a[1]) / L * d, (b[0] - a[0]) / L * d
+        segs.append(((a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny)))
+    out = [segs[0][0]]
+    for (a1, b1), (a2, b2) in zip(segs, segs[1:]):
+        d1 = (b1[0] - a1[0], b1[1] - a1[1])
+        d2 = (b2[0] - a2[0], b2[1] - a2[1])
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        if abs(den) < 1e-9:
+            out.append(b1)
+            continue
+        t = ((a2[0] - a1[0]) * d2[1] - (a2[1] - a1[1]) * d2[0]) / den
+        out.append((a1[0] + t * d1[0], a1[1] + t * d1[1]))
+    out.append(segs[-1][1])
+    return out
+
+
+def guard_channel(p: Placer, pre: Pre, buf: str, ring_x: float, path, res: str, relay: str, pin: str):
+    """Guard tracks (the buffer output, at the cell line's own potential) on both sides of a cell line,
+    from the guard ring around the protection resistor's outer pad to just short of the relay contact.
+    Leakage from the supplies, the ground pour or the other cell lines then ends in the guard instead
+    of the electrode line.  path: the cell line from the resistor's outer pad (first leg along +x) to
+    the relay pin (last leg vertical)."""
+    (x0, y0), (x1, y1) = path[0], path[1]
+    if abs(y1 - y0) > 1e-6 or x1 <= x0:
+        raise SystemExit(f"guard_channel {buf}: the cell line must leave {res} along +x")
+    (xa, ya), (xb, yb) = path[-2], path[-1]
+    if abs(xb - xa) > 1e-6:
+        raise SystemExit(f"guard_channel {buf}: the cell line must reach {relay}.{pin} vertically")
+    pad = next(r for n, _, r in p.pad_rects(res) if str(n) == "1")
+    kpad = next(r for n, _, r in p.pad_rects(relay) if str(n) == pin)
+    up = yb > ya
+    y_stop = kpad[1] - GUARD_END - W_GUARD / 2 if up else kpad[3] + GUARD_END + W_GUARD / 2
+    x_arm = pad[2] + 0.35                     # the arms pass the pad, then step in to GUARD_OFF
+    sides = []
+    for s in (+1, -1):
+        off = offset_path(path, s * GUARD_OFF)
+        if off[1][0] < x_arm + 0.2 + 0.3:
+            raise SystemExit(f"guard_channel {buf}: first leg too short for the arms")
+        pts = [(ring_x, y0 + s * GUARD_PAD), (x_arm, y0 + s * GUARD_PAD), (x_arm + 0.2, y0 + s * GUARD_OFF)]
+        pts += off[1:-1] + [(off[-1][0], y_stop)]
+        if (y_stop - off[-2][1]) * (1 if up else -1) < 0.05:
+            raise SystemExit(f"guard_channel {buf}: no room for the last leg at {relay}.{pin}")
+        pre.add(buf, W_GUARD, pts)
+        pre.guards.append((buf, pre.lines[-1]["pts"]))
+        sides.append(pre.lines[-1]["pts"])
+    left, right = sides
+    for i in range(len(left) - 1):            # no pour between the guards
+        pre.nopour.append([left[i], left[i + 1], right[i + 1], right[i]])
+    # Around the relay pad, where the guards stop, a C-shaped keep-out (no tracks, no pour) keeps
+    # other copper PAD_MOAT away from it; its opening is the channel the line and the guards come in by.
+    # The keep-out stays MOAT_GAP clear of the guards (DRC spaces tracks from rule regions too): the
+    # opening is that much wider than the two guards, and on the entry side the wings stop short of
+    # a guard that turns in level with the pad (WE_S, lifted past the K2 coil pin, does).
+    x0, y0, x1, y1 = kpad
+    i, c = 0.15, GUARD_OFF + W_GUARD / 2 + MOAT_GAP
+    cx = xb
+    edge = y0 if up else y1
+    o_in = PAD_MOAT
+    for pts in sides:
+        for a, b in zip(pts, pts[1:]):
+            if abs(a[1] - b[1]) > 1e-6 or (a[1] - edge) * (1 if up else -1) > 0:
+                continue
+            lo, hi = min(a[0], b[0]), max(a[0], b[0])
+            if hi > x0 - PAD_MOAT and lo < cx - c or hi > cx + c and lo < x1 + PAD_MOAT:
+                o_in = min(o_in, abs(a[1] - edge) - W_GUARD / 2 - MOAT_GAP)
+    if o_in < i + 0.1:
+        raise SystemExit(f"guard_channel {buf}: a guard runs too close to {relay}.{pin} for the keep-out")
+    o = PAD_MOAT
+    if up:      # line arrives from below: the opening is in the bottom edge
+        pre.nowires.append([(cx - c, y0 - o_in), (x0 - o, y0 - o_in), (x0 - o, y1 + o), (x1 + o, y1 + o),
+                            (x1 + o, y0 - o_in), (cx + c, y0 - o_in), (cx + c, y0 - i), (x1 + i, y0 - i),
+                            (x1 + i, y1 + i), (x0 - i, y1 + i), (x0 - i, y0 - i), (cx - c, y0 - i)])
+    else:       # from above: the opening is in the top edge
+        pre.nowires.append([(cx - c, y1 + o_in), (x0 - o, y1 + o_in), (x0 - o, y0 - o), (x1 + o, y0 - o),
+                            (x1 + o, y1 + o_in), (cx + c, y1 + o_in), (cx + c, y1 + i), (x1 + i, y1 + i),
+                            (x1 + i, y0 - i), (x0 - i, y0 - i), (x0 - i, y1 + i), (cx - c, y1 + i)])
 
 
 def frontend(p: Placer, pre: Pre):
@@ -688,22 +785,32 @@ def frontend(p: Placer, pre: Pre):
         pre.complete.add(net)
 
     # electrometer U14: RE from channel B (below), WE_S from channel C (above)
-    net, end = guard_island(p, pre, "U14", "3", -1, 2.5, "D1", "R24")
+    # RE and WE_S run between guard tracks all the way to the relay (guard_channel): a pA of leakage
+    # into either line is a pA in the measured current
+    net, end, buf, ring_x = guard_island(p, pre, "U14", "3", -1, 2.5, "D1", "R24")
     k = p.pin("K2", "3")
     check("K2", "3", net)
-    pre.add(net, W_SENS, [end, (k[0], end[1]), k])
+    path = [end, (k[0], end[1]), k]
+    pre.add(net, W_SENS, path)
+    guard_channel(p, pre, buf, ring_x, path, "R24", "K2", "3")
+    pre.guarded[net] = buf
     pre.complete.add(net)
-    net, end = guard_island(p, pre, "U14", "5", +1, 2.9, "D2", "R25")
+    net, end, buf, ring_x = guard_island(p, pre, "U14", "5", +1, 2.9, "D2", "R25")
     k = p.pin("K2", "6")
     check("K2", "6", net)
     # up by WES_LIFT before the relay, so the line passes the K2 coil pin (K1_DRV) 1 mm away
     xj = RELAY_X - 3.8 - 1.6
-    pre.add(net, W_SENS, [end, (xj, end[1]), (xj + WES_LIFT, end[1] + WES_LIFT), (k[0], end[1] + WES_LIFT), k])
+    path = [end, (xj, end[1]), (xj + WES_LIFT, end[1] + WES_LIFT), (k[0], end[1] + WES_LIFT), k]
+    pre.add(net, W_SENS, path)
+    guard_channel(p, pre, buf, ring_x, path, "R25", "K2", "6")
+    pre.guarded[net] = buf
     pre.complete.add(net)
 
     # CE_S buffer U27: from channel B down to the island under it; the 10 M fallback to CE_INT
     # sits right below the protection resistor
-    net, end = guard_island(p, pre, "U27", "5", +1, 2.9, "D5", "R71")
+    # CE_S: no guard along the line (leakage into it goes to the driven CE electrode, not into the
+    # measured current), the guard ring at the buffer input is enough
+    net, end, _, _ = guard_island(p, pre, "U27", "5", +1, 2.9, "D5", "R71")
     k = p.pin("K1", "6")
     check("K1", "6", net)
     pre.add(net, W_SENS, [k, (k[0], CH_CES), (end[0] + 0.7, CH_CES), (end[0], CH_CES - 0.7), end])
@@ -789,7 +896,7 @@ def relay_drive(p: Placer, pre: Pre):
     The coils are fed from their outer pins (x = RELAY_X - 3.8), which face the front end, and the
     cell lines cross that column between the relays on TOP.  So the coil current never runs on TOP
     there: each coil pin drops through a via under its relay, two parallel tracks on Inner2 (under
-    the Inner1 ground plane) carry 5V_ISO and K1_DRV down to the driver, and K1_DRV is complete
+    the Inner1 ground plane) carry 5V_ISO_RAW and K1_DRV down to the driver, and K1_DRV is complete
     by hand.  The driver: D4 flyback, R104 33 R hold resistor between Q1 (hold) and Q2 (pull-in),
     with their gate networks next to them."""
     place = {
@@ -801,7 +908,7 @@ def relay_drive(p: Placer, pre: Pre):
     for ref, (x, y, r) in place.items():
         p.place_hand(ref, x, y, r)
     expect = {("Q1", "3"): "K1_HLD", ("R104", "1"): "K1_HLD", ("R104", "2"): "K1_DRV", ("D4", "2"): "K1_DRV",
-              ("D4", "1"): "5V_ISO", ("Q2", "3"): "K1_DRV", ("Q1", "1"): "K1_G", ("R63", "2"): "K1_G",
+              ("D4", "1"): "5V_ISO_RAW", ("Q2", "3"): "K1_DRV", ("Q1", "1"): "K1_G", ("R63", "2"): "K1_G",
               ("R64", "1"): "K1_G", ("C98", "2"): "K1P_G", ("C98", "1"): "K1P_C", ("R102", "2"): "K1P_C"}
     for (ref, n), net in expect.items():
         if p.net_of(ref, n) != net:
@@ -816,16 +923,16 @@ def relay_drive(p: Placer, pre: Pre):
     v_drv = (r2[0], r2[1] + 1.87)
     pre.add("K1_DRV", W_COIL, [r2, v_drv])
     pre.via("K1_DRV", *v_drv)
-    # 5V_ISO: D4 pin 1 down to Inner2 below D4
+    # 5V_ISO_RAW (the coil supply, ahead of FB3): D4 pin 1 down to Inner2 below D4
     v_5v = (d1[0], d1[1] - 1.82)
-    pre.add("5V_ISO", W_COIL, [d1, v_5v])
-    pre.via("5V_ISO", *v_5v)
+    pre.add("5V_ISO_RAW", W_COIL, [d1, v_5v])
+    pre.via("5V_ISO_RAW", *v_5v)
     # coil pins: via under each relay body, 2 mm in from the pin (K1_DRV 0.5 mm right of the pin
-    # column, 5V_ISO 0.5 mm left of it: the two Inner2 tracks run 1 mm apart)
+    # column, 5V_ISO_RAW 0.5 mm left of it: the two Inner2 tracks run 1 mm apart)
     xd, xv = RELAY_X - 3.8 + 0.5, RELAY_X - 3.8 - 0.5
     top_drv = top_5v = None
     for k in ("K1", "K2", "K3"):
-        for n, net, dx, dy in (("8", "K1_DRV", 0.5, -2.05), ("1", "5V_ISO", -0.5, 2.05)):
+        for n, net, dx, dy in (("8", "K1_DRV", 0.5, -2.05), ("1", "5V_ISO_RAW", -0.5, 2.05)):
             if p.net_of(k, n) != net:
                 raise SystemExit(f"{k}.{n} is {p.net_of(k, n)!r}, expected {net}")
             a = p.pin(k, n)
@@ -836,8 +943,8 @@ def relay_drive(p: Placer, pre: Pre):
         top_5v = (xv, p.pin(k, "1")[1] + 2.05)
     y_drv = v_drv[1]                         # K1_DRV runs west under the CE switch at this height
     pre.add("K1_DRV", W_COIL, [top_drv, (xd, y_drv + 0.8), (xd + 0.8, y_drv), v_drv], L_IN2)
-    y_5v = y_drv - 1.1                       # 5V_ISO turns 1.1 mm below it, then down to D4
-    pre.add("5V_ISO", W_COIL, [top_5v, (xv, y_5v), (xv + (y_5v - v_5v[1]), v_5v[1]), v_5v], L_IN2)
+    y_5v = y_drv - 1.1                       # 5V_ISO_RAW turns 1.1 mm below it, then down to D4
+    pre.add("5V_ISO_RAW", W_COIL, [top_5v, (xv, y_5v), (xv + (y_5v - v_5v[1]), v_5v[1]), v_5v], L_IN2)
     pre.done.add("K1_DRV")
 
 
@@ -1238,25 +1345,40 @@ def regions(m=0.0):
 # zero clearance.  So: a short locked stub leads each power pad inward (away from the receptacle),
 # a TOP keep-out comb fills the gaps around those pads, and a keep-out disc surrounds each NPTH hole
 # on every layer.  The router then connects the power nets at the stub tips.
+# The library gives those SMD pads a hole size (none is drilled): the router took them for
+# through-hole pads and dropped its vias into them (via in pad, solder wicks down the via).  So each
+# stub ends in a locked via of its own, staggered VBUS / GND so neighbours clear, and a no-wires
+# keep-out on Inner2 and BOTTOM over the pads keeps the router's vias out of them.
 J1_PWR_PADS = ("A1B12", "A4B9", "B4A9", "B1A12")
 J1_PAD_HW, J1_PAD_HH = 0.30, 0.65            # half size of those pads (0.6 x 1.3 mm)
 J1_NPTH = ((-2.9, 1.2056), (2.9, 1.2056))    # NPTH centres, footprint-local mm (rot 0)
 J1_NPTH_KEEP = 0.45                          # 0.30 mm hole radius + 0.15 mm
 STUB_W = 16 / MM                             # 16 mil, the power / ground class width
 NOTCH = 0.01                                 # pad-to-keep-out gap
+J1_VIA_DY = {"VBUS_USB": 0.8, "GND_USB": 1.25}   # via centre beyond the pad's inner end, per net
+J1_PAD_KEEP = 0.35                           # Inner2 / BOTTOM keep-out margin around the power pads
 
 
-def usb_guard(p) -> tuple[list, list]:
+def usb_guard(p, pre: Pre) -> list:
+    """Stubs and vias go into pre (locked, checked by check_preroutes); returns the keep-outs."""
     x0, y0, r = p.pos["J1"]
     if r != 0:
         raise SystemExit("usb_guard assumes J1 at rotation 0 (see FIXED)")
     pads = {n: (px, py, net) for n, px, py, net in p.pads_at("J1", x0, y0, r)}
-    lines, keep = [], []
+    keep = []
     for n in J1_PWR_PADS:
         px, py, net = pads[n]
-        lines.append({"net": net, "w": round(STUB_W * MM, 3),
-                      "pts": [[round(px * MM, 3), round(py * MM, 3)],
-                              [round(px * MM, 3), round((py + J1_PAD_HH + 0.7) * MM, 3)]]})
+        if net not in J1_VIA_DY:
+            raise SystemExit(f"J1.{n} is on {net}, expected one of {sorted(J1_VIA_DY)}")
+        tip = py + J1_PAD_HH + J1_VIA_DY[net]
+        pre.add(net, STUB_W, [(px, py), (px, tip)])
+        pre.via(net, px, tip)
+        box = [(px - J1_PAD_HW - J1_PAD_KEEP, py - J1_PAD_HH - J1_PAD_KEEP),
+               (px + J1_PAD_HW + J1_PAD_KEEP, py - J1_PAD_HH - J1_PAD_KEEP),
+               (px + J1_PAD_HW + J1_PAD_KEEP, py + J1_PAD_HH + J1_PAD_KEEP),
+               (px - J1_PAD_HW - J1_PAD_KEEP, py + J1_PAD_HH + J1_PAD_KEEP)]
+        for layer in (L_IN2, 2):          # Inner2, BOTTOM
+            keep.append({"layer": layer, "rules": [5], "name": f"J1_PAD_{n}_{layer}", "poly": svg_poly(box)})
     for a, b in (("A1B12", "A4B9"), ("B4A9", "B1A12")):
         (lx, py, _), (rx, _, _) = sorted((pads[a], pads[b]))
         # outer tooth toward the shell-leg slot is wider; the one toward the signal pads is kept thin so a
@@ -1273,7 +1395,7 @@ def usb_guard(p) -> tuple[list, list]:
         disc = [(cx + J1_NPTH_KEEP * math.cos(k * math.pi / 8), cy + J1_NPTH_KEEP * math.sin(k * math.pi / 8))
                 for k in range(16)]
         keep.append({"layer": 12, "rules": [5], "name": f"J1_NPTH_{i + 1}", "poly": svg_poly(disc)})
-    return lines, keep
+    return keep
 
 
 def route_config(sens: list[str]) -> dict:
@@ -1359,7 +1481,10 @@ def write_svg(p: Placer, tps, pre: Pre, silk: list[dict], path: Path):
     for poly in pre.nopour:
         out.append('<polygon points="' + " ".join(f"{x * s},{Y(y)}" for x, y in poly)
                    + '" fill="#4df" fill-opacity="0.12" stroke="none"/>')
-    guard_pts = {tuple(g) for g in pre.guards}
+    for poly in pre.nowires:
+        out.append('<polygon points="' + " ".join(f"{x * s},{Y(y)}" for x, y in poly)
+                   + '" fill="#f44" fill-opacity="0.15" stroke="#f44" stroke-width="0.5"/>')
+    guard_pts = {tuple(g) for _, g in pre.guards}
     for ln in pre.lines:
         col = "#4df" if tuple(ln["pts"]) in guard_pts else ("#ffb000" if ln["layer"] == L_TOP else "#d0f")
         dash = "" if ln["layer"] == L_TOP else ' stroke-dasharray="4 3"'
@@ -1395,6 +1520,7 @@ def main() -> int:
     adc_area(p, pre)
     reference_caps(p, pre)
     ref_inverter(p, pre)
+    keep = usb_guard(p, pre)
     block_preroutes(p, pre)
     for ref in p.hand:          # keep room for the designators of the hand-placed parts too
         lab = p.label_room(ref, p.box_at(ref, *p.pos[ref]))
@@ -1437,19 +1563,25 @@ def main() -> int:
         "silkModel": {"charW": CHAR_W, "textH": TEXT_H, "padGap": SILK_PAD_GAP},
         "model3D": MODEL3D,
     }
-    stubs, keep = usb_guard(p)
     lines = [{"net": ln["net"], "w": mil(ln["w"]), "layer": ln["layer"], "pts": [[mil(x), mil(y)] for x, y in ln["pts"]]}
              for ln in pre.lines]
     vias = [{"net": n, "x": mil(x), "y": mil(y), "d": mil(VIA_D), "h": mil(VIA_H)} for n, x, y in pre.vias]
-    plan["preroutes"] = {"lines": stubs + lines, "vias": vias}   # locked, kept by the router
+    plan["preroutes"] = {"lines": lines, "vias": vias}   # locked, kept by the router
+    # every SMD pad: 09_finish_pcb.js deletes a router via centred in one (the router takes a library
+    # SMD pad that carries a hole size, like J1's power pads, for a through-hole pad and drops its
+    # plane via in the middle of it; solder would wick down the via)
+    plan["smdPads"] = [[mil(v) for v in r] for ref in p.pos if not ref.startswith("TP")
+                       for n, _, r in p.pad_rects(ref) if n not in p.geo[ref].tht]
     # no pour on TOP inside the guard rings (a ground island there would undo the guard)
     keep += [{"layer": 1, "rules": [7], "name": f"GUARD_NOPOUR_{i + 1}", "poly": svg_poly(poly)}
              for i, poly in enumerate(pre.nopour)]
+    keep += [{"layer": 1, "rules": [5, 7], "name": f"GUARD_MOAT_{i + 1}", "poly": svg_poly(poly)}
+             for i, poly in enumerate(pre.nowires)]
     plan["keepouts"] = keep
     # solder mask opened over the guard rings (same width as the ring): the guard then also takes
     # the leakage across the board surface, which would otherwise flow over the mask to the input
     plan["maskOpenings"] = [{"layer": 5, "w": mil(W_GUARD), "pts": [[mil(x), mil(y)] for x, y in g]}
-                            for g in pre.guards]
+                            for _, g in pre.guards]
     plan["sensitive"] = sorted(pre.complete)
     plan["route"] = dict(route_config(sorted(pre.complete)), keepExisting=True)
     BUILD.mkdir(exist_ok=True)
@@ -1467,7 +1599,9 @@ def main() -> int:
         "bodies": {ref: r3(p.box_at(ref, *p.pos[ref])) for ref in p.pos if not ref.startswith("TP")},
         "silkPlan": [{"key": t["key"], "text": t["text"], "kind": t["kind"], "rect": r3(t["rect"])} for t in silk],
         "sensitive": sorted(pre.complete),
-        "guardRings": [{"w": W_GUARD, "pts": [list(q) for q in g]} for g in pre.guards],
+        "guardRings": [{"net": n, "w": W_GUARD, "pts": [list(q) for q in g]} for n, g in pre.guards],
+        "guardedLines": dict(sorted(pre.guarded.items())),
+        "plannedVias": [{"net": n, "x": x, "y": y, "d": VIA_D, "h": VIA_H} for n, x, y in pre.vias],
         "relayDrive": ["K1_DRV", "K1_HLD", "K1_G", "K1P_G", "K1P_C"],
         "digital": sorted({n for n in p.comps["U25"].pins.values() if n and n not in RAILS and n not in GROUNDS}),
     }, indent=0))

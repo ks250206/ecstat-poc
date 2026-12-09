@@ -376,9 +376,9 @@ i_vneg = i_bias                            # VNEG_A shunt bias, from N13V only
 i_cell = 20e-3
 for kk, v in loads_cc.items():
     out(f"- 5V_ISO: {kk}: {v * 1e3:.2f} mA")
-out(f"- 5V_ISO: cell relays K1-K3 holding through {r_hold:g} Ohm: {relay_i(5.0) * 1e3:.1f} mA "
+out(f"- 5V_ISO_RAW (ahead of FB3): cell relays K1-K3 holding through {r_hold:g} Ohm: {relay_i(5.0) * 1e3:.1f} mA "
     f"(the pull-in pulse draws {3 * 5 / r_coil * 1e3:.0f} mA for ~30 ms)")
-out(f"- **5V_ISO total {i5 * 1e3:.0f} mA = {5 * i5:.2f} W** (B0505S-1WR3: 1 W, 200 mA)")
+out(f"- **B0505S output total (5V_ISO + relays) {i5 * 1e3:.0f} mA = {5 * i5:.2f} W** (B0505S-1WR3: 1 W, 200 mA)")
 p_15 = 15 * (2 * (iq15 + i_cell) + i_vneg)
 out(f"- +-15 V quiescent {iq15 * 1e3:.1f} mA per rail + {i_cell * 1e3:.0f} mA cell current on **both** rails "
     f"(CE amplifier sources, TIA sinks) + VNEG_A bias {i_vneg * 1e3:.2f} mA on -15 V = {p_15:.2f} W (A0515S-2WR3: 2 W)")
@@ -406,7 +406,7 @@ req(v15_45 - 0.3 > p_trip, "rails at a 4.5 V port stay above the rail monitor th
 v5_45 = 5.0 * s45
 out(f"- Relays at a 4.5 V port: pull-in at {v5_45:.2f} V (must-operate 3.75 V), hold at "
     f"{v5_45 * r_coils / (r_coils + r_hold):.2f} V")
-req(v5_45 - 0.1 > 3.75, "relays pull in at a 4.5 V port (5V_ISO - 0.1 V ferrite / switch drop > 3.75 V)")
+req(v5_45 - 0.1 > 3.75, "relays pull in at a 4.5 V port (5V_ISO_RAW - 0.1 V drop > 3.75 V)")
 
 out()
 out("### Before USB enumeration (USB 2.0: <= 100 mA until the host configures the device)")

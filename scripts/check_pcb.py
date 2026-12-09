@@ -14,18 +14,26 @@ copper  Rebuilds the netlist from the Gerber copper layers and the plated drills
         EasyEDA's own net data: every connected piece of copper (across layers through plated holes)
         must hold the pads of one net only (else: short), and every net must be one piece (else:
         open).  Pads come from gen_pcb.py (build/pcb_pads.json) at their planned positions, so a pad
-        that is missing from the copper is found too.  Also checked:
+        that is missing from the copper is found too.  Every pad is found on TOP; layers are joined
+        only where a plated hole really is (a through-hole pad without a drill is an error, and a
+        drill inside an SMD pad - a via in the pad - is one too).  Also checked:
+          - every via gen_pcb.py placed by hand is still there, on its net
           - the isolation band has no copper on any layer
-          - the hand-routed sensitive nets (gen_pcb.frontend) are on TOP only, without plated holes
+          - the hand-routed sensitive nets (gen_pcb.frontend) are on TOP only, without plated holes;
+            a net on a through-hole pin (the J2 terminals) may have copper on the other layers only
+            inside that pin's land, and no more plated holes than it has such pins
+          - no copper of another net comes within 0.5 mm of the guarded cell lines on TOP (the
+            guard net excepted, and the neighbouring pads of the same part)
           - no MCU signal (digital) copper on TOP comes within 1 mm of a sensitive net's copper
             (on the inner and bottom layers the Inner1 ground plane lies between them), and how much
             MCU signal copper runs inside the analog core is listed
           - the relay coil drive (K1_DRV, K1_HLD and the driver's gate nodes) keeps 1 mm from the
             sensitive nets on TOP (the coil feed itself runs on Inner2, under the ground plane)
-          - no solder-mask opening exposes copper of two nets (a solder bridge), and the guard rings
-            (gen_pcb.guard_island) are open over their whole length
-          - silkscreen over exposed copper (solder-mask openings), e.g. a footprint outline on a
-            neighbouring pad
+          - no solder-mask opening exposes copper of two nets (a solder bridge), and every guard
+            track (gen_pcb.guard_island / guard_channel) is copper of its guard net with the mask
+            open over its whole length (the top solder mask layer must be in the archive)
+          - silkscreen on exposed copper (silk & mask opening & TOP copper), e.g. a footprint outline
+            on a neighbouring pad
 The Gerber archive: the one given with --gerber (eeda.py passes the file it has just exported),
 else the export folder of the EasyEDA project (EASYEDA_PROJECT, as in eeda.py), else the committed
 copy in output/.  The path checked is printed and written to the report.
@@ -51,6 +59,8 @@ COPPER = [("TOP", "Gerber_TopLayer.GTL"), ("IN1", "Gerber_InnerLayer1.G1"), ("IN
           ("BOT", "Gerber_BottomLayer.GBL")]
 DIGITAL_GAP = 1.0     # mm, MCU signal copper to sensitive copper on TOP
 RELAY_GAP = 1.0       # mm, relay coil drive copper to sensitive copper on TOP
+LEAK_GAP = 0.5        # mm, other copper to a guarded cell line on TOP
+SAME_PART = 3.0       # mm, pads of the same part this close to a guarded pad are not "other copper"
 
 
 def overlap(a, b, gap=0.0) -> bool:
@@ -239,10 +249,19 @@ def check_copper(geo: dict, gerber: Path | None = None) -> dict:
             raise SystemExit(f"{fn} missing in {zpath}")
         g = shift(gerber_geometry(read(fn), fn))
         layers[tag] = [p for p in getattr(g, "geoms", [g]) if not p.is_empty]
-    holes = []
+    # Drill_PTH_Through.DRL holds every plated hole, vias included; the _Via file lists the vias
+    # again.  Read both and keep each hole once.
+    seen_h: dict[tuple, tuple] = {}
+    n_via = 0
     for fn in ("Drill_PTH_Through.DRL", "Drill_PTH_Through_Via.DRL"):
         if fn in names:
-            holes += [(x - ox, y - oy, r) for x, y, r in drill_holes(read(fn), fn)]
+            for x, y, r in drill_holes(read(fn), fn):
+                key = (round(x - ox, 3), round(y - oy, 3))
+                seen_h[key] = (x - ox, y - oy, max(r, seen_h.get(key, (0, 0, 0))[2]))
+                n_via += fn.endswith("_Via.DRL")
+    holes = list(seen_h.values())
+    if not holes:
+        raise SystemExit(f"no plated drill file in {zpath}")
 
     # union-find over (layer, piece)
     nodes = [(tag, i) for tag in layers for i in range(len(layers[tag]))]
@@ -273,13 +292,15 @@ def check_copper(geo: dict, gerber: Path | None = None) -> dict:
             union(hit[0], a)
         hole_nodes.append(((x, y), hit))
 
-    # pads -> copper pieces
+    # pads -> copper pieces.  Every pad is anchored on TOP only: the other layers join the net through
+    # the plated holes above, so a through-hole pad without a drill is not counted as connected.
     pad_node, errors = {}, []
+    hole_tree = STRtree([Point(x, y) for x, y, r in holes])
+    via_in_pad = []
     for p in geo["pads"]:
         x0, y0, x1, y1 = p["rect"]
         c = Point((x0 + x1) / 2, (y0 + y1) / 2)
-        tags = list(layers) if p["tht"] else ["TOP"]
-        hit = [index[(tag, i)] for tag in tags for i in pieces_at(tag, c)]
+        hit = [index[("TOP", i)] for i in pieces_at("TOP", c)]
         name = f"{p['ref']}.{p['n']}"
         if not hit:
             errors.append(f"pad {name} ({p['net'] or 'no net'}): no copper at its position")
@@ -287,6 +308,14 @@ def check_copper(geo: dict, gerber: Path | None = None) -> dict:
         for a in hit[1:]:
             union(hit[0], a)
         pad_node[name] = (hit[0], p["net"] or f"NC:{name}")
+        inside = [holes[int(i)] for i in hole_tree.query(box(x0, y0, x1, y1))
+                  if x0 <= holes[int(i)][0] <= x1 and y0 <= holes[int(i)][1] <= y1]
+        if p["tht"] and not inside:
+            errors.append(f"through-hole pad {name} ({p['net'] or 'no net'}) has no plated drill")
+        if not p["tht"] and inside:
+            via_in_pad.append(f"{name} ({p['net'] or 'no net'}) at " + ", ".join(f"({x:.2f}, {y:.2f})" for x, y, r in inside))
+    for v in via_in_pad:
+        errors.append(f"plated hole inside the SMD pad {v}")
 
     groups: dict[int, dict[str, list[str]]] = {}
     for name, (k, net) in pad_node.items():
@@ -344,12 +373,20 @@ def check_copper(geo: dict, gerber: Path | None = None) -> dict:
         g = net_geom.get(net, {})
         lay = sorted(g)
         nh = holes_per_net.get(net, 0)
-        tht = any(p["tht"] and p["net"] == net for p in geo["pads"])
+        lands = [box(*p["rect"]).buffer(0.3) for p in geo["pads"] if p["tht"] and p["net"] == net]
         sens[net] = {"layers": lay, "platedHoles": nh, "area_mm2": round(sum(x.area for v in g.values() for x in v), 2)}
-        if lay != ["TOP"] and not tht:
-            errors.append(f"sensitive net {net} has copper on {lay} (TOP only expected)")
-        if nh and not tht:
-            errors.append(f"sensitive net {net} goes through {nh} plated holes")
+        # a terminal net (J2 pin) has copper on every layer inside its land and one plated hole per pin;
+        # anything more is a track or a via on the wrong layer
+        land = unary_union(lands) if lands else None
+        for tag in lay:
+            if tag == "TOP":
+                continue
+            out = sum((x.difference(land) if land is not None else x).area for x in g[tag])
+            if out > 1e-3:
+                errors.append(f"sensitive net {net} has {out:.3f} mm2 of copper on {tag} outside its "
+                              f"through-hole lands (TOP only expected)")
+        if nh > len(lands):
+            errors.append(f"sensitive net {net} goes through {nh} plated holes ({len(lands)} through-hole pins)")
     core = box(*geo["core"])
     sens_top = [x for net in geo["sensitive"] for x in net_geom.get(net, {}).get("TOP", [])]
     near, in_core = [], {}
@@ -373,35 +410,109 @@ def check_copper(geo: dict, gerber: Path | None = None) -> dict:
         if relay.get(net, 99.0) < RELAY_GAP:
             errors.append(f"relay drive {net} on TOP {relay[net]} mm from a sensitive net (>= {RELAY_GAP} wanted)")
 
-    # solder mask: an opening may expose one net only, and the guard rings are open end to end
-    mask_shared, guard_open = [], []
-    if "Gerber_TopSolderMaskLayer.GTS" in names:
-        mask_g = shift(gerber_geometry(read("Gerber_TopSolderMaskLayer.GTS"), "GTS"))
-        for op in getattr(mask_g, "geoms", [mask_g]):
-            if op.is_empty:
+    # other copper next to the guarded cell lines (TOP): the guard net and the neighbouring pads of the
+    # same part (the resistor's other end, the relay's other contacts, the op-amp's next pins) excepted
+    leak = {}
+    pad_by_name = {f"{p['ref']}.{p['n']}": p for p in geo["pads"]}
+    for net, guard in geo.get("guardedLines", {}).items():
+        mine = net_geom.get(net, {}).get("TOP", [])
+        if not mine:
+            errors.append(f"guarded line {net}: no copper found on TOP")
+            continue
+        own = unary_union(mine)
+        exempt = []
+        for p in geo["pads"]:
+            if p["net"] != net:
                 continue
-            seen = set()
-            for i in trees["TOP"].query(op):
-                g = layers["TOP"][int(i)]
-                if g.intersects(op) and g.intersection(op).area > 1e-3:
-                    seen.add(root_net.get(find(index[("TOP", int(i))]), f"unnamed piece {int(i)}"))
-            if len(seen) > 1:
-                mask_shared.append(f"{fmt(op.bounds)}: {', '.join(sorted(seen))}")
-        for g in geo.get("guardRings", []):
-            line = LineString(g["pts"])
-            frac = line.intersection(mask_g.buffer(0.01)).length / line.length
-            guard_open.append(round(frac, 3))
-            if frac < 0.98:
-                errors.append(f"guard ring at {fmt(line.bounds)}: mask open over {frac:.0%} of it only")
+            c = Point((p["rect"][0] + p["rect"][2]) / 2, (p["rect"][1] + p["rect"][3]) / 2)
+            for q in geo["pads"]:
+                if q["ref"] == p["ref"] and q["net"] != net and Point(
+                        (q["rect"][0] + q["rect"][2]) / 2, (q["rect"][1] + q["rect"][3]) / 2).distance(c) < SAME_PART:
+                    exempt.append(box(*q["rect"]).buffer(0.05))
+        ex = unary_union(exempt) if exempt else None
+        by_other: dict[str, tuple[float, tuple]] = {}
+        for i in trees["TOP"].query(own.buffer(LEAK_GAP + 0.5)):
+            piece = layers["TOP"][int(i)]
+            other = root_net.get(find(index[("TOP", int(i))]), f"unnamed piece {int(i)}")
+            if other in (net, guard):
+                continue
+            rest = piece.difference(ex) if ex is not None else piece
+            if rest.is_empty:
+                continue
+            d = own.distance(rest)
+            if d < by_other.get(other, (99.0,))[0]:
+                from shapely.ops import nearest_points
+                q = nearest_points(own, rest)[1]
+                by_other[other] = (d, (q.x, q.y))
+        worst = min(by_other.items(), key=lambda kv: kv[1][0], default=("", (99.0, (0, 0))))
+        leak[net] = {"guard": guard, "closest_mm": round(worst[1][0], 3), "closestNet": worst[0]}
+        for other, (d, (x, y)) in sorted(by_other.items(), key=lambda kv: kv[1][0]):
+            if d < LEAK_GAP:
+                errors.append(f"{other} copper {d:.3f} mm from the guarded line {net} on TOP at ({x:.2f}, {y:.2f}) "
+                              f"(>= {LEAK_GAP} mm wanted, the {guard} guard between them)")
+
+    # the vias gen_pcb.py placed by hand: still there (the DRC repair must not have removed them), on
+    # their net
+    planned_ok = 0
+    for v in geo.get("plannedVias", []):
+        near = [holes[int(i)] for i in hole_tree.query(Point(v["x"], v["y"]).buffer(0.05))
+                if math.hypot(holes[int(i)][0] - v["x"], holes[int(i)][1] - v["y"]) < 0.02]
+        if not near:
+            errors.append(f"hand-placed via {v['net']} at ({v['x']:.2f}, {v['y']:.2f}) is not in the drill file")
+            continue
+        x, y, r = near[0]
+        hit = [index[(tag, i)] for tag in layers for i in pieces_at(tag, Point(x, y).buffer(r + 0.05, 8))]
+        got = {root_net.get(find(k), "?") for k in hit}
+        if got != {v["net"]}:
+            errors.append(f"hand-placed via {v['net']} at ({v['x']:.2f}, {v['y']:.2f}) is on {sorted(got)}")
+            continue
+        if abs(2 * r - v["h"]) > 0.03:
+            errors.append(f"hand-placed via {v['net']} at ({v['x']:.2f}, {v['y']:.2f}): drill {2 * r:.3f} mm, "
+                          f"planned {v['h']:.3f}")
+            continue
+        planned_ok += 1
+
+    # solder mask: an opening may expose one net only, and every guard track is copper of its guard net
+    # with the mask open along it.  Without the mask layer this cannot be checked: that is an error.
+    mask_shared, guard_open = [], []
+    if "Gerber_TopSolderMaskLayer.GTS" not in names:
+        raise SystemExit(f"Gerber_TopSolderMaskLayer.GTS missing in {zpath}")
+    mask_g = shift(gerber_geometry(read("Gerber_TopSolderMaskLayer.GTS"), "GTS"))
+    for op in getattr(mask_g, "geoms", [mask_g]):
+        if op.is_empty:
+            continue
+        seen = set()
+        for i in trees["TOP"].query(op):
+            g = layers["TOP"][int(i)]
+            if g.intersects(op) and g.intersection(op).area > 1e-3:
+                seen.add(root_net.get(find(index[("TOP", int(i))]), f"unnamed piece {int(i)}"))
+        if len(seen) > 1:
+            mask_shared.append(f"{fmt(op.bounds)}: {', '.join(sorted(seen))}")
+    for g in geo.get("guardRings", []):
+        line = LineString(g["pts"])
+        cu = unary_union(net_geom.get(g["net"], {}).get("TOP", [])) if g.get("net") else None
+        if cu is None or cu.is_empty:
+            errors.append(f"guard track at {fmt(line.bounds)}: no copper of its net {g.get('net')} on TOP")
+            guard_open.append(0.0)
+            continue
+        on_cu = line.intersection(cu).length / line.length
+        frac = line.intersection(cu.intersection(mask_g).buffer(0.01)).length / line.length
+        guard_open.append(round(frac, 3))
+        if on_cu < 0.98:
+            errors.append(f"guard track {g['net']} at {fmt(line.bounds)}: copper of {g['net']} under "
+                          f"{on_cu:.0%} of it only")
+        elif frac < 0.98:
+            errors.append(f"guard track {g['net']} at {fmt(line.bounds)}: mask open over {frac:.0%} of it only")
     for m in mask_shared:
         errors.append(f"solder-mask opening exposes copper of two nets: {m}")
 
-    # silkscreen over exposed copper (mask openings), per pad
+    # silkscreen on exposed copper (silk & mask opening & TOP copper), per pad.  The maker clips silk
+    # from openings, so this is about what the drawing shows, not about the board.
     silk_on_pads = []
-    if "Gerber_TopSilkscreenLayer.GTO" in names and "Gerber_TopSolderMaskLayer.GTS" in names:
+    if "Gerber_TopSilkscreenLayer.GTO" in names:
         silk = shift(gerber_geometry(read("Gerber_TopSilkscreenLayer.GTO"), "GTO"))
-        mask = shift(gerber_geometry(read("Gerber_TopSolderMaskLayer.GTS"), "GTS"))
-        hit = silk.intersection(mask)
+        top_cu = unary_union(layers["TOP"])
+        hit = silk.intersection(mask_g).intersection(top_cu)
         for part in getattr(hit, "geoms", [hit]):
             if part.is_empty or part.area < 0.005:
                 continue
@@ -410,8 +521,11 @@ def check_copper(geo: dict, gerber: Path | None = None) -> dict:
                                                          (p["rect"][1] + p["rect"][3]) / 2).distance(c))
             silk_on_pads.append(f"{pad['ref']}.{pad['n']} ({c.x:.2f}, {c.y:.2f}) {part.area:.3f} mm2")
     return {"gerber": str(zpath), "pieces": {t: len(v) for t, v in layers.items()}, "platedHoles": len(holes),
+            "vias": n_via, "viaInSmdPad": via_in_pad,
+            "plannedVias": {"found": planned_ok, "planned": len(geo.get("plannedVias", []))},
             "pads": len(pad_node), "nets": len(by_net), "shorts": len(shorts), "opens": len(opens),
-            "sensitive": sens, "relayDriveGap_mm": relay, "guardMaskOpen": guard_open, "maskShared": mask_shared,
+            "sensitive": sens, "guardedLineGap": leak,
+            "relayDriveGap_mm": relay, "guardMaskOpen": guard_open, "maskShared": mask_shared,
             "bandPads": band_pads, "mcuSignalInAnalogCore_mm2": in_core, "silkOnExposedCopper": silk_on_pads,
             "errors": errors}
 
@@ -442,14 +556,18 @@ def main() -> int:
     if "copper" in what:
         rep["copper"] = check_copper(geo, gerber)
         r = rep["copper"]
-        print(f"copper ({r['gerber']}): {r['pads']} pads on {r['nets']} nets, {r['platedHoles']} plated holes, copper pieces "
-              f"{r['pieces']}: {r['shorts']} shorts, {r['opens']} opens")
+        print(f"copper ({r['gerber']}): {r['pads']} pads on {r['nets']} nets, {r['platedHoles']} plated holes "
+              f"({r['vias']} vias), copper pieces {r['pieces']}: {r['shorts']} shorts, {r['opens']} opens")
+        print(f"  hand-placed vias found on their nets: {r['plannedVias']['found']} of {r['plannedVias']['planned']}; "
+              f"plated holes in SMD pads: {len(r['viaInSmdPad'])}")
+        for net, v in r["guardedLineGap"].items():
+            print(f"  {net:<8} guarded by {v['guard']}: closest other copper on TOP {v['closest_mm']} mm ({v['closestNet']})")
         for net, s in r["sensitive"].items():
             print(f"  {net:<8} layers {','.join(s['layers'])}  plated holes {s['platedHoles']}  copper {s['area_mm2']} mm2")
         if r["relayDriveGap_mm"]:
             print("  relay drive on TOP, closest gap to a sensitive net (mm):", r["relayDriveGap_mm"])
         if r["guardMaskOpen"]:
-            print("  guard rings with open solder mask (fraction of length):", r["guardMaskOpen"])
+            print("  guard tracks, copper with open solder mask (fraction of length):", r["guardMaskOpen"])
         if r["mcuSignalInAnalogCore_mm2"]:
             print("  MCU signal copper inside the analog core (mm2):", r["mcuSignalInAnalogCore_mm2"])
         if r["bandPads"]:

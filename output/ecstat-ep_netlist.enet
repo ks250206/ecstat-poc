@@ -2768,6 +2768,8 @@
                 "Output Type": "Adjustable",
                 "Number of Outputs": "1",
                 "Name": "TPS7A4901DGNR",
+                "3D Model": "2bda972cc386400c9e5da35e246e1aed",
+                "3D Model Title": "HVSSOP-8_L3.0-W3.0-P0.65-LS4.9-BL-EP",
                 "Description": "Output Configuration:Positive Voltage - Supply:35V Output Voltage:1.194V~33V Output Voltage:1.194V~33V Output Current:150mA Power Supply Rejection Ratio (PSRR):72dB@(120Hz) Voltage Dropout:260mV@(100mA) standby current:49uA Noise:15.4uVrms Features:Over C",
                 "Reuse Block": "",
                 "Group ID": "",
@@ -3209,6 +3211,8 @@
                 "Output Type": "Adjustable",
                 "Number of Outputs": "1",
                 "Name": "TPS7A3001DGNR",
+                "3D Model": "2bda972cc386400c9e5da35e246e1aed",
+                "3D Model Title": "HVSSOP-8_L3.0-W3.0-P0.65-LS4.9-BL-EP",
                 "Description": "Output Configuration:Negative Voltage - Supply:36V Output Voltage:1.18V~33V Output Voltage:1.18V~33V Output Current:200mA Power Supply Rejection Ratio (PSRR):72dB@(120Hz) Voltage Dropout:216mV@(100mA) standby current:55uA Noise:15.1uVrms Features:Enable c",
                 "Reuse Block": "",
                 "Group ID": "",
@@ -9271,8 +9275,6 @@
         },
         "gge126": {
             "props": {
-                "Add into BOM": "yes",
-                "Convert to PCB": "yes",
                 "Device": "ef4c3510a9834793",
                 "Footprint": "e1b1a2cffe2d15ad",
                 "PCB Layer": "Default",
@@ -9299,6 +9301,8 @@
                 "Reuse Block": "",
                 "Group ID": "",
                 "Channel ID": "$6I3",
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
                 "DeviceName": "CC0603KRX7R9BB104",
                 "FootprintName": "C0603"
             },
@@ -9331,8 +9335,6 @@
         },
         "gge127": {
             "props": {
-                "Add into BOM": "yes",
-                "Convert to PCB": "yes",
                 "Device": "ef4c3510a9834793",
                 "Footprint": "e1b1a2cffe2d15ad",
                 "PCB Layer": "Default",
@@ -9359,6 +9361,8 @@
                 "Reuse Block": "",
                 "Group ID": "",
                 "Channel ID": "$6I6",
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
                 "DeviceName": "CC0603KRX7R9BB104",
                 "FootprintName": "C0603"
             },
@@ -17061,7 +17065,7 @@
                 "1": {
                     "name": "K",
                     "number": "1",
-                    "net": "5V_ISO",
+                    "net": "5V_ISO_RAW",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -17134,7 +17138,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "5V_ISO",
+                    "net": "5V_ISO_RAW",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -17267,7 +17271,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "5V_ISO",
+                    "net": "5V_ISO_RAW",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -17400,7 +17404,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "5V_ISO",
+                    "net": "5V_ISO_RAW",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
