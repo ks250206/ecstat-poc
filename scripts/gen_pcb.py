@@ -107,7 +107,7 @@ ZONES = {  # soft placement zones per schematic sheet (x0, y0, x1, y1)
     "MCU": (0, 46, 36, 100),
 }
 
-USB_SIDE = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "CC1", "CC2", "ILIM", "USB_FLT_N", "ADUM_VDD1"}
+USB_SIDE = {"GND_USB", "VBUS_USB", "VBUS_P", "USB_DP_C", "USB_DM_C", "UD_P", "UD_N", "CC1", "CC2", "ILIM", "USB_FLT_N", "ADUM_VDD1"}
 ISOLATORS = {"U3", "PS1", "PS2"}
 GROUNDS = set(D.GROUND_NETS)
 RAILS = set(D.POWER_NETS) - GROUNDS

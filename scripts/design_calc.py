@@ -37,6 +37,11 @@ def find_r(net_a, net_b):
     return val(hits[0].value)
 
 
+def find_tol(net_a, net_b):
+    hits = [c for c in design.COMPS if c.spec and c.spec["kind"] == "R" and set(c.pins.values()) == {net_a, net_b}]
+    return float(hits[0].spec["tol"].rstrip("%")) / 100
+
+
 lines: list[str] = []
 fails: list[str] = []
 
@@ -66,7 +71,9 @@ out(f"- TPS7A4901: VOUT = 1.185 V x (1 + R1/R2) = **{vp:.3f} V**")
 out(f"- TPS7A3001: VOUT = -1.176 V x (1 + R1/R2) = **{vn:.3f} V**")
 req(abs(vp) < 15 - 0.6 - 0.5 and abs(vn) < 15 - 0.6 - 0.5, "LDO headroom >= 1.1 V below the 15 V module output (dropout 0.26 V at 100 mA, 7 % module load regulation)")
 req(vp - vn <= 36 and vp <= 17 and -vn <= 17, "rails inside OPA192/OPA2140 (36 V) and TMUX6112 (+-17 V) ratings")
-req(vp <= 18, "REF5025A VIN <= 18 V")
+v3a_min = 3.3 * (1 - 0.015)  # TPS7A2033 output accuracy +-1.5 %
+req(v3a_min >= 2.5 + 0.2, f"REF5025A VIN = 3V3_A (>= {v3a_min:.2f} V) is at least VOUT + 0.2 V = 2.7 V "
+    "(SBOS410, Recommended Operating Conditions); same supply as the DAC8563, so VREF never exceeds its AVDD + 0.3 V")
 
 # ---------------------------------------------------------------- setpoint
 out()
@@ -126,9 +133,12 @@ out(f"- CE_MON = CE x {cm:.5f}: ADC full scale = +-{fsr / cm:.2f} V; rails +-13 
 req(13 * cm < fsr, "CE monitor never exceeds the ADC FSR")
 r_aa = find_r("E_RE", "ADC0P")
 i_fault = (vp - (3.3 + 0.3)) / r_aa
-i_fault_n = (-vn - 0.7) / r_aa
-out(f"- ADC input current with a driver railed at +13 V / -13 V through {r_aa:.0f} Ohm: {i_fault * 1e3:.1f} mA / {i_fault_n * 1e3:.1f} mA")
-req(max(i_fault, i_fault_n) < 10e-3, "ADS131M04 input current < 10 mA (absolute maximum)")
+out(f"- ADC input current with a driver railed at +13 V through {r_aa:.0f} Ohm into the AVDD clamp: {i_fault * 1e3:.1f} mA")
+req(i_fault < 10e-3, "ADS131M04 input current < 10 mA (absolute maximum)")
+out("- **OPEN (review A4)**: the ADS131M04 inputs have no diode to AGND (the AVDD diode clamps negative inputs at its "
+    "reverse breakdown, SBAS890D 8.3.1) and must stay above AGND - 1.6 V (6.1).  A driver railed at -13 V, or E_CE "
+    "beyond -9.7 V of RE-CE_S difference, exceeds that; at +13 V up to "
+    f"{i_fault * 1e3:.1f} mA flows into 3V3_A, which the LDO cannot sink.  External clamping is still to be designed.")
 gain_err = 2 * r_aa / 300e3
 out(f"- Gain error from 2 x {r_aa:.0f} Ohm into Zin = 300 kOhm: {gain_err * 100:.2f} % (calibrated; ratio drift < 10 ppm/K)")
 out(f"- Antialias corner: 1/(2 pi (2 x {r_aa:.0f}) 10 nF) = {1 / (2 * 3.14159 * 2 * r_aa * 10e-9) / 1e3:.2f} kHz")
@@ -155,9 +165,66 @@ out(f"  - current: {s_lo / 1.0 * 100:.0f} % / {s_hi / 1.0 * 100:.0f} % of range 
 out(f"  - cell voltage: {s_lo / k:+.2f} V / {s_hi / k:+.2f} V")
 req(1.05 <= s_hi <= 1.19 and -1.19 <= s_lo <= -1.05, "current trips between 105 % and 119 % of full scale (inside the ADC range)")
 req(6.3 <= s_hi / k and s_lo / k <= -6.3, "voltage trips beyond the +-6 V operating range")
+# worst case: every level-shift and ladder resistor at its tolerance limit, the TL431 reference at its
+# tolerance limit (the trip points scale with it) and the LM339 input offset
+shift = [("IV_RAW", "XI"), ("VT431", "XI"), ("XI", "GND")]
+ladder = [("VT431", "TH_HI"), ("TH_HI", "TH_LO"), ("TH_LO", "GND")]
+tols = [find_tol(*n) for n in shift + ladder]
+vos = 5e-3       # LM339 input offset, maximum at 25 degC (SLCS006, 6.x Electrical Characteristics)
+vos_t = 9e-3     # LM339 input offset over its full temperature range (0 ... 70 degC)
+vt_tol = 0.005   # TL431B reference tolerance at 25 degC
+
+
+def trips(rs, off, v):
+    r1_, r2_, r3_, ra_, rb_, rc_ = rs
+    g_ = 1 / (1 / r1_ + 1 / r2_ + 1 / r3_)
+    a_, b_ = g_ / r1_, g_ * v / r2_
+    t_ = ra_ + rb_ + rc_
+    return (v * (rb_ + rc_) / t_ + off - b_) / a_, (v * rc_ / t_ - off - b_) / a_
+
+
+def window(vos_):
+    nom = [r1, r2, r3, ra, rb, rc]
+    hi_, lo_ = [], []
+    for signs in itertools.product((-1, 1), repeat=6):
+        rs = [r * (1 + sg * t) for r, sg, t in zip(nom, signs, tols)]
+        for off in (-vos_, vos_):
+            for v in (vt * (1 - vt_tol), vt * (1 + vt_tol)):
+                h, l_ = trips(rs, off, v)
+                hi_.append(h)
+                lo_.append(l_)
+    return hi_, lo_
+
+
+def describe(hi_, lo_):
+    i_min = min(min(hi_), -max(lo_)) / 0.998 * 100
+    i_max = max(max(hi_), -min(lo_)) / 0.998 * 100
+    out(f"  - positive trip {min(hi_):+.3f} ... {max(hi_):+.3f} V, negative trip {max(lo_):+.3f} ... {min(lo_):+.3f} V")
+    out(f"  - current: {i_min:.0f} ... {i_max:.0f} % of full scale (either polarity); "
+        f"cell voltage: {min(hi_) / k:+.2f} ... {max(hi_) / k:+.2f} V and {max(lo_) / k:+.2f} ... {min(lo_) / k:+.2f} V")
+
+
+hi_w, lo_w = window(vos)
+out(f"- Worst case at 25 degC (resistors {', '.join(f'{t * 100:g} %' for t in tols)}; TL431 +-{vt_tol * 100:g} %; "
+    f"LM339 offset +-{vos * 1e3:.0f} mV):")
+describe(hi_w, lo_w)
+req(min(hi_w) > 0.998 and max(lo_w) < -0.998, "worst case: no current trip below 100 % of full scale")
+req(max(hi_w) < fsr and min(lo_w) > -fsr, "worst case: every trip point stays inside the ADC range (the reading shows it)")
+req(min(hi_w) / k > 6.0 and max(lo_w) / k < -6.0, "worst case: no voltage trip inside the +-6 V operating range")
+hi_t, lo_t = window(vos_t)
+out(f"- **OPEN (LM339 over temperature)**: with the LM339 offset limit for 0 ... 70 degC (+-{vos_t * 1e3:.0f} mV) "
+    "the same corners give:")
+describe(hi_t, lo_t)
+out("  - so the 25 degC limits above hold for a board near room temperature only.  An LM339B (+-5.5 mV over "
+    "-40 ... 85 degC, same pinout) would keep them, but JLCPCB stocks few in SOIC-14.")
 out(f"- TL431 cathode current: ({5.0} - {vt}) / 1k = {(5 - vt) / 1e3 * 1e3:.2f} mA minus ladder/shift loads "
     f"{(vt / (ra + rb + rc) + 2 * (vt - b) / r2) * 1e3:.2f} mA")
-req((5 - vt) / 1e3 - (vt / (ra + rb + rc) + 2 * (vt - b) / r2) > 1e-3, "TL431 keeps > 1 mA (Imin max) with 5V_ISO at 5.0 V")
+r_nm1, r_nm2 = find_r("VT431", "NMON"), find_r("NMON", "N13V")
+i_nmon = (vt + 13.0) / (r_nm1 + r_nm2)
+i_431 = (5 - vt) / 1e3 - (vt / (ra + rb + rc) + 2 * (vt - b) / r2) - i_nmon
+out(f"  - and the N13V monitor divider {i_nmon * 1e3:.2f} mA -> {i_431 * 1e3:.2f} mA left for the TL431")
+req(i_431 > 1e-3, "TL431 keeps > 1 mA (Imin max) with 5V_ISO at 5.0 V")
+
 
 # E96 search to document that the ladder is the best E96 fit for +-1.10 V
 best = None
@@ -181,34 +248,57 @@ tau = r1 * 0 + g * 10e-9
 out(f"- Comparator input filter: R_th = {g / 1e3:.2f} kOhm x 10 nF = {tau * 1e6:.0f} us")
 import math as _m
 t_vil = -10e3 * 1e-6 * _m.log(1 - 0.8 / 3.3)
-out(f"- Power-on fault: 10 kOhm x 1 uF; FAULT_N stays below VIL = 0.8 V for {t_vil * 1e3:.1f} ms after 3V3_D is up "
-    f"(PRE# needs ns) -> the latch always starts in the fault state")
+out(f"- Power-on fault: 10 kOhm x 1 uF; FAULT_N stays below 0.8 V for {t_vil * 1e3:.1f} ms after 3V3_D is up.  "
+    "FAULT_N reaches PRE# through a 74LVC1G17 Schmitt buffer (the LVC1G74 inputs need <= 10 ns/V, FAULT_N ramps "
+    "in ms), so the latch always starts in the fault state and a slow fault edge cannot make it oscillate")
+
+# analog rail monitor (LM393, wired-OR into FAULT_N)
+out()
+out("### Analog rail monitor (LM393 into FAULT_N)")
+rp1, rp2 = find_r("P13V", "PMON"), find_r("PMON", "GND")
+p_trip = th_lo * (rp1 + rp2) / rp2
+an = r_nm1 / (r_nm1 + r_nm2)
+n_trip = vt - (vt - th_lo) / an
+out(f"- P13V: {rp1 / 1e3:g}k / {rp2 / 1e3:g}k against TH_LO = {th_lo:.3f} V -> fault below **{p_trip:.2f} V** "
+    f"(rail {vp:.2f} V, PMON = {vp * rp2 / (rp1 + rp2):.3f} V)")
+out(f"- N13V: {r_nm1 / 1e3:g}k from VT431 / {r_nm2 / 1e3:g}k to N13V -> fault above **{n_trip:.2f} V** "
+    f"(rail {vn:.2f} V, NMON = {vt - (vt - vn) * an:.3f} V)")
+req(p_trip < 0.9 * vp and n_trip > 0.9 * vn, "rail monitor trips at least 10 % below the regulated rails (LDO tolerance)")
+req(p_trip > 9.0 and n_trip < -9.0, "rail monitor trips while the rails can still hold the +-6 V cell range")
+nmon_low = vt - (vt + 15.5) * an
+req(nmon_low > -0.3, "NMON stays above -0.3 V (LM393 input) even with N15V_RAW at -15.5 V")
 
 # ---------------------------------------------------------------- power budget
 out()
 out("## 5. Power budget (worst case, all relays on, 20 mA cell current)")
 loads_5v = {"STM32G431 @170 MHz": 35e-3, "ADS131M04 (HR)": 3.2e-3, "DAC8563": 1.0e-3, "ADuM3160 side 2": 6e-3,
             "LEDs (3 x ~1.5 mA)": 4.5e-3, "cell relays K1+K2+K3 (3 x 28 mA)": 84e-3, "LM339 + TL431 + logic": 5e-3,
-            "LDO quiescent": 0.5e-3}
+            "LM393 rail monitor": 0.4e-3, "REF5025 (from 3V3_A)": 1.1e-3, "LDO quiescent": 0.5e-3}
 i5 = sum(loads_5v.values())
 loads_15 = {"OPA192 x2": 2 * 1.2e-3, "OPA4192": 4 * 1.2e-3, "OPA2192": 2 * 1.2e-3, "OPA2140": 2 * 2.0e-3,
             "TMUX x5": 0.2e-3,
-            "REF5025 + ref inverter": 1.2e-3 + 0.25e-3, "dividers": 0.3e-3, "LDO quiescent": 0.1e-3}
+            "ref inverter": 0.25e-3, "dividers + rail monitor": 0.45e-3, "LDO quiescent": 0.1e-3}
 iq15 = sum(loads_15.values())
 i_cell = 20e-3
 p_iso5 = 5.0 * i5
-p_15 = 15 * (iq15 + i_cell) + 15 * iq15
+# the cell current is sourced by the CE amplifier from +15 V and sunk by the TIA into -15 V (or the reverse):
+# it loads both rails whatever its sign
+p_15 = 2 * 15 * (iq15 + i_cell)
 for kk, v in loads_5v.items():
     out(f"- 5V_ISO: {kk}: {v * 1e3:.1f} mA")
 out(f"- **5V_ISO total {i5 * 1e3:.0f} mA = {p_iso5:.2f} W** (B0505S-1WR3: 1 W, 200 mA)")
-out(f"- +-15 V quiescent {iq15 * 1e3:.1f} mA per rail + {i_cell * 1e3:.0f} mA cell current on one rail = {p_15:.2f} W (A0515S-2WR3: 2 W)")
+out(f"- +-15 V quiescent {iq15 * 1e3:.1f} mA per rail + {i_cell * 1e3:.0f} mA cell current on **both** rails "
+    f"(CE amplifier sources, TIA sinks) = {p_15:.2f} W (A0515S-2WR3: 2 W)")
 req(i5 < 0.8 * 0.2, "B0505S below 80 % load")
 req(iq15 > 7e-3, "A0515S minimum load (+-7 mA) met by quiescent current alone")
 p_in = p_iso5 / 0.80 + p_15 / 0.82 + 5 * 8e-3
 i_usb = p_in / 5.0
 out(f"- USB input (module efficiency 80 / 82 %, ADuM side 1 8 mA): **{i_usb * 1e3:.0f} mA**")
 req(i_usb < 0.475, "below the TPS2553 minimum current limit with RILIM = 49.9 kOhm (475 mA)")
-req(i_usb < 0.5, "within the 500 mA of a USB 2.0 port")
+req(i_usb < 0.5, "within the 500 mA of a USB 2.0 port (at 5.0 V)")
+i_usb45 = p_in / 4.5
+out(f"- **OPEN (review A3)**: at a 4.5 V port the same power needs {i_usb45 * 1e3:.0f} mA, above the 475 mA limit "
+    "and the 500 mA of a USB 2.0 port.  Lower relay power or a lower maximum cell current is still to be decided.")
 
 # ---------------------------------------------------------------- relays & compliance
 out()

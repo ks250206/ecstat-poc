@@ -4,7 +4,9 @@ Every pin assignment and every behaviour this design depends on, checked against
 manufacturer document.
 
 - **Checked on:** 2026-12-08. The OPA2192 and KF2EDGR-3.81-7P rows (CE sense line) were
-  added on 2026-12-09.
+  added on 2026-12-09. Findings 8–12 and the rows for LM393, 74LVC1G17, SN74LVC1G74 and the
+  LEDs were added on 2026-12-09, after an external review (OpenAI Codex) pointed at them; each
+  was re-checked here against the document named.
 - **Method:** the PDFs were read locally with `pdftotext -layout`. Where a PDF had no text
   layer, a page render was inspected instead.
 - **Datasheets are not committed** (licence). Re-fetch each from the doc ID given.
@@ -22,6 +24,11 @@ manufacturer document.
 | 5 | ADS131M04 | Input pins: absolute maximum AGND−1.6 V to AVDD+0.3 V, and **±10 mA** maximum input current (§6.1). The drivers run from ±13 V. | The antialias resistors are 1.5 kΩ instead of the 1 kΩ in Figure 9-1, keeping a railed driver below 10 mA. The ~1 % gain error from Zin = 300 kΩ is calibrated out. |
 | 6 | ADS131M04 | Internal 1.2 V reference only, with no reference input. FSR = ±1.2 V / gain. Gain 1 to 4 allows AGND−1.3 V to AVDD (§6.3). | All scaling targets ±1.2 V full scale, with ≥4 % headroom. See `design_calc.md`. |
 | 7 | A0515S-2WR3 | Minimum load is ±7 mA (10 %). Load regulation is 7 %. Maximum capacitive load is 220 µF (EVISUN datasheet, product table and Table 1). | The ±13 V LDOs take 11–15 mA of quiescent load, which meets the minimum. Total output capacitance is kept below 220 µF. |
+| 8 | KT-0603YG (C2289) | Pin 1 is the cathode and pin 2 the anode (EasyEDA symbol pin names). The red KT-0603R (C2286) is the other way round. LED1 and LED4 had been wired like the red part, so they were reverse-biased and never lit. | LED1 and LED4 swapped: pin 1 to GND, pin 2 to the anode resistor. |
+| 9 | ADuM3160 | For full speed, D+ and D− on **each side** need a 24 Ω ±1 % series termination resistor (ADI ADuM3160 Rev. A, PC Board Layout). | R77–R80 (24 Ω ±1 %) added between U3 and J1 / the MCU. |
+| 10 | SN74LVC1G74 | Input transition rate Δt/Δv ≤ 10 ns/V at VCC = 3.3 V; the inputs are not Schmitt triggers (SCES794G, Recommended Operating Conditions). PRE̅ was driven by the 10 kΩ × 1 µF power-on ramp (milliseconds). CLK (FLT_CLR) floated while the MCU was in reset, so a rising edge could clear the latch. | FAULT_N reaches PRE̅ through a 74LVC1G17 Schmitt buffer (U29). FLT_CLR has a 100 kΩ pull-down (R85). |
+| 11 | DAC8563 | VREFIN/VREFOUT must stay within −0.3 V … AVDD + 0.3 V (SLAS719E, Absolute Maximum Ratings). The REF5025 ran from P13V and the DAC from 3V3_A, so the reference could stay at 2.5 V while AVDD fell. | REF5025 now runs from 3V3_A, the DAC supply (VIN ≥ VOUT + 0.2 V = 2.7 V, SBOS410). The ±13 V rails are monitored (LM393, U28) into FAULT_N. |
+| 12 | LM339 + protection resistors | Input offset ±5 mV max at 25 °C, ±9 mV over 0 … 70 °C (SLCS006Z, LM339 Electrical Characteristics). With ±1 % resistors the trip points moved to 5.1 … 8.2 V of cell voltage. | Level-shift and ladder resistors are ±0.1 %. Worst case at 25 °C, with the TL431 at ±0.5 %: 102 … 119 % of range and ±6.14 … 7.16 V (`design_calc.md`). The 0 … 70 °C case is still open (below). |
 
 ## Pin / behaviour verification
 
@@ -40,6 +47,10 @@ manufacturer document.
 | TMUX7219DGKR (C2862901) | 1 D, 2 S1, 3 GND, 4 VDD, 5 EN, 6 SEL, 7 VSS, 8 S2. IDC 330 mA (DGK, ±15 V) | ✓ | ✓ |
 | TPS7A4901DGNR (C16430) | VFB 1.185 V. R1 = R2·(VOUT/VFB − 1). Divider current ≥ 5 µA. COUT ≥ 2.2 µF. EN may be tied to IN (SBVS121E, §9.1.1) | ✓ | ✓ |
 | TPS7A3001DGNR (C33835) | VFB −1.176 V. Same divider equation. EN may be tied to IN (\|VEN\| ≤ \|VIN\|). PowerPAD goes to GND (SBVS125D, Pin Functions, §11) | ✓ | ✓ |
+| LM393DR2G (C7955) | 1 OUT A, 2 −IN A, 3 +IN A, 4 GND, 5 +IN B, 6 −IN B, 7 OUT B, 8 VCC. Open-collector outputs, so they wire-OR into FAULT_N | standard dual-comparator pinout; onsemi PDF not re-read | ✓ (OUT/A, IN/A/2 = −A, …) |
+| 74LVC1G17W5-7 (C151394) | SOT-25: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC. Schmitt-trigger input | symbol pin names; Diodes Inc. PDF not re-read | ✓ |
+| SN74LVC1G74DCUR (C70285) | 1 CLK, 2 D, 3 Q̅, 4 GND, 5 Q, 6 CLR̅, 7 PRE̅, 8 VCC. Δt/Δv ≤ 10 ns/V at 3.3 V (SCES794G, Pin Functions and Recommended Operating Conditions) | ✓ | ✓ |
+| KT-0603YG (C2289) / KT-0603R (C2286) | YG: pin 1 cathode, pin 2 anode. R: pin 1 anode, pin 2 cathode | symbol pin names | ✓ |
 | TL431BCDBZR (C6971) | DBZ: 1 CATHODE, 2 REF, 3 ANODE (TL432 is different). Imin ≤ 1 mA (SLVS543S, Table 5-1) | ✓ | ✓ |
 | LM339DR (C7948) | Pin 1 is the output of the comparator whose inputs are pins 6/7. Pin 2 pairs with 4/5, 14 with 8/9, 13 with 10/11. VICR up to VCC−2 V over temperature (SLCS006, Table 5-1, §6.5) | ✓ | ✓ (naming differs, pairing identical) |
 | HFD4/5-SR (C64399) | Bottom-view wiring, de-energized: coil 1(+)/8(−), **polarized**. Pole 1: COM 3, NC 2, NO 4. Pole 2: COM 6, NC 7, NO 5. 178 Ω, 140 mW, pick-up ≤ 3.75 V, drop-out ≥ 0.5 V, 3 ms. AgNi + Au contacts (Hongfa HFD4 2024 Rev 1.00, p.67–70) | ✓ (page render) | numeric pins only |
@@ -58,5 +69,13 @@ manufacturer document.
 
 - BAV199 leakage at the actual reverse bias (~13 V) is only given as a typical curve. The
   electrometer input bias budget assumes ≤ 50 pA worst case at 25 °C. This must be measured.
+- **ADS131M04 negative input clamp (review A4).** The inputs have no ESD diode to AGND; a
+  negative input is clamped only by the reverse breakdown of the diode to AVDD, and must stay
+  above AGND − 1.6 V (SBAS890D, §6.1 and §8.3.1). A driver railed at −13 V behind the 1.5 kΩ
+  antialias resistor exceeds that. An external clamp is still to be designed.
+- **LM339 offset over temperature.** At ±9 mV (0 … 70 °C) the trip points spread to
+  98 … 123 % of range and ±5.90 … 7.41 V; the 25 °C limits hold only for a board near room
+  temperature. The LM339B (±5.5 mV over −40 … 85 °C, same pinout, SLCS006Z §6.7) would keep
+  them; JLCPCB stocks only a few hundred in SOIC-14 (C22416291, 2026-12-09).
 - HFD4 thermal EMF is not specified. A µV-level offset is possible in OCV measurement.
   It is removed by offset calibration with the dummy cell.
