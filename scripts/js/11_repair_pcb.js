@@ -5,7 +5,8 @@
 // to another layer).  This removes every track / via named in a clearance or connection violation
 // and the finishing pours (TOP / Inner2 / BOTTOM; 09_finish_pcb.js pours them again), then
 // 07_route_pcb.js is run again with engineConfig.keepExisting so the rest of the routing stays.
-// returns: { lines, vias, nets: [...] }
+// Locked tracks (the hand routing from gen_pcb.py) are left alone and listed in lockedFlagged.
+// returns: { violations, lines, vias, nets: [...], lockedFlagged: [...] }
 const pcb = (await eda.dmt_Pcb.getAllPcbsInfo())[0];
 const tab = await eda.dmt_EditorControl.openDocument(pcb.uuid);
 await eda.dmt_EditorControl.waitForDocumentReady(tab, 60000);
@@ -22,11 +23,16 @@ for (const v of drc.violations || []) {
   }
 }
 const nets = new Set();
+const lockedFlagged = [];   // hand-routed (locked) tracks are never ripped up: reported instead
 let lines = 0;
 let vias = 0;
 for (const id of lineIds) {
   const l = await eda.pcb_PrimitiveLine.get(id);
   if (!l) continue;
+  if (l.getState_PrimitiveLock()) {
+    lockedFlagged.push(l.getState_Net());
+    continue;
+  }
   nets.add(l.getState_Net());
   await eda.pcb_PrimitiveLine.delete(id);
   lines++;
@@ -42,4 +48,4 @@ for (const p of (await eda.pcb_PrimitivePour.getAll()) || []) {
   if (p.getState_Layer() !== 15) await eda.pcb_PrimitivePour.delete(p.getState_PrimitiveId());
 }
 await eda.pcb_Document.save();
-return { violations: (drc.violations || []).length, lines, vias, nets: [...nets].sort() };
+return { violations: (drc.violations || []).length, lines, vias, nets: [...nets].sort(), lockedFlagged };

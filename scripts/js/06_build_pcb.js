@@ -3,10 +3,13 @@
 //  1. remove everything a previous run created (tracks, vias, pours, regions, outline, free pads/texts)
 //  2. move every component to its planned position / rotation on TOP and check the pads landed
 //     where gen_pcb.py computed them (catches rotation-convention mistakes)
-//  2b. optional hand-routed copper (PLAN.preroutes; set engineConfig.keepExisting to keep it)
-//  3. board outline, isolation band (no tracks / fills / pours on any layer), Inner1 ground planes
-//     (GND_USB in the USB corner, GND on the isolated side), mounting holes, test pads, silkscreen
-//  4. save
+//  2b. hand-routed copper (PLAN.preroutes: locked tracks, kept by the router)
+//  3. board outline, isolation band (no tracks / fills / pours on any layer), keep-outs (incl. no
+//     pour inside the guard rings), Inner1 ground planes (GND_USB in the USB corner, GND on the
+//     isolated side), mounting holes, test pads
+//  4. silkscreen: every designator moved to the position gen_pcb.py chose (centred, so the text box
+//     is where gen_pcb.py computed it), labels; the real text boxes are returned for check_pcb.py
+//  5. save
 // Units: mil, Y up; polygon sources use the same Y sign as component coordinates (see gen_pcb.svg_poly).
 // No ordering API is used.
 const L = { TOP: 1, BOTTOM: 2, TOP_SILK: 3, OUTLINE: 11, MULTI: 12, INNER1: 15, INNER2: 16 };
@@ -76,13 +79,38 @@ for (const p of PLAN.placements) {
 out.placement = { moved: PLAN.placements.length, maxPadError: Math.round(maxErr * 100) / 100, bad };
 if (bad.length) throw new Error('pad positions differ from the plan: ' + JSON.stringify(bad.slice(0, 4)));
 
+// ---------------------------------------------------------------- 2a. 3D models
+// Parts whose library device has no 3D model (PLAN.model3D: designator -> system-library model
+// name) get one linked to the project-library copy of their device; the PCB component shows it
+// at once.  Every component still without a model is listed in out.model3D.missing.
+stage = '3d models';
+out.model3D = { linked: [], missing: [] };
+for (const [ref, name] of Object.entries(PLAN.model3D || {})) {
+  const c = await eda.pcb_PrimitiveComponent.get(byDes[ref]);
+  const m = c.getState_Model3D();
+  if (m && m.uuid && String(m.name).toLowerCase() === name.toLowerCase()) continue;
+  const hits = (await eda.lib_3DModel.search(name, undefined, undefined, 20, 1)) || [];
+  const hit = hits.find((h) => String(h.name).toLowerCase() === name.toLowerCase());
+  if (!hit) throw new Error('3D model not in the library: ' + name);
+  const dev = c.getState_Component();
+  const devUuid = typeof dev.uuid === 'object' ? dev.uuid.uuid : dev.uuid;
+  const ok = await eda.lib_Device.modify(devUuid, dev.libraryUuid, undefined, undefined,
+    { model3D: { libraryUuid: hit.libraryUuid, uuid: hit.uuid } });
+  if (!ok) throw new Error('could not link a 3D model to ' + ref);
+  out.model3D.linked.push(ref + ' -> ' + hit.name);
+}
+for (const [ref, id] of Object.entries(byDes)) {
+  const m = (await eda.pcb_PrimitiveComponent.get(id)).getState_Model3D();
+  if (!m || !m.uuid) out.model3D.missing.push(ref);
+}
+
 // ---------------------------------------------------------------- 2b. optional hand-routed copper
 stage = 'preroutes';
 out.preroutes = { lines: 0, vias: 0 };
 for (const l of (PLAN.preroutes || {}).lines || []) {
   for (let i = 1; i < l.pts.length; i++) {
     const [a, b] = [l.pts[i - 1], l.pts[i]];
-    if (await eda.pcb_PrimitiveLine.create(l.net, L.TOP, a[0], a[1], b[0], b[1], l.w, true)) out.preroutes.lines++;
+    if (await eda.pcb_PrimitiveLine.create(l.net, l.layer || L.TOP, a[0], a[1], b[0], b[1], l.w, true)) out.preroutes.lines++;
   }
 }
 for (const v of (PLAN.preroutes || {}).vias || []) {
@@ -121,27 +149,52 @@ for (const t of PLAN.testPads) {
     null, 0, 0, 0, false, 1, undefined, null, null, true);
   if (r) out.testPads++;
 }
-// silkscreen: test-pad net names and board labels
+// ---------------------------------------------------------------- 4. silkscreen
+stage = 'silkscreen';
 let font = 'default';
-try {
-  const attrs = (await eda.pcb_PrimitiveAttribute.getAll()) || [];
-  if (attrs.length) font = attrs[0].getState_FontFamily() || font;
-} catch (e) {
-  out.log.push('font probe: ' + e.message);
+const desAttr = {};   // designator -> attribute primitive id
+for (const c of comps) {
+  const ids = (await eda.pcb_PrimitiveAttribute.getAllPrimitiveId(c.getState_PrimitiveId())) || [];
+  const attrs = ids.length ? (await eda.pcb_PrimitiveAttribute.get(ids)) || [] : [];
+  for (const a of attrs) {
+    if (a.getState_Key() === 'Designator') {
+      desAttr[c.getState_Designator()] = a.getState_PrimitiveId();
+      font = a.getState_FontFamily() || font;
+    }
+  }
 }
 out.font = font;
-out.texts = 0;
-const label = async (text, x, y, size, align) => {
-  try {
-    const r = await eda.pcb_PrimitiveString.create(L.TOP_SILK, x, y, text, font, size, Math.max(5, size / 8), align, 0,
-      false, 0, false, true);
-    if (r) out.texts++;
-  } catch (e) {
-    out.log.push('text ' + text + ': ' + e.message);
-  }
+const bbox = async (id) => {
+  const b = await eda.pcb_Primitive.getPrimitivesBBox([id]);
+  return b ? [b.minX, b.minY, b.maxX, b.maxY].map((v) => Math.round(v * 100) / 100) : null;
 };
-for (const t of PLAN.testPads) await label(t.net, t.x, t.y + t.d / 2 + 8, 32, 6);
-for (const t of PLAN.texts) await label(t.text, t.x, t.y, t.size, 3);
+out.silk = { designators: [], texts: [], hidden: [], missing: [] };
+for (const d of PLAN.designators) {
+  stage = 'designator ' + d.ref;
+  const id = desAttr[d.ref];
+  if (!id) { out.silk.missing.push(d.ref); continue; }
+  await eda.pcb_PrimitiveAttribute.modify(id, {
+    layer: L.TOP_SILK, x: d.x, y: d.y, rotation: d.rot, fontSize: d.size, lineWidth: d.line,
+    alignMode: 5, keyVisible: false, valueVisible: true, mirror: false,
+  });
+  out.silk.designators.push({ ref: d.ref, box: await bbox(id) });
+}
+for (const ref of PLAN.hiddenDesignators || []) {
+  const id = desAttr[ref];
+  if (!id) { out.silk.missing.push(ref); continue; }
+  await eda.pcb_PrimitiveAttribute.modify(id, { keyVisible: false, valueVisible: false });
+  out.silk.hidden.push(ref);
+}
+// other component attributes (value, manufacturer part, ...) stay hidden
+for (const t of PLAN.texts) {
+  stage = 'text ' + t.text;
+  const r = await eda.pcb_PrimitiveString.create(L.TOP_SILK, t.x, t.y, t.text, font, t.size, t.line, 5, t.rot,
+    false, 0, false, true);
+  if (!r) throw new Error('text not created: ' + t.text);
+  out.silk.texts.push({ text: t.text, box: await bbox(r.getState_PrimitiveId()) });
+}
+out.texts = out.silk.texts.length;
+out.designators = out.silk.designators.length;
 
 stage = 'save';
 out.saved = await eda.pcb_Document.save();

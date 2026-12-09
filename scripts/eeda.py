@@ -6,10 +6,13 @@
     python3 scripts/eeda.py sch        # generate + build schematic, ERC, export, netlist compare
     python3 scripts/eeda.py sch-check  # ERC / export / compare only (no rebuild)
     python3 scripts/eeda.py pcb        # PCB: probe/import, place (gen_pcb.py), board features,
-                                               #      autoroute, pours, DRC, save (js/05..09)
+                                       #      silk, autoroute, pours, DRC, save (js/05..09),
+                                       #      silkscreen check (check_pcb.py silk)
     python3 scripts/eeda.py pcb-finish # PCB: pours + DRC + save only
     python3 scripts/eeda.py pcb-repair # PCB: rip up DRC-flagged copper, re-route, pour, DRC
-    python3 scripts/eeda.py outputs    # fabrication + documentation exports
+    python3 scripts/eeda.py outputs    # fabrication + documentation exports, then the netlist
+                                       #      rebuilt from the Gerber (check_pcb.py copper)
+    python3 scripts/eeda.py check      # check_pcb.py silk + copper on the last build / export
     python3 scripts/eeda.py 3d         # only the three 3D PNG views (part of outputs)
     python3 scripts/eeda.py sync       # mirror project + exports into the repo
 
@@ -163,12 +166,16 @@ def pcb(route: bool = True) -> int:
     if run_py("gen_pcb.py"):
         return 1
     v = invoke(BUILD / "06_build_pcb.gen.js", timeout_ms=900_000)
-    print("build:", {k: v.get(k) for k in ("placement", "preroutes", "outline", "band", "pours", "holes", "testPads", "texts", "saved")})
+    (BUILD / "pcb_build.json").write_text(json.dumps(v, indent=1))
+    print("build:", {k: v.get(k) for k in ("placement", "model3D", "preroutes", "outline", "band", "keepouts", "pours", "holes",
+                                          "testPads", "designators", "texts", "saved")})
+    silk_rc = run_py("check_pcb.py", "silk")     # designators / labels as EasyEDA drew them
     plan = json.loads((BUILD / "pcb_plan.json").read_text())
     if route and route_pcb(plan["route"]):
         return 1
     rc = pcb_finish(plan)
-    return repair_loop(plan) if (rc and route) else rc
+    rc = repair_loop(plan) if (rc and route) else rc
+    return rc or silk_rc
 
 
 def pad_net_diff(probe: dict, design) -> list:
@@ -184,6 +191,8 @@ def repair_loop(plan: dict, rounds: int = 4) -> int:
         r = invoke(SCRIPTS / "js" / "11_repair_pcb.js", timeout_ms=900_000)
         print(f"repair {i + 1}: {r['violations']} violations -> removed {r['lines']} tracks, {r['vias']} vias "
               f"on {len(r['nets'])} nets")
+        if r.get("lockedFlagged"):
+            print("  hand-routed tracks in violations (kept, fix gen_pcb.py):", sorted(set(r["lockedFlagged"])))
         cfg = dict(plan["route"], keepExisting=True)
         if route_pcb(cfg):
             # the fast engine's local re-arrangement step can crash on kept copper: retry without it
@@ -215,7 +224,19 @@ def outputs() -> int:
         print(f"  {f['what']:<11} {f['name']:<28} {f.get('bytes', 0):>10} bytes  saved={f.get('ok')}")
     for line in v["log"]:
         print("  note:", line)
-    return 0 if len(v["files"]) >= 7 and pcb_3d() == 0 else 1
+    if len(v["files"]) < 7:
+        return 1
+    rc = check_copper()          # the 3D views are rendered even when the copper check finds problems
+    return pcb_3d() or rc
+
+
+def check_copper() -> int:
+    """Netlist rebuilt from the exported Gerber (shorts / opens / isolation band / sensitive nets)."""
+    if not shutil.which("uv"):
+        print("check_pcb copper skipped: needs uv (shapely + gerbonara)")
+        return 1
+    return subprocess.run(["uv", "run", "-q", "--with", "shapely", "--with", "gerbonara", "python3",
+                           str(SCRIPTS / "check_pcb.py"), "copper"]).returncode
 
 
 def pcb_3d() -> int:
@@ -285,6 +306,8 @@ def main() -> int:
         return repair_loop(json.loads((BUILD / "pcb_plan.json").read_text()))
     if cmd == "3d":
         return pcb_3d()
+    if cmd == "check":
+        return run_py("check_pcb.py", "silk") or check_copper()
     if cmd == "outputs":
         return outputs()
     if cmd == "sync":
